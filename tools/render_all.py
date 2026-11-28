@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Render every piece offline and check what comes out.
+
+Usage, from the repository's top folder:
+
+    python3 tools/render_all.py                     # every piece in synths/, WAVs into out/
+    python3 tools/render_all.py string-quartet bells-melody --jobs 2
+    python3 tools/render_all.py --list              # what each file is, without rendering
+
+For each piece it runs tools/render.scd in sclang (so nothing plays and no sound card is used),
+then reads the WAV back and measures it: length, peak and RMS level, clipped samples, how much of
+it is silence, and whether any sample is NaN or infinite. A piece passes when it rendered and the
+audio is plausible: some sound, no clipping, no NaN, not mostly silence.
+
+Level checks need numpy. Without it you still get the renders and their lengths:
+    uv run --with numpy tools/render_all.py
+On Windows use py instead of python3:  py tools\render_all.py
+
+A full run writes about 380 MB of WAVs to out/ and takes 10 to 20 minutes with --jobs 2. sclang keeps
+its temporary score files and SynthDef folders (in Platform.defaultTempDir); you can delete them.
+
+Finding sclang: set SCLANG to its path, or it is looked for in the usual places
+(macOS: /Applications/SuperCollider.app/Contents/MacOS/sclang; Windows: C:\\Program Files\\SuperCollider-*;
+Linux: sclang on your PATH).
+
+Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang).
+
+History
+  2026-11-28  Created for the student repository (Claude, for Greg).
+  2026-11-28  After an independent review: scsynth's exit status is recorded and a nonzero one fails;
+              a timeout stops sclang and its scsynth together and keeps the log; the WAV check no longer
+              shares state between worker threads.
+"""
+
+import sys
+
+if sys.version_info < (3, 9):
+    print("render_all.py needs Python 3.9 or newer. With uv:  uv run --python 3.12 tools/render_all.py")
+    sys.exit(2)
+
+import argparse
+import concurrent.futures
+import glob
+import json
+import math
+import os
+import shutil
+import signal
+import struct
+import subprocess
+import time
+from pathlib import Path
+
+try:
+    import numpy as np
+except ImportError:  # the renders still work; only the level checks are skipped
+    np = None
+
+REPO = Path(__file__).resolve().parent.parent
+SYNTHS = REPO / "synths"
+RENDER_SCD = REPO / "tools" / "render.scd"
+# Verified lengths: a render that finishes cleanly but short (for example from a corrupted score) is caught.
+EXPECTED = REPO / "tools" / "expected-lengths.json"
+
+# What each file is. "render" pieces make a WAV; "live" pieces play only in the IDE; "library"
+# files are loaded by string-engine.scd and play nothing on their own.
+KINDS = {
+    "string-engine": "library", "mix": "library", "drum-kit": "library", "banjo": "library",
+    "chickens": "library", "pedal-steel": "library", "ukulele": "library",
+    "bells": "live", "wind-chime": "live",
+}
+
+
+def find_sclang():
+    if os.environ.get("SCLANG"):
+        return os.environ["SCLANG"]
+    candidates = ["/Applications/SuperCollider.app/Contents/MacOS/sclang"]
+    candidates += sorted(glob.glob(r"C:\Program Files\SuperCollider*\sclang.exe"), reverse=True)
+    for path in candidates:
+        if Path(path).exists():
+            return path
+    return shutil.which("sclang")
+
+
+def read_wav(path):
+    """Return (rate, channels, frames, samples, unfinished) for a 16/24/32-bit PCM or 32-bit float WAV.
+
+    samples is a frames x channels array of floats in -1..1, or None when numpy is missing.
+    unfinished is True when the data chunk's length was never filled in (see below).
+    The frame count comes from the data chunk's header, so a file whose writer died before
+    finishing the header shows up as short or empty.
+    """
+    data = Path(path).read_bytes()
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise ValueError("not a WAV file")
+    pos, fmt, body, unfinished = 12, None, None, False
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], struct.unpack("<I", data[pos + 4:pos + 8])[0]
+        chunk = data[pos + 8:pos + 8 + size]
+        if cid == b"fmt ":
+            fmt = struct.unpack("<HHIIHH", chunk[:16])
+            if fmt[0] == 0xFFFE:                        # WAVE_FORMAT_EXTENSIBLE: the real code is in the GUID
+                fmt = (struct.unpack("<H", chunk[24:26])[0],) + fmt[1:]
+        elif cid == b"data":
+            body = chunk
+            after = data[pos + 8 + size + (size & 1):pos + 12 + size + (size & 1)]
+            # More bytes after the data than its header admits, and they are not another chunk's
+            # four-letter id (printable ASCII, spaces allowed): the writer died before it went back
+            # to fill in the length.
+            unfinished = size == 0 or (len(after) == 4 and not all(32 <= b < 127 for b in after))
+        pos += 8 + size + (size & 1)
+    if fmt is None or body is None:
+        raise ValueError("WAV has no fmt or data chunk")
+    code, channels, rate, _, _, bits = fmt
+    if np is None:
+        return rate, channels, len(body) // (channels * bits // 8), None, unfinished
+    if code == 3 and bits == 32:
+        x = np.frombuffer(body, dtype="<f4").astype(np.float64)
+    elif code == 1 and bits == 16:
+        x = np.frombuffer(body, dtype="<i2") / 32768.0
+    elif code == 1 and bits == 32:
+        x = np.frombuffer(body, dtype="<i4") / 2147483648.0
+    elif code == 1 and bits == 24:
+        b = np.frombuffer(body[: len(body) // 3 * 3], dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+        v = b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)
+        x = np.where(v >= 1 << 23, v - (1 << 24), v) / float(1 << 23)
+    else:
+        raise ValueError(f"unsupported WAV format {code}, {bits} bit")
+    x = x[: len(x) // channels * channels].reshape(-1, channels)
+    return rate, channels, len(x), x, unfinished
+
+
+def db(v):
+    return round(20 * math.log10(v), 1) if v > 0 else None
+
+
+def measure(path):
+    rate, channels, frames, x, unfinished = read_wav(path)
+    m = {"seconds": round(frames / rate, 2), "rate": rate, "channels": channels,
+         "header_unfinished": unfinished}
+    if x is None or not frames:
+        return m
+    bad = int(np.count_nonzero(~np.isfinite(x)))
+    x = np.nan_to_num(x)
+    peak = float(np.max(np.abs(x))) if x.size else 0.0
+    win = int(rate * 0.1)
+    n = len(x) // win
+    if n:
+        rms_w = np.sqrt(np.mean(x[: n * win].reshape(n, win, channels) ** 2, axis=(1, 2)))
+        silent = float(np.mean(rms_w < 10 ** (-60 / 20)))
+        loud = np.nonzero(rms_w >= 10 ** (-60 / 20))[0]
+        lead = float(loud[0] * 0.1) if loud.size else m["seconds"]
+    else:
+        silent, lead = 1.0, m["seconds"]
+    m.update({
+        "peak_dbfs": db(peak),
+        "rms_dbfs": db(float(np.sqrt(np.mean(x ** 2)))) if x.size else None,
+        "clipped_samples": int(np.count_nonzero(np.abs(x) >= 0.9999)),
+        "nan_or_inf": bad,
+        "silent_fraction": round(silent, 3),
+        "leading_silence_s": round(lead, 1),
+        "channel_peaks_dbfs": [db(float(np.max(np.abs(x[:, c])))) for c in range(channels)],
+    })
+    return m
+
+
+def verdict(m, expected=None):
+    problems = []
+    if expected and abs(m["seconds"] - expected["seconds"]) > expected["tolerance"]:
+        problems.append(f'{m["seconds"]} s long, expected about {expected["seconds"]} s')
+    if m.get("header_unfinished"):
+        problems.append("WAV header never finished (the writer crashed)")
+    if m["seconds"] < 1:
+        problems.append("shorter than a second")
+    if "peak_dbfs" in m:
+        if m["nan_or_inf"]:
+            problems.append(f'{m["nan_or_inf"]} NaN/inf samples')
+        if m["peak_dbfs"] is None or m["peak_dbfs"] < -40:
+            problems.append("nearly silent")
+        if m["clipped_samples"]:
+            problems.append(f'{m["clipped_samples"]} clipped samples')
+        if m["silent_fraction"] > 0.5:
+            problems.append(f'{round(m["silent_fraction"] * 100)}% silence')
+        if any(p is None for p in m["channel_peaks_dbfs"]):
+            problems.append("a silent channel")
+    return problems
+
+
+def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
+    piece = SYNTHS / f"{name}.scd"
+    out = out_dir / f"{name}.wav"
+    cmd = [sclang] + (["-l", lang_conf] if lang_conf else []) + [str(RENDER_SCD), str(piece), str(out)]
+    env = dict(os.environ, SC_RENDER_TIMEOUT=str(timeout))
+    t0 = time.time()
+    # sclang starts scsynth as its own child. In a new process group (POSIX), a timeout can stop both.
+    proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, errors="replace", start_new_session=(os.name == "posix"))
+    try:
+        log, _ = proc.communicate(timeout=timeout + 30)
+        code = proc.returncode
+    except subprocess.TimeoutExpired:
+        if os.name == "posix":
+            os.killpg(proc.pid, signal.SIGKILL)   # sclang and its scsynth together
+        else:
+            proc.kill()                           # on Windows its scsynth may need ending in Task Manager
+        log, _ = proc.communicate()
+        log, code = (log or "") + f"\nrender_all.py: stopped after {timeout + 30} s\n", None
+    if os.name == "posix":
+        # sclang's own watchdog (TIMEOUT) exits without stopping the scsynth it started; end any straggler.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass                                  # nothing left in the group: the normal case
+    (out_dir / f"{name}.log").write_text(log)
+    status_lines = [l for l in log.splitlines()
+                    if l.startswith(("DONE", "LIVE-ONLY", "LIBRARY", "ERROR", "TIMEOUT", "SCSYNTH_EXIT"))]
+    status = status_lines[-1] if status_lines else "no status line (see the log)"
+    scsynth = 0 if status.startswith("DONE") else (int(status.split()[1]) if status.startswith("SCSYNTH_EXIT") else None)
+    result = {"piece": name, "kind": KINDS.get(name, "render"), "sclang_exit": code, "scsynth_exit": scsynth,
+              "status": status, "wall_seconds": round(time.time() - t0, 1)}
+    if result["kind"] == "render":
+        if code == 0 and out.exists():
+            try:
+                result["audio"] = measure(out)
+                result["problems"] = verdict(result["audio"], expected.get(name))
+            except Exception as e:  # a WAV we cannot read is a failure, not a crash of this script
+                result["problems"] = [f"unreadable WAV: {e}"]
+        elif status.startswith("TIMEOUT") or code is None:
+            result["problems"] = [f"timed out ({status})"]
+        elif scsynth not in (0, None):
+            result["problems"] = [f"scsynth exited with {scsynth} (139 is a segmentation fault)"]
+        else:
+            result["problems"] = ["did not render"]
+    else:
+        result["problems"] = [] if code == 0 else ["did not compile or load"]
+    result["passed"] = not result["problems"]
+    return result
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("pieces", nargs="*", help="piece names (default: every file in synths/)")
+    ap.add_argument("--out", default=str(REPO / "out"), help="folder for the WAVs and logs (default: out/)")
+    ap.add_argument("--jobs", type=int, default=2, help="renders at once (each uses one CPU core)")
+    ap.add_argument("--timeout", type=int, default=1800, help="seconds allowed per piece")
+    ap.add_argument("--lang-config", help="an sclang_conf.yaml to use instead of your own")
+    ap.add_argument("--list", action="store_true", help="list the files and what they are, then stop")
+    args = ap.parse_args()
+
+    names = args.pieces or sorted(p.stem for p in SYNTHS.glob("*.scd"))
+    if args.list:
+        for n in names:
+            print(f"{n:22} {KINDS.get(n, 'render')}")
+        return 0
+    sclang = find_sclang()
+    if not sclang:
+        print("sclang not found. Install SuperCollider (https://supercollider.github.io) or set SCLANG.")
+        return 2
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"sclang: {sclang}\nwriting to: {out_dir}\n")
+
+    expected = json.loads(EXPECTED.read_text())["pieces"] if EXPECTED.exists() else {}
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n for n in names}
+        for f in concurrent.futures.as_completed(futures):
+            r = f.result()
+            results.append(r)
+            a = r.get("audio", {})
+            levels = f'  {a["seconds"]:6.1f} s  peak {a.get("peak_dbfs")} dBFS' if a else ""
+            mark = "PASS" if r["passed"] else "FAIL"
+            print(f'{mark}  {r["piece"]:22} {r["kind"]:8}{levels}  {"; ".join(r["problems"])}')
+    results.sort(key=lambda r: r["piece"])
+    (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+    failed = [r["piece"] for r in results if not r["passed"]]
+    print(f'\n{len(results) - len(failed)} of {len(results)} passed; details in {out_dir / "results.json"}')
+    if np is None:
+        print("numpy is not installed, so levels were not checked:  uv run --with numpy tools/render_all.py")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

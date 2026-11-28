@@ -1,0 +1,57 @@
+{
+  "_about": "Lengths verified on 2026-11-28 (three passes: SuperCollider 3.14.1 twice, and 3.14.1 with the plugin-unload fix). tools/render_all.py flags a render whose length is off by more than the tolerance. coop-moonlight draws new random hops on every load, so its length varies from render to render by design.",
+  "pieces": {
+    "banjo-roll": {
+      "seconds": 45.5,
+      "tolerance": 1.0
+    },
+    "bells-melody": {
+      "seconds": 24.1,
+      "tolerance": 1.0
+    },
+    "coop-life": {
+      "seconds": 260.9,
+      "tolerance": 1.0
+    },
+    "coop-moonlight": {
+      "seconds": 118.7,
+      "tolerance": 8.0
+    },
+    "coop-symphony": {
+      "seconds": 125.0,
+      "tolerance": 1.0
+    },
+    "country-waltz": {
+      "seconds": 111.0,
+      "tolerance": 1.0
+    },
+    "double-bass": {
+      "seconds": 54.5,
+      "tolerance": 1.0
+    },
+    "organ-passacaglia": {
+      "seconds": 218.6,
+      "tolerance": 1.0
+    },
+    "slendro-bars": {
+      "seconds": 99.5,
+      "tolerance": 1.0
+    },
+    "string-quartet": {
+      "seconds": 78.2,
+      "tolerance": 1.0
+    },
+    "string-quartet-2": {
+      "seconds": 42.1,
+      "tolerance": 1.0
+    },
+    "string-quartet-3": {
+      "seconds": 208.6,
+      "tolerance": 1.0
+    },
+    "waltz-1": {
+      "seconds": 56.7,
+      "tolerance": 1.0
+    }
+  }
+}

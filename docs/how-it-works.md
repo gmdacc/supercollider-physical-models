@@ -1,0 +1,78 @@
+# How the instruments work
+
+Almost nothing here plays a recording. Each instrument is a **physical model**: a small simulation
+of the thing that makes the sound, computed sample by sample. The code comments in each file explain
+the physics in detail and say which constants were measured and which were assumed. This page is
+the map.
+
+## The string engine (`synths/string-engine.scd`)
+
+```
+bow / pluck  -->  string (a waveguide)  -->  bridge force  -->  body (resonant modes)  -->  room
+```
+
+**The string** is a *digital waveguide*. A vibrating string carries waves travelling in both
+directions, and two delay lines carry them: one between the bow and the nut, one between the bow
+and the bridge. The nut reflects a wave back inverted (-1). The bridge reflects it inverted too,
+through a gentle low-pass filter, so high harmonics die faster than low ones, as on a real string.
+The delay lengths set the pitch, corrected for the filter's own delay (measured within 4 cents).
+
+**The bow** is friction. On every sample the string either *sticks* to the bow hair, when the force
+needed is below the static friction limit, or *slips*, with a friction that falls as the sliding
+speed rises. This is the McIntyre–Schumacher–Woodhouse (1983) model. Stick, slip, stick, slip, once
+per period, gives the sawtooth-like "Helmholtz motion" of a bowed string. The model shows the real
+behaviour: too little bow force gives a thin "surface sound", too much a raucous scrape, and the
+usable window narrows as the bow moves toward the bridge (Schelleng's diagram).
+
+Because the bow and string form a loop that must close **every sample**, the engine runs its own
+server with a block size of 1. [os-lens.md](os-lens.md) explains why that matters.
+
+**The body** is a bank of resonant modes (`Klank`): the instrument's signature resonances, then many
+more at the density a wooden plate would have, with mixed signs. Its parameters are rounded from
+typical published measurements of violins, violas, cellos and (for the double bass) Askenfelt 1982.
+
+**The room** is a feedback delay network: several delay lines feeding back into each other through
+a mixing matrix, tuned to ring about 7 s in the middle of the range, like a stone cathedral.
+
+**The bowed expression** is set in physical units, per instrument or per note: bow `speed` (m/s),
+`force` (N), contact `pos` (fraction of the string length from the bridge), rosin (`muS`, `muD`,
+`v0`, `grit`), vibrato, and a small 6 Hz pulse on the bow arm, because no human bows perfectly
+steadily. Open a quartet piece and look at its "Try it" section for lines that change them.
+
+## The other instruments
+
+| Instrument | File | Model |
+|---|---|---|
+| Flute and organ pipes | `string-engine.scd` (`\sqFlute`, `\sqPipe`, `\sqReedPipe`) | An air jet driving a bore with physical wall and radiation losses; organ stops built from the same physics |
+| Timpani | `string-engine.scd` (`\sqTimpani`) | A felt mallet on a membrane's modes, over a kettle |
+| Pedal steel | `pedal-steel.scd` | The engine's string, picked and stopped by a sliding steel bar |
+| Banjo | `banjo.scd` | A steel string on a bridge standing on a drum head (a membrane, from Woodhouse, Politzer and Mansour 2021) |
+| Ukulele, "banjo synth" | `ukulele.scd` | Karplus–Strong plucked strings (`Pluck`) into a small box |
+| Drum kit | `drum-kit.scd` | Kick, snare, brushes, hi-hat and crash, each from its own physics |
+| Chickens | `chickens.scd` | A syrinx buzz through two throat resonances |
+| Bells | `bells.scd`, `bells-melody.scd` | Exact inharmonic partials (hum, prime, tierce, quint...) |
+| Gamelan bars | `slendro-bars.scd` | Pairs of bars tuned a few Hz apart, so they beat (*ombak*) |
+| Wind chime | `wind-chime.scd` | Free-free tubes, struck by a clapper that a random wind (an Ornstein–Uhlenbeck process) swings |
+
+`mix.scd` is the mixing desk: one equaliser per instrument, after the physics and before the pan.
+
+## Tunings
+
+The pieces are written in scale degrees, and each tuning maps the degrees to pitch in cents. Most
+default to **just intonation** (`ji5`: frequency ratios such as 5/4 and 3/2, so chords do not beat).
+Many also offer equal temperaments with 12, 19, 22 or 31 steps, Javanese *slendro* and *pelog*,
+the Japanese *hirajoshi*, the Arabic *maqam Rast*, and the harmonic series. In most pieces
+`~quartet.(\edo12)` plays the same music in ordinary piano tuning, so you can hear the difference.
+
+## Notes on reading the code
+
+- The comments quote Professor MacDonald's directions as the pieces were built ("Greg: ..."), and
+  each file has a dated History at the top. The code was written by an AI coding assistant (Claude)
+  under those directions, then rendered, measured and adjusted, one round at a time.
+- Comments mention decision records such as `DMV-007`, a measuring tool, `tools/listen.py`, and "the C
+  engine" (`src/partials.c`, `include/dmv/band.h` and others). All belong to the original private
+  project, which also has a synthesizer written in C that some of these pieces were ported from. They
+  are not in this repository. `DMV-007`, for example, is the rule that a mix should sit under a "brown
+  noise" spectral curve.
+- Everything uses SuperCollider's built-in unit generators: no third-party plugins (sc3-plugins) and no
+  copied code.

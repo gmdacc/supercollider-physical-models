@@ -1,0 +1,115 @@
+// render.scd: render one piece to a WAV file offline. No sound card is used and nothing plays.
+//
+// Usage, from the repository's top folder:
+//
+//     sclang tools/render.scd synths/string-quartet.scd string-quartet.wav
+//
+// On macOS sclang lives inside the app: /Applications/SuperCollider.app/Contents/MacOS/sclang
+// tools/render_all.py runs this script for every piece and checks what comes out.
+//
+// How it works
+//
+// Every piece starts with one big ( ... ) block that sets it up; it is the block you run first in
+// the IDE. This script reads that block, runs it the way the IDE would, then calls the piece's own
+// render function. That function builds a Score, a list of time-stamped OSC commands, and hands it
+// to a second program, scsynth, in non-real-time mode ("scsynth -N"). scsynth computes the audio as
+// fast as the CPU allows, writes the WAV and exits. This script exits when scsynth has finished.
+//
+// A few pieces boot a real-time server at the end of their setup block, so they can be played
+// live. Nothing here should make a sound, so the script swaps the default server (the interpreter
+// variable s) for a stand-in whose waitForBoot does nothing.
+//
+// Exit status: 0 rendered and scsynth exited cleanly (for a live-only piece or a library: compiled);
+// 1 failed, including a render whose scsynth exited with an error (it prints SCSYNTH_EXIT n); 2 bad usage.
+//
+// History
+//   2026-11-28  Created for the student repository (Claude, for Greg).
+//   2026-11-28  scsynth's exit status decides the result; Windows line endings are accepted; a render
+//               function that never loaded is an error at once instead of a wait for the watchdog.
+
+(
+var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
+var finish, piece, out, name, code, start, stop, block, setup, t0;
+// Played live only: their SynthDefs are built when the real-time server boots.
+var liveOnly = ["bells", "wind-chime"];
+// Loaded by string-engine.scd; on their own they play nothing.
+var libraries = ["banjo", "chickens", "drum-kit", "mix", "pedal-steel", "ukulele", "string-engine"];
+
+finish = { |status, message|
+    message.postln;
+    status.exit;
+};
+// The watchdog starts first, so nothing can leave sclang waiting forever.
+fork { timeout.wait; finish.(1, "TIMEOUT after % s".format(timeout)) };
+
+try {
+piece = argv[0] !? { |path| File.realpath(path) };
+if(piece.isNil) {
+    finish.(2, "usage: sclang tools/render.scd synths/<piece>.scd [out.wav]   (piece not found: %)".format(argv[0]));
+} {
+    name = piece.basename.splitext[0];
+    out = (argv[1] ? (name ++ ".wav")).standardizePath;
+    // A relative path is taken from the folder sclang was started in.
+    if((out.beginsWith("/") or: { out.size > 1 and: { out[1] == $: } }).not) { out = File.getcwd +/+ out };
+
+    // The setup block: from the first line that is just "(" to the next line that is just ")".
+    // A Windows checkout may have CRLF line endings; the block markers below are found on LF.
+    code = File.readAllString(piece).replace("\r\n", "\n");
+    start = code.find("\n(\n");
+    stop = start !? { code.find("\n)\n", offset: start + 1) };
+    if(start.isNil or: { stop.isNil }) {
+        finish.(1, "ERROR % has no ( ... ) setup block".format(name));
+    } {
+        block = code.copyRange(start + 1, stop + 2);
+        setup = block.compile;                          // nil if it does not compile
+        if(setup.isNil) {
+            finish.(1, "ERROR % does not compile (the error is printed above)".format(name));
+        } {
+            "COMPILED %".format(name).postln;
+            s = ();                                     // the stand-in server: nothing boots
+            thisProcess.nowExecutingPath = piece;       // so the piece finds its neighbours, as in the IDE
+            t0 = Main.elapsedTime;
+
+            case
+            { liveOnly.includesEqual(name) } {
+                finish.(0, "LIVE-ONLY % compiles; play it in the IDE (it has no offline render)".format(name));
+            }
+            { libraries.includesEqual(name) } {
+                // A library is checked by loading the engine, which loads every library.
+                (piece.dirname +/+ "string-engine.scd").load;
+                if(~sqDefs.isNil) {
+                    finish.(1, "ERROR the engine did not load");
+                } {
+                    finish.(0, "LIBRARY % loaded with the engine: % SynthDefs built".format(name, ~sqDefs.size));
+                };
+            }
+            {
+                // Called with scsynth's exit status when the render has finished.
+                var done = { |exitCode|
+                    var took = (Main.elapsedTime - t0).round(0.1);
+                    if(exitCode == 0) {
+                        finish.(0, "DONE % -> % in % s".format(name, out, took));
+                    } {
+                        finish.(1, "SCSYNTH_EXIT % : % failed after % s (139 is a segmentation fault)".format(exitCode, name, took));
+                    };
+                };
+                var renderer;
+                setup.value;
+                if(File.exists(out)) { File.delete(out) };
+                renderer = case
+                { name == "bells-melody" } { ~renderMelody }
+                { name == "slendro-bars" } { ~renderOmbak }
+                { ~sqPiece.notNil } { ~render };
+                case
+                { renderer.isNil } { finish.(1, "ERROR % set up nothing to render with (did the engine load?)".format(name)) }
+                { renderer === ~render } { renderer.(out, nil, nil, done) }
+                { renderer.(nil, out, done) };
+            };
+        };
+    };
+};
+} { |error|
+    error.reportError;
+    finish.(1, "ERROR % stopped: %".format(name ? argv[0], error.errorString));
+};
+)

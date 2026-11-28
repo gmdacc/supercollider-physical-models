@@ -15,35 +15,36 @@ Checked on 2026-11-28 on an Apple-silicon Mac (macOS), with SuperCollider 3.14.1
 - The no-quarks configuration was an `sclang_conf.yaml` with no `includePaths`, passed with
   `--lang-config`. A fresh SuperCollider install behaves the same way without one. The fixed build was
   3.14.1 with upstream commit `d183d9c0b` applied; you do not need it.
-- The whole set was rendered three times: twice on the stock 3.14.1 `scsynth`, which is what you will
+- The whole set was rendered four times, three of them on the stock 3.14.1 `scsynth`, which is what you will
   download, and once on 3.14.1 built with the upstream plugin-unload fix (see [docs/os-lens.md](docs/os-lens.md), section 5).
 - A fourth pass rendered the final code with the repository's own tools and no test wrapper: 22 of 22 files
   passed, every `scsynth` exited 0. The MP3s in `renders/` are encoded from that pass (VBR, about 190 kbps).
 - The renders were compared with the author's earlier approved renders of the same pieces. Lengths match,
   and RMS levels are within 0.6 dB. The renders are not seeded, so the bow's grain and the players' small
-  timing variations differ a little each time, and the peaks move by about a dB.
+  timing variations differ a little each time. RMS levels stay within about 0.5 dB between renders, but single
+  peaks move by up to about 3 dB (string-quartet-3: -9.0 to -5.7 dBFS over four passes).
 
 ## Results: pieces that render offline
 
-| Piece | Length | Peak dBFS (3 runs) | RMS dBFS | scsynth exit (3 runs) | Clipped | Render time | Speed |
+| Piece | Length | Peak dBFS (4 passes) | RMS dBFS | scsynth exit (4 passes) | Clipped | Render time | Speed |
 |---|---:|---|---:|---|---:|---:|---:|
-| `string-quartet` | 1:18 | -6.5 / -7.0 / -6.3 | -23.6 | 0 / 0 / 0 | 0 | 59.4 s | 1.32× |
-| `string-quartet-2` | 0:42 | -7.6 / -8.1 / -8.8 | -28.4 | 0 / 0 / 0 | 0 | 32.2 s | 1.31× |
-| `string-quartet-3` | 3:29 | -7.6 / -5.7 / -6.4 | -26.8 | 0 / 0 / 0 | 0 | 124.5 s | 1.68× |
-| `organ-passacaglia` | 3:39 | -6.6 / -6.2 / -5.7 | -25.9 | 0 / 0 / 0 | 0 | 88.8 s | 2.46× |
-| `country-waltz` | 1:51 | -5.7 / -6.0 / -6.0 | -24.2 | 0 / 0 / 0 | 0 | 72.2 s | 1.54× |
-| `coop-symphony` | 2:05 | -4.6 / -5.0 / -4.7 | -24.2 | 0 / 0 / 0 | 0 | 216.0 s | 0.58× |
-| `coop-moonlight` | 1:57 (varies) | -8.2 / -8.8 / -8.8 | -27.6 | 0 / 0 / 0 | 0 | 70.7 s | 1.65× |
-| `coop-life` | 4:21 | -5.4 / -6.1 / -6.2 | -24.9 | 0 / 0 / 0 | 0 | 267.4 s | 0.98× |
-| `waltz-1` | 0:57 | -6.2 / -7.0 / -6.9 | -23.3 | 0 / 0 / 0 | 0 | 58.6 s | 0.97× |
-| `double-bass` | 0:55 | -11.3 / -10.9 / -10.9 | -27.1 | 0 / 0 / 0 | 0 | 15.4 s | 3.54× |
-| `banjo-roll` | 0:46 | -16.7 / -16.9 / -16.8 | -35.9 | 0 / 0 / 0 | 0 | 4.1 s | 11.10× |
-| `slendro-bars` | 1:40 | -20.5 / -20.8 / -21.4 | -41.5 | 0 / 0 / 0 | 0 | 5.7 s | 17.46× |
-| `bells-melody` | 0:24 | -21.8 / -21.3 / -21.7 | -40.8 | 0 / 0 / 0 | 0 | 1.5 s | 16.09× |
+| `string-quartet` | 1:18 | -6.5 / -7.0 / -6.3 / -6.3 | -23.6 | 0 / 0 / 0 / 0 | 0 | 59.4 s | 1.32× |
+| `string-quartet-2` | 0:42 | -7.6 / -8.1 / -8.8 / -8.1 | -28.4 | 0 / 0 / 0 / 0 | 0 | 32.2 s | 1.31× |
+| `string-quartet-3` | 3:29 | -7.6 / -5.7 / -6.4 / -9.0 | -26.8 | 0 / 0 / 0 / 0 | 0 | 124.5 s | 1.68× |
+| `organ-passacaglia` | 3:39 | -6.6 / -6.2 / -5.7 / -6.6 | -25.9 | 0 / 0 / 0 / 0 | 0 | 88.8 s | 2.46× |
+| `country-waltz` | 1:51 | -5.7 / -6.0 / -6.0 / -5.3 | -24.2 | 0 / 0 / 0 / 0 | 0 | 72.2 s | 1.54× |
+| `coop-symphony` | 2:05 | -4.6 / -5.0 / -4.7 / -5.7 | -24.2 | 0 / 0 / 0 / 0 | 0 | 216.0 s | 0.58× |
+| `coop-moonlight` | 1:57 (varies) | -8.2 / -8.8 / -8.8 / -8.4 | -27.6 | 0 / 0 / 0 / 0 | 0 | 70.7 s | 1.65× |
+| `coop-life` | 4:21 | -5.4 / -6.1 / -6.2 / -5.3 | -24.9 | 0 / 0 / 0 / 0 | 0 | 267.4 s | 0.98× |
+| `waltz-1` | 0:57 | -6.2 / -7.0 / -6.9 / -7.3 | -23.3 | 0 / 0 / 0 / 0 | 0 | 58.6 s | 0.97× |
+| `double-bass` | 0:55 | -11.3 / -10.9 / -10.9 / -11.3 | -27.1 | 0 / 0 / 0 / 0 | 0 | 15.4 s | 3.54× |
+| `banjo-roll` | 0:46 | -16.7 / -16.9 / -16.8 / -16.8 | -35.9 | 0 / 0 / 0 / 0 | 0 | 4.1 s | 11.10× |
+| `slendro-bars` | 1:40 | -20.5 / -20.8 / -21.4 / -20.6 | -41.5 | 0 / 0 / 0 / 0 | 0 | 5.7 s | 17.46× |
+| `bells-melody` | 0:24 | -21.8 / -21.3 / -21.7 / -20.5 | -40.8 | 0 / 0 / 0 / 0 | 0 | 1.5 s | 16.09× |
 
 Every render passed: no clipping, no NaN, no unfinished header, no long silences.
 
-**Render time** is the whole `sclang` run (start-up, building the score, then `scsynth -N`), measured while
+**Render time** (first pass) is the whole `sclang` run (start-up, building the score, then `scsynth -N`), measured while
 three other renders ran beside it. **Speed** is seconds of audio per second of render time: above 1× is faster
 than real time. Read it as how heavy each piece is, not as a controlled experiment: the pieces are different
 workloads, and about a second of each time is `sclang` starting up. The bell and gamelan pieces render about 16
@@ -60,15 +61,15 @@ was not tested here.
 
 | File | What it is | Result |
 |---|---|---|
-| `bells` | played live only | PASS, compiles in all three runs |
-| `wind-chime` | played live only | PASS, compiles in all three runs |
-| `string-engine` | the engine | PASS, loads with the engine in all three runs |
-| `mix` | library | PASS, loads with the engine in all three runs |
-| `drum-kit` | library | PASS, loads with the engine in all three runs |
-| `banjo` | library | PASS, loads with the engine in all three runs |
-| `chickens` | library | PASS, loads with the engine in all three runs |
-| `pedal-steel` | library | PASS, loads with the engine in all three runs |
-| `ukulele` | library | PASS, loads with the engine in all three runs |
+| `bells` | played live only | PASS, compiles in all four passes |
+| `wind-chime` | played live only | PASS, compiles in all four passes |
+| `string-engine` | the engine | PASS, loads with the engine in all four passes |
+| `mix` | library | PASS, loads with the engine in all four passes |
+| `drum-kit` | library | PASS, loads with the engine in all four passes |
+| `banjo` | library | PASS, loads with the engine in all four passes |
+| `chickens` | library | PASS, loads with the engine in all four passes |
+| `pedal-steel` | library | PASS, loads with the engine in all four passes |
+| `ukulele` | library | PASS, loads with the engine in all four passes |
 
 `bells.scd` and `wind-chime.scd` build their SynthDefs when the real-time server boots, so they have no
 offline render. Open them in the IDE and run the lines in their "Try it" sections.

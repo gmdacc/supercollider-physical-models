@@ -20,8 +20,9 @@
 // Timing is free time in seconds, against the film's 24 frames-per-second picture:
 // 1474 frames, 61.42 s. The scene changes are 121-frame shots starting at frame 337.
 // Every noise source is seeded (RandSeed with a \seed argument), so a render is repeatable.
-// The paired modal bells (ugBell) follow the wind chime in ../../synths/wind-chime.scd (MIT):
-// the free bar's modes 1, 2.756, 5.404 and 8.933, each a pair of sines a hair apart.
+// The paired modal bells (ugBell) follow the wind chime in ../../synths/wind-chime.scd (MIT), as it was
+// at revision 97af16d of https://github.com/gmdacc/supercollider-synths (see ../README.md and
+// ../source-license.txt): the free bar's modes 1, 2.756, 5.404 and 8.933, each a pair of sines a hair apart.
 //
 // History
 //   2026-11-25  Written for the film.
@@ -40,6 +41,7 @@
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  A comment on the plucks' seeds: sclang evaluates binary operators left to right.
+//   2026-11-28  The bell's credit names the upstream revision and source-license.txt, as atmospheres.scd's does.
 (
 var here = thisProcess.nowExecutingPath, root;
 var duration = 1474 / 24, clip = 121 / 24;

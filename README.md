@@ -23,7 +23,7 @@ download the whole repository and play them from the `renders/` folder.)
 | String quartet no. 1, a chorale | [string-quartet.mp3](renders/string-quartet.mp3) · [source](synths/string-quartet.scd) | 1:18 · Just intonation, so the chords do not beat. Muted violins, a flute descant, timpani, a cathedral. |
 | String quartet no. 2, slendro toccata | [string-quartet-2.mp3](renders/string-quartet-2.mp3) · [source](synths/string-quartet-2.scd) | 0:42 · Spiccato, tremolo near the bridge, a cello glissando, col legno, a canon, in the Javanese slendro scale. |
 | String quartet no. 3, a passacaglia | [string-quartet-3.mp3](renders/string-quartet-3.mp3) · [source](synths/string-quartet-3.scd) | 3:29 · Variations over a repeating bass line, in the Japanese hirajoshi scale. |
-| The passacaglia on a church organ | [organ-passacaglia.mp3](renders/organ-passacaglia.mp3) · [source](synths/organ-passacaglia.scd) | 3:39 · The same music on organ pipes modelled as air jets driving bores, flue and reed stops. |
+| The passacaglia on a church organ | [organ-passacaglia.mp3](renders/organ-passacaglia.mp3) · [source](synths/organ-passacaglia.scd) | 3:39 · The same music on organ pipes modelled as air jets driving bores (flue stops). |
 | Drama in the Coop | [country-waltz.mp3](renders/country-waltz.mp3) · [source](synths/country-waltz.scd) | 1:51 · A Hawaiian country waltz that tells a story: the hen (twin fiddles), two roosters, a fight. Pedal steel, ukulele, drums, chickens. |
 | The Coop Symphony | [coop-symphony.mp3](renders/coop-symphony.mp3) · [source](synths/coop-symphony.scd) | 2:05 · Drama in the Coop for full forces, in four movements. |
 | Moonlight on the Coop | [coop-moonlight.mp3](renders/coop-moonlight.mp3) · [source](synths/coop-moonlight.scd) | 2:00 · A night variation: the steel and the ukulele, no drums. |
@@ -38,7 +38,7 @@ download the whole repository and play them from the `renders/` folder.)
 
 ### More in this repository
 
-- **[film-scores/](film-scores/README.md)**: the music of two short animated films and a set of horror clips, every sound synthesized
+- **[film-scores/](film-scores/README.md)**: the music of two short animated films, a set of horror clips and a comedy clip, every sound synthesized
   in SuperCollider, as music-only MP3s and the code that renders them.
 - **[canicas-locas/](canicas-locas/README.md)**: the sound bank for a marble game, every marble against every
   surface, rendered from contact physics (Hertz contact, plate modes, rolling). Start with its listening demo.
@@ -50,7 +50,7 @@ download the whole repository and play them from the `renders/` folder.)
 ```
 synths/         the instruments and pieces (SuperCollider .scd files)
   string-engine.scd   the physically modelled strings, flute, organ, timpani and rooms
-  mix.scd             the mixing desk: faders, equalisers, compressor (most pieces load it)
+  mix.scd             the mixing desk's equalisers and compressor (every piece uses it)
   drum-kit.scd, banjo.scd, chickens.scd, pedal-steel.scd, ukulele.scd
                       instruments the engine loads (they play nothing on their own)
   the rest            the pieces: string quartets, organ, the coop pieces, waltz, auditions,
@@ -65,7 +65,7 @@ docs/
   how-it-works.md     the physics: waveguides, bow friction, bodies, rooms, tunings
   os-lens.md          for COSC-4302: SuperCollider as an operating-systems case study
 renders/        MP3s of every piece; renders/instruments/ holds the audition's solo clips
-film-scores/    the music of two short animated films and a set of horror clips
+film-scores/    the music of two short animated films, horror clips and a comedy clip
 canicas-locas/  the sound bank for a marble game: contact physics, rendered offline
 VERIFY.md       what was checked, on which SuperCollider build, and the results
 LICENSE         MIT
@@ -119,8 +119,7 @@ conventions but were not run; if something fails there, the error message is wor
    sclang tools/render.scd synths/string-quartet.scd string-quartet.wav
    ```
 
-   On macOS `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`. On Windows, in
-   PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
+   On Windows, in PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
 
 4. To render and check everything you need Python 3.9 or newer, and numpy for the level checks (without
    it the tool checks only each file's length). The simplest way to get both is [uv](https://docs.astral.sh/uv/),
@@ -130,8 +129,8 @@ conventions but were not run; if something fails there, the error message is wor
    uv run --with numpy tools/render_all.py --jobs 2
    ```
 
-   Or, with a Python that already has numpy (on macOS, `python3` comes with Xcode's Command Line Tools; on
-   Windows type `py` instead of `python3`):
+   Or with any Python 3.9 or newer (on Windows type `py` instead of `python3`). The `python3` that comes with
+   Xcode's Command Line Tools on macOS has no numpy, so with it the tool checks lengths only:
 
    ```bash
    python3 tools/render_all.py --jobs 2
@@ -159,10 +158,13 @@ conventions but were not run; if something fails there, the error message is wor
   written in C, and are not in this repository. Each comment states the rule it cites, so you can follow the
   code without them; [docs/how-it-works.md](docs/how-it-works.md) explains.
 - sclang keeps the temporary files that renders create, in its temp folder (`Platform.defaultTempDir` tells you
-  where): `score_*.osc` files and `sqdefs_*` folders (and `temp_oscscore*` files from older versions of these scripts). You can delete those. Delete only
+  where): `score_*.osc` files and `sqdefs_*` folders, `canicas_*.osc` files if a marble render was stopped (and
+  `temp_oscscore*` files from older versions of these scripts). You can delete those. Delete only
   those: on Windows that folder is SuperCollider's own settings folder.
-- On macOS and Linux, a render started in the IDE cannot tell a crashed `scsynth` from a clean one (sclang sees
-  exit status 0 either way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render, use `tools/render.scd`, which can.
+- On macOS and Linux, a piece in `synths/` rendered from the IDE cannot tell a crashed `scsynth` from a clean
+  one (sclang sees exit status 0 either way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render,
+  use `tools/render.scd`, which can. (The film scores wrap `scsynth` even in the IDE, and that lasts for the rest
+  of the IDE session: see [film-scores/README.md](film-scores/README.md).)
 
 ## License
 

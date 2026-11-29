@@ -1,4 +1,5 @@
-// Bells on exact inharmonic partials: a SuperCollider port of demos/demo_bells.c.
+// Bells built from a tuned bell's partials (1, 2, 2.4, 3, 4... times the hum): a SuperCollider port of
+// demos/demo_bells.c.
 //
 // To use it in the SuperCollider IDE:
 //   1. Click anywhere inside the big ( ... ) block below and press Cmd-Return.
@@ -27,6 +28,8 @@
 //                     The SynthDefs are now made before the server boots; live play is unchanged.
 //                     The demo is now a list of timed strikes (~demoEvents) that live play and the
 //                     render share.
+//   2026-11-28        The first line no longer says "exact inharmonic partials": only the tierce (2.4) is off the
+//                     harmonic series.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

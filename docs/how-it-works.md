@@ -19,7 +19,8 @@ The delay lengths set the pitch, corrected for the filter's own delay (measured 
 
 **The bow** is friction. On every sample the string either *sticks* to the bow hair, when the force
 needed is below the static friction limit, or *slips*, with a friction that falls as the sliding
-speed rises. This is the McIntyre–Schumacher–Woodhouse (1983) model. Stick, slip, stick, slip, once
+speed rises. This is a simplified form of the McIntyre–Schumacher–Woodhouse (1983) model (it leaves out stick-slip
+hysteresis: the string sticks whenever it can). Stick, slip, stick, slip, once
 per period, gives the sawtooth-like "Helmholtz motion" of a bowed string. The model shows the real
 behaviour: too little bow force gives a thin "surface sound", too much a raucous scrape, and the
 usable window narrows as the bow moves toward the bridge (Schelleng's diagram).
@@ -31,8 +32,11 @@ server with a block size of 1. [os-lens.md](os-lens.md) explains why that matter
 more at the density a wooden plate would have, with mixed signs. Its parameters are rounded from
 typical published measurements of violins, violas, cellos and (for the double bass) Askenfelt 1982.
 
-**The room** is a feedback delay network: several delay lines feeding back into each other through
-a mixing matrix, tuned to ring about 7 s in the middle of the range, like a stone cathedral.
+**The room** is one of two, and each piece chooses. The stone cathedral (string quartet no. 1 and the organ)
+is a feedback delay network: eight delay lines feeding back into each other through a mixing matrix,
+tuned to ring about 7 s in the middle of the range. The small hall that the other string pieces use is
+SuperCollider's built-in reverb, `FreeVerb2`, a standard network of comb and all-pass filters: it sounds
+like a room, but it is not a model of one.
 
 **The bowed expression** is set in physical units, per instrument or per note: bow `speed` (m/s),
 `force` (N), contact `pos` (fraction of the string length from the bridge), rosin (`muS`, `muD`,
@@ -43,7 +47,8 @@ steadily. Open a quartet piece and look at its "Try it" section for lines that c
 
 | Instrument | File | Model |
 |---|---|---|
-| Flute and organ pipes | `string-engine.scd` (`\sqFlute`, `\sqPipe`, `\sqReedPipe`) | An air jet driving a bore with physical wall and radiation losses; organ stops built from the same physics |
+| Flute and organ flue pipes | `string-engine.scd` (`\sqFlute`, `\sqPipe`) | An air jet driving a bore with physical wall and radiation losses; organ stops built from the same physics |
+| Organ reed pipes | `string-engine.scd` (`\sqReedPipe`) | A reed valve at the closed end of a cylindrical bore (the waveguide reed of McIntyre, Schumacher and Woodhouse). The engine has three reed stops, but no piece here draws them |
 | Timpani | `string-engine.scd` (`\sqTimpani`) | A felt mallet on a membrane's modes, over a kettle |
 | Pedal steel | `pedal-steel.scd` | The engine's string, picked and stopped by a sliding steel bar |
 | Banjo | `banjo.scd` | A steel string on a bridge standing on a drum head (a membrane, from Woodhouse, Politzer and Mansour 2021) |

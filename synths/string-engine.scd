@@ -1,7 +1,7 @@
 // String engine: physically modelled strings for the quartet pieces. An exciter (the bow, or a
 // finger plucking) drives a string, and the force the string puts on the bridge drives a resonator:
-// the instrument's body. The pieces load this file: string-quartet.scd (a chorale),
-// string-quartet-2.scd (a slendro toccata) and string-quartet-3.scd (a passacaglia).
+// the instrument's body. Most pieces in synths/ load this file, the string quartets, the waltz, the
+// auditions and the coop pieces among them (some through another piece).
 //
 //   bow / pluck  -->  string (a waveguide)  -->  bridge force  -->  body (resonant modes)  -->  room
 //
@@ -10,10 +10,10 @@
 // Why its own server: the bow and the string form a loop that has to be computed one sample at a
 // time, so this server runs with a block size of 1. It uses port 57113.
 //
-// The room is a stone cathedral or a small hall (each piece chooses): a feedback delay
-// network ringing about 7 s in the middle of the range and 2.8 s at 4 kHz (measured: 6.8 s and
-// 2.9 s), its reverberant sound about 3 dB under the direct sound. ~sqRoomSet.(\wet, 0.6) or
-// (\rt60Low, 9) changes the cathedral while it plays.
+// The room is a stone cathedral or a small hall (each piece chooses). The cathedral is a feedback
+// delay network ringing about 7 s in the middle of the range and 2.8 s at 4 kHz (measured: 6.8 s
+// and 2.9 s), its reverberant sound about 3 dB under the direct sound; ~sqRoomSet.(\wet, 0.6) or
+// (\rt60Low, 9) changes it while it plays. The hall is SuperCollider's FreeVerb2.
 //
 // Headroom: the room's output is scaled by master, then passes a limiter at -1 dBFS that only
 // guards: it acts only on a peak that would otherwise clip. A performance's peaks vary by several
@@ -156,6 +156,9 @@
 //   2026-11-28  Comments: the contact pulses are Env.sine's raised cosine (a Hann window), not a half sine as
 //               they had said; the sound is unchanged.
 //   2026-11-28  The small hall's comment, which said its last steps twice, says them once.
+//   2026-11-28  The header: the feedback delay network is the cathedral only (the hall is FreeVerb2), and
+//               more pieces than the three quartets load this file. Comments: plate is the average spacing of
+//               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -183,7 +186,7 @@ var chickenFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
 // instrument by, are listed: A0 (air), then the corpus modes around B1. Above them a wooden box has far more
 // modes than anyone could list, and no two instruments agree on them, so they are drawn at random, the same
 // draw every time (seed), and only their statistics are set. What each statistic does:
-//   plate     Hz between modes. A plate's modes are about evenly dense at all frequencies, n = (A / 2) sqrt(rho h / D),
+//   plate     Hz between modes, on average: each mode is moved up to 40% of that either way. A plate's modes are about evenly dense at all frequencies, n = (A / 2) sqrt(rho h / D),
 //             and near the bridge hill a violin's plates have about the density of flat ones (Woodhouse 2005). Spruce
 //             over maple comes to a mode every 42 Hz or so on the violin; the viola's and cello's are scaled by area.
 //   q         30. Woodhouse's model uses 50, typical published values run 30-50; the lower end rings less.
@@ -704,7 +707,8 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     // 67 to 151 ms long times `size`, mixed through an orthogonal (lossless) Hadamard matrix. Each
     // line loses energy so the space rings rt60Low seconds in the middle of the range and
     // rt60High at 4 kHz, through the same loss filter as the strings. Sabine's equation gives
-    // about 7 s for a stone nave of some 30,000 cubic metres; air absorbs the highs sooner.
+    // about 7 s for a stone nave of some 30,000 cubic metres (assumed; ~sqNave, which only places the
+    // cathedral's people, is a larger 30 x 100 x 30 m); air absorbs the highs sooner.
     // The pre-delay and the sparse early reflections are the floor and the nearest pillars.
     SynthDef(\sqCathedral, { |in = 0, out = 0, dry = 1, wet = 1.0, predelay = 0.045, size = 1,
             rt60Low = 7, rt60High = 2.8, master = 0.5, lowCut = 180, wetIn = 22|

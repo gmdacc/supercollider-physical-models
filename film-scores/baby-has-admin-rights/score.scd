@@ -17,6 +17,8 @@
 //
 // The synths are The Unplanned Upgrade's (../the-unplanned-upgrade/score.scd), on the same
 // four stereo buses: 1-2 atmosphere, 3-4 music, 5-6 physical effects, 7-8 system tones.
+// The bell (ugBell) follows ../../synths/wind-chime.scd (MIT), as it was at revision 97af16d of
+// https://github.com/gmdacc/supercollider-synths; see ../README.md and ../source-license.txt.
 // Timing is free time in seconds, from the film's edit at 24 frames per second (scene-timing.json).
 //
 // History
@@ -31,6 +33,7 @@
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
+//   2026-11-28  The header credits the bell's source (wind-chime.scd, MIT). The notes are unchanged.
 (
 var here=thisProcess.nowExecutingPath, root, duration=193.083333333;
 var defs, events=List.new, options, add, noteID=1000;

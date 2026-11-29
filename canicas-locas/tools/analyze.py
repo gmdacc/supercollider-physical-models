@@ -1,4 +1,4 @@
-"""Measure every raw render: peak, spectral centroid (of the first 0.2 s) and length, and flag NaN.
+"""Measure every raw render: peak, spectral centroid (of the first 0.2 s) and length, and flag NaN or infinite samples.
 
 python3 tools/analyze.py raw
 
@@ -18,6 +18,7 @@ History
               prints the uv line and exits 2 if one is missing; it prints its usage and exits 2 without
               one argument; and it says so and exits 1 if the folder holds no renders. The measurements
               are unchanged.
+  2026-11-28  The flag reads NaN/Inf, since it catches infinite samples too.
 """
 import sys, glob, os
 
@@ -46,7 +47,7 @@ rows = []
 for p in sorted(glob.glob(os.path.join(raw, "*.wav"))):
     x, sr = sf.read(p)
     name = os.path.basename(p)[:-4]
-    bad = "NaN" if not np.isfinite(x).all() else ""
+    bad = "NaN/Inf" if not np.isfinite(x).all() else ""
     pk = np.max(np.abs(x)) if not bad else float("nan")
     X = np.abs(np.fft.rfft(x[: int(sr * 0.2)] if len(x) > sr * 0.2 else x))
     f = np.fft.rfftfreq(min(len(x), int(sr * 0.2)), 1 / sr)

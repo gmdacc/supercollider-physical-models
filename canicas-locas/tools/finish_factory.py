@@ -16,6 +16,8 @@ History
               prints the uv line and exits 2 if one is missing; it prints its usage and exits 2 without
               two arguments; and before it writes anything it checks that bank.json and all 16 machine
               renders are there, and says which step to run first if not (exit 1). The levelling is unchanged.
+  2026-11-28  After a ninth review: a render that is not 192 kHz or holds NaN or Inf is reported and exits
+              1 instead of failing an assert, and the missing-bank message gives the uv line.
 """
 import sys, os, json
 
@@ -40,7 +42,7 @@ if len(sys.argv) != 3:
 RAW, OUT = sys.argv[1], sys.argv[2]
 if not os.path.isfile(os.path.join(OUT, "bank.json")):
     print(f"{os.path.join(OUT, 'bank.json')} is missing. This adds the machines to the bank that tools/finish.py")
-    print("writes, so run that first:  python3 tools/finish.py raw out")
+    print("writes, so run that first:  uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out")
     sys.exit(1)
 SR_IN, SR_OUT = 192000, 48000
 # (name, kind, target dB, loop head s, loop body s, crossfade s). Loops by RMS, one-shots by peak.
@@ -75,7 +77,9 @@ if missing:
 machine = {}
 for name, kind, target, head, body, xf in PLAN:
     x, sr = sf.read(os.path.join(RAW, name + ".wav"))
-    assert sr == SR_IN and np.isfinite(x).all(), name
+    if sr != SR_IN or not np.isfinite(x).all():   # an explicit check: an assert vanishes under python -O
+        print(f"{name}.wav is not a 192 kHz render with finite samples: render it again with  sclang src/factory_bank.scd")
+        sys.exit(1)
     if kind == "loop":
         y = loop(x, head, body, xf)
         y *= 10 ** ((target - db(np.sqrt(np.mean(y ** 2)))) / 20)

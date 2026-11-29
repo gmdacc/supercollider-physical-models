@@ -31,7 +31,7 @@ did that was not kept, so it is not here, and a fresh render will not match the 
 | `src/factory_bank.scd` | The machines: the furnace (gas burners, blower), the shear, the rollers, the jam's grind and stop. |
 | `tools/finish.py` | Levels, trims, loops and resamples the marble renders to 48 kHz 16-bit mono, and writes `out/bank.json`. |
 | `tools/finish_factory.py` | Levels and loops the machines, and adds them to `bank.json` under `machine`. |
-| `tools/analyze.py` | Peak, spectral centre (how bright it sounds) and length of every raw render; flags any NaN. |
+| `tools/analyze.py` | Peak, spectral centre of the first 0.2 s (how bright it sounds) and length of every raw render; flags any NaN or infinite sample. |
 | `listen_demo.mp3` | The demo above. |
 
 Building it makes three more folders, which are not kept in the repository: `raw/` (the marble
@@ -80,12 +80,13 @@ Real, from textbook contact and plate theory:
 
 Assumed, not measured: the ramp's size and thickness; the loss factors; the contact stiffness of
 wood across the grain, of rubber and of felt; rubber and felt as linings over steel and wood; the
-radiation curve; the click's level; the roughness; the pile's level. A plate has hundreds of modes,
-and the model keeps at most 48. It keeps the lowest 12 exactly, then splits the range above them, up
+radiation curve; the click's level; the roughness; the pile's level. Below 18 kHz the steel
+plate (bare, or under rubber) has 328 modes and the glass plate 116; the wood plate (bare, or under felt) has
+38 and keeps them all. The model keeps at most 48. Where there are more, it keeps the lowest 12 exactly, then splits the range above them, up
 to 18 kHz, into 36 bands of equal width in log frequency. From each band that holds any modes it picks
 one (from `sclang`'s seeded generator) to stand in for the rest, its level raised by the square root
 of how many it stands for, at most 3 times. (Each picked mode's shape at the strike point is also floored at
-0.3, so no stand-in is silenced by landing near a node: an assumption, not physics.) A band with no mode gives nothing, and silent modes fill
+0.3, so no stand-in is silenced by landing near a node, a line on the plate that does not move in that mode: an assumption, not physics.) A band with no mode gives nothing, and silent modes fill
 the 48 places that are left.
 
 Designed, not physics: the grade tones (a glass shell's partials, tuned in just intonation on D,
@@ -182,8 +183,8 @@ not parse: press Ctrl-C and look for the syntax error.
 ## Same code, slightly different sound
 
 Run the build twice and compare the samples. The 180 impacts that are not `pile` come out sample for
-sample the same, because the random choices that shape them (the strike points, which plate modes stand in for their
-neighbours) are made in `sclang` from a fixed seed (`thisThread.randSeed`). Everything with noise in it
+sample the same, because the random choices that shape them (the strike points and, on glass, steel and rubber, which
+plate modes stand in for their neighbours) are made in `sclang` from a fixed seed (`thisThread.randSeed`). Everything with noise in it
 differs a little on every run: the rolls, the pile, the grade tones and bubbles (a short noise burst
 strikes the bell), the cracks and the machines. The noise comes from unit generators such as
 `WhiteNoise`, `Dust` and `Rand` running inside `scsynth`, whose random generator is not seeded. (The
@@ -220,12 +221,13 @@ the noise repeatable, look up the `RandSeed` unit generator.
 - **Try it.** From the `canicas-locas` folder, copy the script (`cp src/marble_bank.scd src/crash.scd`),
   delete the line `[dur, ['/g_freeAll', 0]],` from `src/crash.scd`, and run `sclang src/crash.scd` with
   SuperCollider 3.14.1. On macOS the first render crashes at exit. The shell that runs `scsynth` reports it
-  first, as a line like `.../scsynth: line 1: 68852 Segmentation fault: 11  "$0" "$@"` (it starts with
-  `scsynth`'s path because `sh -c` takes the first word after its script as its own name, `$0`, and here
-  that is `scsynth`; "line 1" is the line of `sh`'s one-line script, 68852 is the crashed process's id, and the rest is that line). Then the script
-  prints `SCSYNTH_EXIT 139` and stops with exit status 1. Afterwards delete `src/crash.scd` and run
-  `sclang src/marble_bank.scd` again: the crashed run rewrote the first file in `raw/` and left
-  `raw/manifest.txt` empty.
+  first, with a line like `.../scsynth: line 1: 68852 Segmentation fault: 11  "$0" "$@"`. The line starts
+  with `scsynth`'s path because `sh -c` takes the first word after its script as its own name (`$0`), and
+  here that word is `scsynth`. "line 1" is the line of `sh`'s one-line script, 68852 is the id of the process
+  that crashed, and the rest is that line. Then the script prints `SCSYNTH_EXIT 139` and stops with exit
+  status 1. Afterwards delete `src/crash.scd` and run `sclang src/marble_bank.scd` again. The crashed run
+  rewrote `raw/glass_felt_impact_v1_1.wav`, the first sound it renders (its audio is complete: the crash
+  comes after the file is closed), but it left `raw/manifest.txt` empty.
 - **One way out.** `sclang`'s `exit` does not stop the code that called it, so a later `exit` could
   replace the status of an earlier one. Each script sends every exit through one function that keeps
   only the first, and a watchdog makes sure it always ends.
@@ -237,9 +239,12 @@ the noise repeatable, look up the `RandSeed` unit generator.
 
 ## Words used here
 
-- **dBFS**: decibels below full scale, the largest sample a file can hold (0 dBFS). The raw renders keep the
+- **dBFS**: decibels relative to full scale, the largest sample a file can hold (0 dBFS). The raw renders keep the
   physics' own scale, so their peaks can be far above 0.
-- **RMS**: root mean square, a signal's average power; a fair guide to how loud it sounds.
+- **RMS**: root mean square, the square root of the average of the squared samples: a level that follows how
+  loud a sound is better than its peak does.
+- **mode**: one frequency at which a plate or a marble vibrates by itself, with its own shape and decay. A
+  struck plate rings as a sum of its modes.
 - **Hertz contact**: Heinrich Hertz's model of two curved elastic bodies pressing together. The harder and
   lighter they are, the shorter the contact, and the shorter the contact, the brighter the click.
 - **unit generator** (UGen): SuperCollider's building block, an oscillator, filter, delay or noise source
@@ -258,5 +263,6 @@ the noise repeatable, look up the `RandSeed` unit generator.
 - As elsewhere in this repository, the comments quote Professor MacDonald's directions ("Greg: ...").
   Each file's History lists what changed for this repository on 2026-11-28.
 - When the watchdog fires it stops the `scsynth` it started (on macOS and Linux; on Windows end a leftover
-  `scsynth` in Task Manager). A render stopped that way can leave one score file in `sclang`'s temp folder
-  (`Platform.defaultTempDir` tells you where). You can delete it.
+  `scsynth` in Task Manager). A render stopped that way can leave one score file, `canicas_marble_<pid>_<n>.osc` or
+  `canicas_factory_<pid>_<n>.osc`, in `sclang`'s temp folder (`Platform.defaultTempDir` tells you where).
+  You can delete it.

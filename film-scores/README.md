@@ -1,7 +1,7 @@
 # Film scores
 
 The music from two short animated films, comedies about a robot family, and a set of horror
-clips, from Professor MacDonald's Fall 2026 sound projects. As with the rest of this repository, the code was
+clips and a comedy clip, from Professor MacDonald's Fall 2026 sound projects. As with the rest of this repository, the code was
 written by an AI coding assistant under his direction. Every sound in them was synthesized in SuperCollider, and
 the scores are rendered offline, like everything else in this repository. Only the music is here: the
 pictures and the voices are not (see [What is not here, and why](#what-is-not-here-and-why)).
@@ -29,7 +29,7 @@ The two films share six SynthDefs, written at the top of
 
 | SynthDef | Bus | What it is |
 |---|---|---|
-| `ugBed` | atmosphere | A low hum: two sines a hair apart, one in each channel, so they beat slowly when left and right mix (on speakers, not on headphones), over band-passed pink noise (room tone), with optional high rain hiss. |
+| `ugBed` | atmosphere | A low hum: two sines a hair apart, one in each channel, so they beat slowly when left and right mix (mostly on speakers), over band-passed pink noise (room tone), with optional high rain hiss. |
 | `ugBell` | music | A struck bar. Four modes at 1, 2.756, 5.404 and 8.933 times the pitch, the partials of a free bar, each made of two sines 0.1% apart so the note shimmers. Higher modes die sooner. |
 | `ugPluck` | music | A plucked string: SuperCollider's `Pluck`, a burst of noise circulating in a delay line tuned to the pitch (Karplus-Strong). |
 | `ugServo` | effects | A small motor: a sine gliding down while a 35 Hz sine wobbles its phase, plus band-passed noise. |
@@ -100,8 +100,10 @@ inside a `try`, and so does the action that runs when scsynth exits, so an error
 say) prints `ERROR` and exits 1 at once. A watchdog ends anything else: after 900 s it prints `TIMEOUT`, stops the `scsynth` it started (on macOS
 and Linux; on Windows end a leftover `scsynth` in Task Manager) and exits 1.
 
-Every noise source follows a `RandSeed` in its synth, and every synth that uses noise has a `\seed` argument, so
-a render repeats sample for sample. The WAV files themselves still differ by a few bytes from one render to
+Every synth that uses noise has a `\seed` argument and starts with a `RandSeed`, so a render repeats sample
+for sample. That seed resets one random generator that every synth shares, not one per synth: each new noise
+synth reseeds the noise of the ones already sounding (a `ugServo` cue resets the `ugBed` rain, for example).
+The score as a whole repeats, but changing one cue can change the noise of others: shared global state. The WAV files themselves still differ by a few bytes from one render to
 the next, because the float WAV holds a `PEAK` chunk with the time it was written: compare the samples, not
 the files' hashes. On SuperCollider 3.14.1, the renders made for this repository match the films' original
 renders sample for sample.
@@ -140,7 +142,7 @@ cd ..
 uv run --with numpy python music_mix.py the-unplanned-upgrade
 
 cd baby-has-admin-rights
-python3 make_score.py
+uv run python make_score.py
 sclang score.scd
 cd ..
 uv run --with numpy python music_mix.py baby-has-admin-rights
@@ -159,7 +161,9 @@ with `py` for `python3` and the full path to sclang, for example
 `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" score.scd` (not tested).
 
 Nothing plays and no sound card is used. Each `sclang` run prints `RENDERING` when it starts and `DONE` when
-it is finished, and exits by itself: status 0 when scsynth reported success, 1 when it did not (it prints
+it is finished. In between, `scsynth` prints `start time 0` and a `nextOSCPacket` line, with a time in seconds, for each
+time-stamped bundle it reads from the score (about a hundred for The Unplanned Upgrade, hundreds for episode two): that is normal, not an error, and
+`cleaning up OSC` may come after `DONE`. The script then exits by itself: status 0 when scsynth reported success, 1 when it did not (it prints
 `SCSYNTH_EXIT n`; 139 is a crash), when the script stopped on an error (`ERROR`), or when the watchdog ran
 out (`TIMEOUT`). The watchdog allows 900 s, far more than these renders need; on a slow computer, set the
 environment variable `SC_RENDER_TIMEOUT` to more seconds, as `SC_RENDER_TIMEOUT=1800 sclang score.scd` in
@@ -167,13 +171,17 @@ bash, or with `$env:SC_RENDER_TIMEOUT = "1800"` in PowerShell before you run scl
 Welcome banner and nothing else, the file did not parse: press Ctrl-C and look for the syntax error.
 
 You can also open a score in the IDE and run its `( ... )` block: it should render the same way and leave
-the interpreter running (there is no watchdog there), though only the terminal route was tested. These
+the interpreter running (there is no watchdog there), though only the terminal route was tested. It also
+reports a crash there, because it wraps `Score.program` in the IDE too; that setting lasts for the rest of
+the IDE session, so your own later `Score.recordNRT` renders run under the same shell (harmless; recompile
+the class library to undo it). These
 scripts were tested on macOS only.
 
 Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (about 17 MB
 for the horror cut and 16 MB for the comedy cut, 94 MB for The Unplanned Upgrade, 297 MB for episode two), a score file per render,
 `<name>_<process id>_<n>.osc` (`horror-atmos_…` and `comedy-atmos_…` for the clips; one more each time you
-render), and the music mix. Delete `audio/` when you are done.
+render), and the music mix: a float WAV (about 24 MB for The Unplanned Upgrade, 74 MB for episode two, 6 MB
+for each clip) and the MP3. Delete `audio/` when you are done.
 
 ### How music_mix.py makes the stereo mix
 
@@ -215,9 +223,10 @@ will not hear.
 
 ## Words used here
 
-- **dBFS**: decibels below full scale, the largest sample a file can hold (0 dBFS).
-- **RMS**: root mean square, a signal's average power; a fair guide to how loud it sounds.
-- **LUFS**: loudness units below full scale: RMS weighted the way ears hear, with silence left out (the EBU
+- **dBFS**: decibels relative to full scale, the largest sample a file can hold (0 dBFS).
+- **RMS**: root mean square, the square root of the average of the squared samples: a level that follows
+  how loud a sound is better than its peak does.
+- **LUFS**: loudness units relative to full scale: RMS weighted the way ears hear, with silence left out (the EBU
   R128 standard). A change of 1 LU is a change of 1 dB.
 - **dBTP**: true peak in dB, the highest point the waveform reaches between its samples, which can be above
   the highest sample.
@@ -226,8 +235,12 @@ will not hear.
   than to equal temperament.
 - **UGen** (unit generator): SuperCollider's building block, an oscillator, filter or noise source that the
   server runs on every block of samples.
+- **mode, partial**: one frequency at which an object vibrates by itself (a mode), and the sine tone it gives
+  (a partial). A struck bar or a bell is a sum of them.
+- **OSC** (Open Sound Control): the message format `sclang` and `scsynth` speak; a score is a list of
+  time-stamped OSC commands.
 - **SynthDef**: a synth's recipe, a graph of UGens, sent to the server once and then played as many synths.
-- **bus**: a channel that synths write into and the mix reads from. Each kind of sound here (atmosphere,
+- **bus, stem**: a channel that synths write into and the mix reads from (`music_mix.py` calls each one a stem). Each kind of sound here (atmosphere,
   music, effects, system tones) has its own stereo bus.
 
 ## Credits and licence

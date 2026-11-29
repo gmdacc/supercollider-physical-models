@@ -11,12 +11,16 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
   `includePaths` and the user Extensions folder in `excludePaths`, passed with `--lang-config`): sclang reported
   compiling 330 class files, against 388 with the test machine's own quarks and extensions. A fresh install has
   none, so nothing here depends on anything you would have to add. `--lang-config` does not skip the user's
-  `startup.scd`, and the test machine's points sclang at a patched `scsynth` when the `SC_SCSYNTH` environment
+  `startup.scd`, and on the test machine that file points sclang at a patched `scsynth` when the `SC_SCSYNTH` environment
   variable is set. It was unset for every run here, and no log shows the switch, so every run used the stock
   3.14.1 `scsynth`.
-- Each WAV was read back and measured: length, peak and RMS, clipped samples, NaN or infinite samples, the share
-  of 100 ms windows below -60 dBFS, whether the WAV header was finished, and the length against
-  `tools/expected-lengths.json`. A render fails on any of those, or on any `ERROR:` line in its log.
+- Each WAV was read back and measured: length, peak and RMS (dBFS is decibels below full scale, the largest
+  sample a file can hold; RMS is the average power), clipped samples, NaN or infinite samples, the share of
+  100 ms windows below -60 dBFS, each channel's peak, and whether the WAV header was finished. A render fails
+  if its length is further from `tools/expected-lengths.json` than the tolerance there, if it is under a second,
+  if its header is unfinished, on any NaN, infinite or clipped sample, if its peak is under -40 dBFS, if more
+  than half its windows are that quiet, if a channel is silent, or on any `ERROR:` line in its log. RMS is
+  recorded, not judged.
 - `scsynth`'s exit status was recorded. On macOS and Linux `tools/render.scd` runs `scsynth` under a one-line shell
   that turns death by a signal into status 128 + n, because sclang on its own reports a crash as 0
   ([docs/os-lens.md](docs/os-lens.md), section 5). A fake `scsynth` that kills itself with SIGSEGV was used to
@@ -47,7 +51,8 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
 Every render passed in both passes, and every `scsynth` exited 0. The renders are not seeded (the bow's grain and the
 players' small timing variations change each time), except `wind-chime`, which is, and `bells`, which uses no randomness. Between the two passes RMS moved by
 at most 0.6 dB and single peaks by at most 1.3 dB. `coop-moonlight` draws new random hops every time
-it loads, so its length varies by design (120.3 and 122.2 s here). "Quiet windows" is the share of 100 ms
+it loads, and its hops also draw the gaps between phrases, so its length varies by design (120.3 and 122.2 s here); the
+other coop pieces draw new hops too, but theirs do not change the length. "Quiet windows" is the share of 100 ms
 windows below -60 dBFS; a render fails above 50%. Pieces with pauses and long ring-outs, the bells most of all, sit high.
 
 **Render time** is the whole `sclang` run (start-up, building the score, then `scsynth -N`) while three others ran

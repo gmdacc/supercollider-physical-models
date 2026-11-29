@@ -65,6 +65,8 @@
 //   2026-11-28  The action that runs when scsynth exits has its own try, like the film scripts'.
 //   2026-11-28  The contact comment describes the pulse the code makes (a raised cosine) and its small
 //               impulse offset; the sound is unchanged.
+//   2026-11-28  The mode-reduction comment gives each plate's mode count: only steel and glass have more
+//               than nModes, so wood (and felt over it) keeps all 38.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -135,9 +137,10 @@ plateModes = { |sf, x, y|
         if (f < 18000) { list.add([f, (sin(m * pi * x) * sin(n * pi * y)), 2.2 / (sf[\eta] * f)]) };
     } };
     list = list.sort { |p, q| p[0] < q[0] };
-    // A plate has hundreds of modes; keep the lowest 12 as they are, then one mode per step in
-    // log frequency up to 18 kHz, each standing for the modes around it: its level is raised by
-    // the square root of how many it stands for (they add with random phases), at most 3x (assumed).
+    // Below 18 kHz the steel plate has 328 modes and glass 116; wood's 38 are all kept. Where there are more
+    // than nModes, keep the lowest 12 as they are, then one mode per step in log frequency up to 18 kHz,
+    // each standing for the modes around it: its level is raised by the square root of how many it
+    // stands for (they add with random phases), at most 3x (assumed).
     if (list.size > nModes) {
         var low = list.keep(12), rest = list.drop(12), edges, picked = List.new;
         edges = Array.geom(nModes - 11, rest[0][0], (18000 / rest[0][0]) ** (1 / (nModes - 12)));

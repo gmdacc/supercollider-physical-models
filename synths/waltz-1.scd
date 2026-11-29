@@ -14,7 +14,7 @@
 //   1. Click anywhere inside the big ( ... ) block below and press Cmd-Return.
 //      Nothing sounds yet.
 //   2. Run ~quartet.(~waltz); in the "Try it" section. It boots its own server (it may
-//      click as the speakers open), then plays, about 50 seconds with the hall's
+//      click as the speakers open), then plays, about a minute with the hall's
 //      tail. ~render.() writes it to ~/Desktop/waltz-1.wav instead, faster than
 //      real time. ~stopQuartet.() stops it.
 //

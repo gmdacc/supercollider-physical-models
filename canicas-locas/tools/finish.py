@@ -21,6 +21,8 @@ History
               two arguments; and it says so and exits 1 if raw holds no renders. The levelling is unchanged.
   2026-11-28  After an eighth review: it exits 1 unless raw holds all 276 renders, so a partial raw (a
               failed run, or the crash exercise in README.md) gets a message instead of a KeyError.
+  2026-11-28  A render that is not 192 kHz or holds NaN or Inf is reported and exits 1 (it was an assert,
+              which gave a traceback, or nothing at all under python -O).
 """
 import sys, os, glob, json, re
 
@@ -64,7 +66,9 @@ rms = lambda x: np.sqrt(np.mean(x ** 2))
 
 def load(name):
     x, sr = sf.read(os.path.join(RAW, name + ".wav"))
-    assert sr == SR_IN and np.isfinite(x).all(), name
+    if sr != SR_IN or not np.isfinite(x).all():   # an explicit check: an assert vanishes under python -O
+        print(f"{name}.wav is not a 192 kHz render with finite samples: render it again with  sclang src/marble_bank.scd")
+        sys.exit(1)
     return x
 
 def trim_tail(x, floor_db=-60.0, fade_s=0.02):

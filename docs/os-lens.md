@@ -47,7 +47,7 @@ guarantee one, which is why audio threads run at raised priority.
 
 Inside each callback, `scsynth` computes audio in **blocks** (64 samples by default): for each
 block it visits every running synth in order and calls each unit generator's calculation function
-once. Larger blocks mean less per-call overhead; smaller blocks mean less delay around feedback loops.
+once. (A unit generator, or UGen, is one building block of a synth: an oscillator, a filter, a delay.) Larger blocks mean less per-call overhead; smaller blocks mean less delay around feedback loops.
 
 **Why the string engine uses a block size of 1.** A bowed string is a feedback loop: the friction
 force at the bow depends on the string's velocity, and the velocity depends on that force,
@@ -147,8 +147,9 @@ The fix's own commit on the pull request's branch is `d183d9c`.
 Lessons that carry over to any system:
 
 - **Tear down in reverse order of setup.** Libraries were loaded before nodes were created, so nodes
-  must be destroyed before the libraries are unloaded. C++ destructors and RAII enforce exactly this
-  order for objects on the stack.
+  must be destroyed before the libraries are unloaded. C++ destructors and RAII ("resource acquisition is
+  initialization": an object releases what it holds in its destructor) enforce exactly this order for
+  objects on the stack, which are destroyed in the reverse order of their creation.
 - **A crash at exit is still a crash.** The audio may already be complete on disk when the process
   dies, but any program that checks the exit status (a build system, a test runner, a Python
   wrapper) will report failure.
@@ -268,7 +269,9 @@ stands.)
 What it shows, with one run per order in each condition, so treat it as a demonstration, not a statistic:
 
 - **Longest-first removed the idle tail.** The worker pool starts each job as soon as a worker is free, so
-  you can replay a run from the CSV by hand. In both alphabetical runs, the last job to finish is
+  you can replay a run from the CSV by hand. (A replay of an alphabetical run comes out a second or two
+  under the makespan in the table: `job_seconds` stops when the render ends, before the tool reads the
+  WAV back to check it, and those checks add up along each worker's queue.) In both alphabetical runs, the last job to finish is
   `string-quartet-3`: it is 19th of 22 in alphabetical order, so it starts only at about 123 s (run 4) or 199 s
   (run 1), and runs alone at the end while the other workers sit idle. That late-starting long job is exactly
   what longest-first prevents: both longest-first runs started `coop-life` at once and finished when it

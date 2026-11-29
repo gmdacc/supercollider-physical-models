@@ -153,13 +153,20 @@ footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1re
   <div id="banner"></div>
   <h1>The instrument audition</h1>
   <p class="intro">Almost every instrument here is a physical model: a small simulation of the thing that makes the sound, computed sample by sample in SuperCollider. Hear each one alone, then open its card to see how it is built.</p>
-  <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep all its folders together (this file next to <code>renders/</code>, <code>synths/</code> and <code>canicas-locas/</code>; from a ZIP, extract it first, on Windows with Extract All), and open <code>audition.html</code> in Chrome: double-click it if Chrome is your default browser, or drag it onto a Chrome window. No internet or web server is needed. In the commands below, <code>sclang</code> means <code>/Applications/SuperCollider.app/Contents/MacOS/sclang</code> on macOS and <code>sclang.exe</code> in SuperCollider's folder on Windows; run them from the repository's top folder.</p>
-  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. The solo clips were then cut to 13-25 s, faded out, and levelled for listening: about -20 dBFS RMS where the instrument sounds, with peaks kept near -1.5 dBFS at most. Where that peak limit held the gain down (sharp attacks: the ukulele, the drum kit, the timpani, the bells) or a clip has pauses (the chickens), the whole clip measures 2-6 dB lower; <a href="VERIFY.md">VERIFY.md</a> lists each clip's level. The two room cards play whole pieces, and the marbles card plays the marble bank's original demo. You cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Comments quoted from the code mention Professor MacDonald's directions ("Greg: ...") and decision records such as DMV-045 from the original private project; <a href="docs/how-it-works.md">docs/how-it-works.md</a> explains them. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
+  <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep all its folders together (this file next to <code>renders/</code>, <code>synths/</code> and <code>canicas-locas/</code>; from a ZIP, extract it first, on Windows with Extract All), and open <code>audition.html</code> in Chrome: double-click it if Chrome is your default browser, or drag it onto a Chrome window. No internet or web server is needed. In the commands below, <code>sclang</code> means <code>/Applications/SuperCollider.app/Contents/MacOS/sclang</code> on macOS, <code>&amp; "C:\Program Files\SuperCollider-3.14.1\sclang.exe"</code> in PowerShell on Windows, and plain <code>sclang</code> on Linux; run them from the repository's top folder.</p>
+  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. The solo clips were then cut to 13-25 s, faded out, and levelled for listening: about -20 dBFS RMS where the instrument sounds, with peaks kept near -1.5 dBFS at most. Where that peak limit held the gain down (sharp attacks: the ukulele, the drum kit, the timpani, the bells) or a clip has pauses (the chickens, the night sounds), the whole clip measures 2-6 dB lower; <a href="VERIFY.md">VERIFY.md</a> lists each clip's level. The two room cards play whole pieces, and the marbles card plays the marble bank's original demo. You cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Comments in the code mention Professor MacDonald's directions ("Greg: ...") and decision records such as DMV-045 from the original private project; <a href="docs/how-it-works.md">docs/how-it-works.md</a> explains them. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
   <details class="glossary">
   <summary>Words used on this page</summary>
   <dl>
     <dt>waveguide</dt><dd>A string or a tube modelled as waves running both ways along it: delay lines joined at the ends, where filters take away a little energy on every trip.</dd>
-    <dt>dBFS</dt><dd>Decibels below full scale, the largest sample a file can hold (0 dBFS). -20 dBFS is a tenth of full scale.</dd>
+    <dt>sclang and scsynth</dt><dd>SuperCollider is two programs: <code>sclang</code>, the language that runs the <code>.scd</code> files, and <code>scsynth</code>, the server that computes the sound. They talk over a network socket; the OS corners say why that matters.</dd>
+    <dt>UGen (unit generator)</dt><dd>One building block of a synth, such as an oscillator (<code>SinOsc</code>), a filter (<code>BPF</code>) or a delay (<code>DelayC</code>).</dd>
+    <dt>SynthDef</dt><dd>A synth's recipe: a graph of UGens, sent to the server once and then played as many synths as you like.</dd>
+    <dt>.ar, .kr, .ir</dt><dd>How often a UGen or an input is computed: at audio rate (every sample), at control rate (once per block) or once, when the synth starts.</dd>
+    <dt>mode, partial</dt><dd>One frequency at which an object vibrates by itself (a mode), and the sine tone it gives (a partial). A bell, a bar or a body is a sum of them.</dd>
+    <dt>t60</dt><dd>How long a sound takes to die away by 60 dB, about a thousandth of its first amplitude: its ring time.</dd>
+    <dt>dBFS</dt><dd>Decibels relative to full scale, the largest sample a file can hold (0 dBFS). -20 dBFS is a tenth of full scale.</dd>
+    <dt>RMS</dt><dd>Root mean square: the square root of the average of the squared samples, a level that follows how loud a sound is better than its peak does.</dd>
     <dt>the desk, a fader</dt><dd>The mixing desk: each part's fader sets its level in dB, so <code>fader: -5</code> is 5 dB down.</dd>
     <dt>sul ponticello, sul tasto</dt><dd>Bowing near the bridge (glassy, bright) and over the fingerboard (soft, dark).</dd>
     <dt>biquad</dt><dd>A second-order filter, the usual building block of an equaliser. SuperCollider's <code>SOS</code> is one.</dd>
@@ -182,7 +189,7 @@ footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1re
 <div id="families"></div>
 <section aria-labelledby="pieces-h">
   <h2 id="pieces-h">The pieces</h2>
-  <p class="fam-desc">The full renders in <code>renders/</code>, every instrument together, in its piece's room. They are not levelled: each keeps the loudness it was rendered at, and the five marked <span class="quiet">quiet</span> are about 10 to 20 dB below the rest, so turn the volume up for them and back down afterwards.</p>
+  <p class="fam-desc">The full renders in <code>renders/</code>, every instrument together, in its piece's room. They are not levelled: each keeps the loudness it was rendered at, and the five marked <span class="quiet">quiet</span> are 6 to 23 dB quieter than the others, so turn the volume up for them and back down afterwards.</p>
   <ul class="pieces" id="pieces"></ul>
 </section>
 </main>
@@ -314,8 +321,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 530,
-   "end": 539,
+   "start": 533,
+   "end": 542,
    "text": "        var muSn = muS * (1 + (grit * LFNoise1.ar(3000)));                   // rosin grain\n        var fb = LocalIn.ar(2);\n        var bridgeRefl = OnePole.ar(fb[1], a) * gLow.neg;\n        var nutRefl = fb[0].neg;\n        var big = vb - (bridgeRefl + nutRefl);   // the slip if the bow pressed with no force\n        var mag = big.abs, sgn = big.sign;\n        var stick = mag <= (k * muSn);\n        var bb = v0 - mag + (k * muD);\n        var x = (bb.neg + (bb.squared + (4 * v0 * (mag - (k * muSn)))).max(0).sqrt) / 2;\n        var bowV = (stick * big) + ((1 - stick) * (big - (sgn * x)));",
    "caption": "The bow: each sample the string sticks to the hair or slips, and the slip is solved exactly (a quadratic)."
   },
@@ -386,7 +393,7 @@ const INSTRUMENTS = [
   "ugens": [
    [
     "Klank",
-    "the body: its three signature modes, then modes drawn at a plate's density with mixed signs, 164 on the viola (the History, 2026-11-06)"
+    "the body: its three signature modes, then modes drawn at a plate's density with mixed signs, 164 on the viola (string-engine.scd's History, 2026-11-06)"
    ],
    [
     "bodyModes (a function)",
@@ -412,7 +419,7 @@ const INSTRUMENTS = [
    ],
    [
     "plate: 32",
-    "Hz: the closest the drawn modes come, wider where modes overlap"
+    "Hz: the average spacing of the drawn modes (each is moved up to 40% either way), wider where modes would overlap"
    ],
    [
     "seed: 77",
@@ -430,8 +437,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 219,
-   "end": 223,
+   "start": 222,
+   "end": 226,
    "text": "// Viola: its air mode near B-flat (230) and main corpus modes near F (350) and A (440), a maker's figures,\n// lower than the violin's for its size. The viola is not a scaled violin: its body is too small for its strings.\nvar violaBody = bodyModes.([[230, 0.14, 1.0], [350, 0.10, 0.9], [440, 0.09, 1.0]], 500, 13000, 32,\n    [[500, -10], [800, -12], [1000, -12], [1600, -10.5], [2000, -9], [2500, -9.5], [3150, -11.5], [4000, -14],\n     [5000, -16.5], [6300, -19.5], [8000, -23], [10000, -27], [12500, -31]], 77);",
    "caption": "The viola's body: its own signature modes, then the statistics for the rest."
   },
@@ -550,8 +557,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 518,
-   "end": 529,
+   "start": 521,
+   "end": 532,
    "text": "        // Losses: -g (1 - a) / (1 - a z^-1) at the bridge, from the two ring times.\n        var period = 1 / f;\n        var gLow = 10 ** (-3 * period / t60Low);\n        var r = (10 ** (-3 * period / t60High)) / gLow;\n        var c = cos(2pi * 4000 * SampleDur.ir);\n        var bq = (2 - (2 * r.squared * c)) / (r.squared - 1);\n        var a = ((bq.neg - (bq.squared - 4).max(0).sqrt) / 2).clip(0, 0.99);\n        var w = 2pi * f * SampleDur.ir;\n        var pd = atan2(a * sin(w), 1 - (a * cos(w))) / w;\n        var d = (SampleRate.ir / f) - 2 - pd;\n        var bridgeLen = (d * p).max(1) * SampleDur.ir;\n        var neckLen = (d * (1 - p)).max(1) * SampleDur.ir;",
    "caption": "Tuning the waveguide: the bridge's loss filter from two ring times, then the two delay lengths."
   },
@@ -622,7 +629,7 @@ const INSTRUMENTS = [
   "ugens": [
    [
     "Klank",
-    "the body: the air mode, the peak near 100 Hz, then plate modes drawn at least 9 Hz apart"
+    "the body: the air mode, the peak near 100 Hz, then plate modes drawn about 9 Hz apart on average"
    ],
    [
     "LocalIn / LocalOut, DelayC, OnePole",
@@ -658,8 +665,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 229,
-   "end": 235,
+   "start": 232,
+   "end": 238,
    "text": "// Double bass: the figures are Askenfelt, \"Eigenmodes and tone quality of the double bass\" (STL-QPSR 23, 1982). The air mode A0 near 62 Hz (65 on a typical bass, 60 on a fine\n// one), the first top mode T1 with the corpus modes C3 and C4 in one prominent peak near 100 Hz, then almost equally high and equally spaced plate modes from 150 to 400 Hz, and\n// the bridge's humps above 400 Hz. Qs are the cello's. The box is small for its notes: below A0 it hardly radiates, so the lowest notes' fundamentals are weak and their\n// harmonics carry the pitch, as he measured. Assumed, not measured (DMV-045): the plate spacing, scaled by area from the cello, and the envelope above 400 Hz.\nvar bassBody = bodyModes.([[62, 0.53, 1.0], [98, 0.47, 0.8], [104, 0.44, 0.9], [112, 0.41, 0.7]], 150, 13000, 9,\n    [[150, -3], [300, -4], [400, -6], [680, -7], [900, -7.5], [1150, -9], [1600, -11], [2000, -14], [2500, -17], [3150, -20], [4000, -23],\n     [5000, -26], [6300, -29], [8000, -32.5], [10000, -36], [12500, -40]], 56);",
    "caption": "The double bass's body, from Askenfelt, \"Eigenmodes and tone quality of the double bass\" (1982)."
   },
@@ -783,8 +790,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 581,
-   "end": 586,
+   "start": 584,
+   "end": 589,
    "text": "        var back = LocalIn.ar(1);\n        var temp = LeakDC.ar(OnePole.ar(back, a) * gLow);                   // open at both ends\n        var defl = DelayC.ar(temp, 0.03, tau) * 8;                           // the jet's deflection\n        var flow = u * ((defl - aim).tanh + (noise * 0.6 * WhiteNoise.ar));\n        var boreOut = DelayC.ar(temp + (flow * 0.001), 0.05, boreLen);\n        LocalOut.ar(boreOut);",
    "caption": "The jet and the bore, closed into a loop."
   },
@@ -902,8 +909,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 629,
-   "end": 637,
+   "start": 632,
+   "end": 640,
    "text": "        var back = LocalIn.ar(1);\n        var dcCut = (fb * 0.1 * (1 - stopped)) + (0.7 * stopped);\n        var temp = LeakDC.ar(OnePole.ar(back, a) * gLow, 1 - (2pi * dcCut * SampleDur.ir)) * (1 - (2 * stopped));\n        var defl = DelayC.ar(temp, 0.06, tau) * drive;\n        var flow = u * ((defl - aim).tanh + (noise * 0.6 * WhiteNoise.ar));\n        var boreOut = DelayC.ar(temp + (flow * 0.001), 0.1, boreLen);\n        LocalOut.ar(boreOut);\n        DetectSilence.ar(boreOut, 1e-5, 0.1, Done.freeSelf);                     // gone once it has died away\n        Out.ar(out, Pan2.ar(LeakDC.ar(boreOut, 0.9995) * level, pan));",
    "caption": "A flue pipe's loop: open pipes keep the sign on each round trip, stopped ones invert it."
   },
@@ -915,7 +922,7 @@ const INSTRUMENTS = [
    "text": "~ambience.();                                    // the cathedral's people on (off by default), or off again",
    "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, coughs, sniffs) on, or off again. They are off by default."
   },
-  "os": "A synth's control-rate inputs are worked out once per block, and with the engine's block size of 1 that is every sample. So a pipe reads everything but its key once, as it starts (`.ir`). With them at control rate, the organ passacaglia's climax rendered at 1.1-1.3 times real time, too little for live play.",
+  "os": "A synth's control-rate inputs are worked out once per block, and with the engine's block size of 1 that is every sample. So a pipe reads everything but its key once, as it starts (`.ir`). With them at control rate, the organ passacaglia's climax rendered only 1.1-1.3 times faster than real time: too little headroom for live play.",
   "assumed": "The engine also has reed stops (\\sqReedPipe: Cromorne, Clarinette, Dulzian), but this piece's registration draws none of them, so the clip is flue pipes only. Measured: pipes speak D1 to D8 within about 2 cents.",
   "excerpt_names": [
    "dcCut"
@@ -998,7 +1005,7 @@ const INSTRUMENTS = [
   "params": [
    [
     "t60Low: 9, t60High: 1.5",
-    "ring times in seconds, as on the violin: 9 s at each note's own pitch, 1.5 s at 4 kHz, so a note rings long and its brightness fades fast"
+    "ring times in seconds, as on the violin: 9 s at the bottom, 1.5 s at 4 kHz, so a note rings long and its brightness fades fast"
    ],
    [
     "vibRate: 4.2, vibDepth: 0.006",
@@ -1020,9 +1027,9 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/pedal-steel.scd",
    "href": "synths/pedal-steel.scd",
-   "start": 21,
+   "start": 20,
    "end": 33,
-   "text": "    SynthDef(\\sqBody_steel, { |in = 0, out = 0, pan = 0, level = 1, mute = 0|\n        var pedal = VarLag.kr(\\vol.kr(0), \\volRamp.kr(0.1), warp: \\sine);\n        var sway = ~mixSway.(\\panRate.ir(4), \\panSwing.ir(0.6), \\panDepth.ir(0));\n        var pickup = LPF.ar(HPF.ar(In.ar(in, 1), 110), 4600);\n        var warm = (pickup * \\drive.ir(6)).tanh + (pickup * 0.4);\n        Out.ar(out, Pan2.ar(LeakDC.ar(warm) * pedal * level, (pan + sway).clip(-1, 1)));\n    })\n];\n\n~sqInstruments[\\steel] = (bar: true, z: 0.3, t60Low: 9, t60High: 1.5, force: 0, muS: 0.8, muD: 0.3, v0: 0.1, grit: 0,\n    vibRate: 4.2, vibDepth: 0.006, bowChange: 0.1, pluckAmp: 5, pluckWidth: 0.0005, level: 0.2,\n    bridge: (freq: 2600, q: 2, mass: 0.001), muteMass: 0.001,\n    sway: (rate: 2.3, swing: 0.56, depth: 0.12), eq: ());",
+   "text": "~sqDefs = ~sqDefs ++ [\n    SynthDef(\\sqBody_steel, { |in = 0, out = 0, pan = 0, level = 1, mute = 0|\n        var pedal = VarLag.kr(\\vol.kr(0), \\volRamp.kr(0.1), warp: \\sine);\n        var sway = ~mixSway.(\\panRate.ir(4), \\panSwing.ir(0.6), \\panDepth.ir(0));\n        var pickup = LPF.ar(HPF.ar(In.ar(in, 1), 110), 4600);\n        var warm = (pickup * \\drive.ir(6)).tanh + (pickup * 0.4);\n        Out.ar(out, Pan2.ar(LeakDC.ar(warm) * pedal * level, (pan + sway).clip(-1, 1)));\n    })\n];\n\n~sqInstruments[\\steel] = (bar: true, z: 0.3, t60Low: 9, t60High: 1.5, force: 0, muS: 0.8, muD: 0.3, v0: 0.1, grit: 0,\n    vibRate: 4.2, vibDepth: 0.006, bowChange: 0.1, pluckAmp: 5, pluckWidth: 0.0005, level: 0.2,\n    bridge: (freq: 2600, q: 2, mass: 0.001), muteMass: 0.001,\n    sway: (rate: 2.3, swing: 0.56, depth: 0.12), eq: ());",
    "caption": "The pickup, amplifier and pedal, then the instrument's settings for the engine's string."
   },
   "bubble": "A note picked with the pedal shut and swelled in has no attack: that is the steel's cry.",
@@ -1251,7 +1258,7 @@ const INSTRUMENTS = [
     "the head's Q rises with frequency"
    ],
    [
-    "shape",
+    "formant table (`shape` in the `modes` block, not the pick's `shape` shown below)",
     "formants [Hz, dB]: a broad peak around 500-800 Hz, hills by 3 kHz and around 3.5 kHz: the twang"
    ]
   ],
@@ -1442,8 +1449,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 680,
-   "end": 692,
+   "start": 683,
+   "end": 695,
    "text": "    SynthDef(\\sqTimpani, { |out = 0, pan = 0, level = 0.14, freq = 110, ramp = 0, t_strike = 0, vel = 0.5,\n            contact = 0.0025, glide = 17, glideRef = 3.2, damp = 0|\n        var ratios = NamedControl.kr(\\ratios, 1 ! 12), amps = NamedControl.kr(\\amps, 0 ! 12);\n        var t60 = NamedControl.kr(\\t60, 1 ! 12);\n        var motion = LocalIn.kr(1);\n        var tension = 2 ** (glide * (motion / glideRef).squared.min(1.5) / 1200);\n        var f = VarLag.kr(freq, ramp) * tension;\n        var pulse = EnvGen.ar(Env.sine(1), t_strike, timeScale: contact);\n        var force = pulse / (contact * SampleRate.ir * 0.6366) * Latch.kr(vel, t_strike);   // momentum ~ vel\n        var sound = DynKlank.ar(`[ratios, amps, t60], force, f, 0, 1 - (Lag.kr(damp, 0.05) * 0.97));\n        LocalOut.kr(Amplitude.kr(sound, 0.01, 0.3));\n        Out.ar(out, Pan2.ar(~mixEQ.(LeakDC.ar(sound)) * level, pan));\n    }),",
    "caption": "The whole timpani."
   },
@@ -1649,8 +1656,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "canicas-locas/src/marble_bank.scd",
    "href": "canicas-locas/src/marble_bank.scd",
-   "start": 156,
-   "end": 164,
+   "start": 159,
+   "end": 167,
    "text": "SynthDef(\\cmImpact, { |t = 4e-5, fmax = 100, click = 1e-9, pile = 0|\n    var freqs = \\freqs.ir(1000 ! nModes), amps = \\amps.ir(0 ! nModes), t60s = \\t60s.ir(0.1 ! nModes);\n    var force = EnvGen.ar(Env([0, 1, 0], [t / 2, t / 2], \\sin)) * fmax;\n    var ring = Mix(Ringz.ar(force, freqs, t60s) * amps);\n    // neighbours in a pile knock on: a few smaller, later clicks\n    var knock = pile * Mix.fill(4, { |i| DelayN.ar(force, 0.06, Rand(0.004, 0.05)) * Rand(0.1, 0.4) });\n    var clk = HPF.ar(Slope.ar(force + knock), 300) * click;\n    Out.ar(0, LeakDC.ar(ring + clk));\n}).add;",
    "caption": "An impact (canicas-locas/src/marble_bank.scd)."
   },
@@ -1735,7 +1742,7 @@ const INSTRUMENTS = [
    "text": "    SynthDef(\\sqBell, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.05), vel = \\vel.ir(0.7), f = \\freq.ir(587);\n        var strike = EnvGen.ar(Env.perc(0.001, 0.008)) * BrownNoise.ar * vel;\n        var ring = Klank.ar(`[[0.5, 1, 1.2, 1.5, 2, 2.51, 3.01], [0.6, 1, 0.6, 0.3, 0.5, 0.25, 0.15], [5, 3.6, 2.6, 2, 1.6, 1.1, 0.8]], strike, f);\n        Line.kr(0, 0, 5.5, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(LeakDC.ar(ring) * level, pan));\n    })",
    "caption": "The coop's church bell (coop-life.scd)."
   },
-  "bubble": "The hum rings an octave under the note, and the minor third above it is what says \"bell\".",
+  "bubble": "The hum rings an octave under the note, and the minor third above the note is what says \"bell\".",
   "tryThis": null,
   "os": null,
   "assumed": null,
@@ -1831,16 +1838,16 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/bells.scd",
    "href": "synths/bells.scd",
-   "start": 146,
-   "end": 160,
+   "start": 149,
+   "end": 163,
    "text": "    SynthDef(name, { |out = 0, verbBus = 0, verbSend = 0, freq = 220, amp = 0.2, ring = 3,\n                      color = -3.0103, warble = 0, pan = 0|\n        var env, gains, sig;\n        env = EnvGen.ar(Env.perc(0.002, ring, 1, -6), doneAction: Done.freeSelf);\n        gains = ratios.collect { |r| r ** (color / 6.0206) };\n        sig = Mix.fill(ratios.size, { |i|\n            var f = freq * ratios[i];\n            var below = f < (SampleRate.ir * 0.45);   // mute partials that would alias\n            // Warble: a copy 1 Hz away, so each partial beats slowly like a real bell.\n            (SinOsc.ar(f, 0, gains[i]) + SinOsc.ar(f + 1, 0, gains[i] * 0.35 * warble)) * below\n        });\n        sig = Pan2.ar(~mixEQ.(sig) / gains.sum * amp * env, pan);\n        Out.ar(out, sig);\n        Out.ar(verbBus, sig * verbSend);\n    })",
    "caption": "One SynthDef per partial family: \\bell and \\bar."
   },
-  "bubble": "No resonator at all: every partial is its own sine wave. Only the tierce, a minor third, is off the harmonic series, and it is what says \"bell\".",
+  "bubble": "No resonator at all: every partial is its own sine wave. In a bell, only the tierce, a minor third, is off the harmonic series, and it is what says \"bell\".",
   "tryThis": {
    "file": "synths/bells.scd",
    "href": "synths/bells.scd",
-   "line": 195,
+   "line": 198,
    "text": "~ring.(\\large, (freq: 98, ring: 8));     // a bigger, lower bell",
    "note": "From the Try-it section of bells.scd, after running its setup block in the IDE."
   },
@@ -2038,16 +2045,16 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/slendro-bars.scd",
    "href": "synths/slendro-bars.scd",
-   "start": 253,
-   "end": 263,
-   "text": "        var gains = barRatios.collect { |q| q ** (color / 6.0206) };\n        var t60 = barRatios.collect { |q| ring * (q ** -0.8) };\n        var bar = { |f|\n            Mix.fill(barRatios.size, { |n|\n                var fn = f * barRatios[n];\n                SinOsc.ar(fn, Rand(0, 2pi), gains[n])\n                    * EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp))\n                    * (fn < (SampleRate.ir * 0.45))              // mute what would alias\n            })\n        };\n        var pair = ~mixEQ.(Pan2.ar(bar.(freq), pan - spread) + Pan2.ar(bar.(freq + ombak), pan + spread));",
+   "start": 252,
+   "end": 268,
+   "text": "    SynthDef(\\gBar, { |out = 0, freq = 440, ombak = 5, amp = 0.1, ring = 3, color = -3,\n                      pan = 0, spread = 0.15, gate = 1, damp = 0.06|\n        var gains = barRatios.collect { |q| q ** (color / 6.0206) };\n        var t60 = barRatios.collect { |q| ring * (q ** -0.8) };\n        var bar = { |f|\n            Mix.fill(barRatios.size, { |n|\n                var fn = f * barRatios[n];\n                SinOsc.ar(fn, Rand(0, 2pi), gains[n])\n                    * EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp))\n                    * (fn < (SampleRate.ir * 0.45))              // mute what would alias\n            })\n        };\n        var pair = ~mixEQ.(Pan2.ar(bar.(freq), pan - spread) + Pan2.ar(bar.(freq + ombak), pan + spread));\n        var hand = EnvGen.kr(Env.asr(0, 1, damp), gate, doneAction: Done.freeSelf);\n        Line.kr(0, 0, ring, doneAction: Done.freeSelf);          // gone once the fundamental is\n        Out.ar(out, pair / gains.sum * 0.5 * amp * hand);\n    }),",
    "caption": "A pair of bars."
   },
   "bubble": "Two bars a few hertz apart beat against each other, and the higher partials beat faster, in proportion.",
   "tryThis": {
    "file": "synths/slendro-bars.scd",
    "href": "synths/slendro-bars.scd",
-   "line": 302,
+   "line": 303,
    "text": "~beating = 0; ~ombak.();                 // the pairs in unison: no shimmer, for comparison",
    "note": "From the Try-it section of slendro-bars.scd: the same piece with no shimmer."
   },
@@ -2146,9 +2153,9 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/wind-chime.scd",
    "href": "synths/wind-chime.scd",
-   "start": 249,
-   "end": 260,
-   "text": "        var sig = Mix.fill(6, { |n|\n            var f = freq * modeRatios[n];\n            // Exponential decay: down 60 dB after t60 seconds. Mode 0 rings longest; it ends the synth.\n            var env = EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp),\n                doneAction: if(n == 0, Done.freeSelf, Done.none));\n            var below = (f * (1 + split)) < (SampleRate.ir * 0.45);   // mute what would alias\n            (SinOsc.ar(f * (1 - split), Rand(0, 2pi)) + SinOsc.ar(f * (1 + split), Rand(0, 2pi)))\n                * 0.5 * amps[n] * env * below\n        });\n        // The contact itself: a few milliseconds of bright noise, louder for harder strikes.\n        var hit = HPF.ar(WhiteNoise.ar, 3000) * EnvGen.ar(Env.perc(0.0002, 0.004)) * click;\n        Out.ar(out, Pan2.ar(~mixEQ.(sig + hit) * amp, pan));",
+   "start": 246,
+   "end": 261,
+   "text": "    SynthDef(\\chimeTube, { |out = 0, freq = 440, amp = 0.05, pan = 0, split = 0.001, click = 0.05|\n        var amps = NamedControl.kr(\\amps, 0 ! 6);\n        var t60 = NamedControl.kr(\\t60, 1 ! 6);\n        var sig = Mix.fill(6, { |n|\n            var f = freq * modeRatios[n];\n            // Exponential decay: down 60 dB after t60 seconds. Mode 0 rings longest; it ends the synth.\n            var env = EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp),\n                doneAction: if(n == 0, Done.freeSelf, Done.none));\n            var below = (f * (1 + split)) < (SampleRate.ir * 0.45);   // mute what would alias\n            (SinOsc.ar(f * (1 - split), Rand(0, 2pi)) + SinOsc.ar(f * (1 + split), Rand(0, 2pi)))\n                * 0.5 * amps[n] * env * below\n        });\n        // The contact itself: a few milliseconds of bright noise, louder for harder strikes.\n        var hit = HPF.ar(WhiteNoise.ar, 3000) * EnvGen.ar(Env.perc(0.0002, 0.004)) * click;\n        Out.ar(out, Pan2.ar(~mixEQ.(sig + hit) * amp, pan));\n    }),",
    "caption": "One tube's modes and the contact click."
   },
   "bubble": "Where the clapper lands matters: a strike near one of a mode's nodes leaves that mode quiet.",
@@ -2224,7 +2231,7 @@ const INSTRUMENTS = [
    ],
    [
     "LFPulse",
-    "a contented bird's purr: a 14.5 Hz flutter"
+    "a contented bird's purr, a 14.5 Hz flutter; in \\sqFlap, the wingbeats, about 11.5 a second"
    ],
    [
     "BPF (two)",
@@ -2233,6 +2240,10 @@ const INSTRUMENTS = [
    [
     "HPF",
     "a low cut at 300 Hz"
+   ],
+   [
+    "BPF on PinkNoise (\\sqFlap)",
+    "the feathers: air through the wingbeats"
    ]
   ],
   "params": [
@@ -2359,7 +2370,7 @@ const INSTRUMENTS = [
   "bubble": "Two notes, low then high: the coquí sings its own name, co-kee.",
   "tryThis": null,
   "os": null,
-  "assumed": null,
+  "assumed": "Assumed, not measured: every number here, as coop-moonlight.scd says.",
   "excerpt_names": []
  },
  {
@@ -2452,12 +2463,12 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 725,
-   "end": 737,
+   "start": 729,
+   "end": 741,
    "text": "        var back = hadamard.(LocalIn.ar(8));\n        var c4k = cos(2pi * 4000 * SampleDur.ir);\n        var lines = lens.collect { |len, i|\n            var g = 10 ** (-3 * len / rt60Low);\n            var r = (10 ** (-3 * len / rt60High)) / g;\n            var bq = (2 - (2 * r.squared * c4k)) / (r.squared - 1);\n            var a = ((bq.neg - (bq.squared - 4).max(0).sqrt) / 2).clip(0, 0.99);\n            var wander = LFNoise2.kr(0.07 + (0.031 * i)) * 0.0003;   // a slow drift, against ringing\n            var x = back[i] + (feed * [1, -1].wrapAt(i) * 0.3);\n            OnePole.ar(DelayC.ar(x, 0.5, len - SampleDur.ir + wander), a) * g\n        };\n        var late = [lines[0, 2..].sum, lines[1, 3..].sum] * 0.35;\n        LocalOut.ar(lines);",
    "caption": "The eight lines of the cathedral."
   },
-  "bubble": "Sabine's equation gives about 7 s for a stone nave of some 30,000 cubic metres; the code rings it that long.",
+  "bubble": "Sabine's equation gives about 7 s for a stone nave of some 30,000 cubic metres (an assumed size), and the code rings it that long.",
   "tryThis": null,
   "os": "Eight lines feed one another through LocalIn and LocalOut, which add one block of delay. The string engine's server runs with a block size of 1, so that is one sample, and the code shortens each line by one sample to make up for it: `len - SampleDur.ir + wander`.",
   "assumed": "Assumed: the size of the nave behind Sabine's estimate. Measured: 6.8 s and 2.9 s.",
@@ -2547,8 +2558,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 693,
-   "end": 702,
+   "start": 696,
+   "end": 705,
    "text": "    // A small hall (~sqRoom = \\hall).\n    SynthDef(\\sqRoom, { |in = 0, out = 0, mix = 0.25, room = 0.8, damp = 0.4, master = 0.5, lowCut = 180, wetIn = 22|\n        var sig = In.ar(in, 2);\n        // The room hears only above lowCut; wetIn feeds it alone (a far sound's reverberation).\n        var wet = FreeVerb2.ar(*HPF.ar(sig + In.ar(wetIn, 2), lowCut) ++ [1, room, damp]);\n        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit); then the master's\n        // equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then master, then the\n        // guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).\n        Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * (1 - mix)) + (wet * mix))))) * master, -1.dbamp, 0.01));\n    }),",
    "caption": "The small hall."
   },
@@ -2790,7 +2801,7 @@ function card(it) {
     el('div', {}, el('h3', { id: it.id + '-h', text: it.name }), el('p', { class: 'fam-tag', text: famName(it.family) }), rich('p', it.line, { class: 'lede' }))));
   // Listening
   const listen = el('div', { class: 'listen' });
-  const audio = el('audio', { controls: '', preload: 'none', src: it.audio, 'aria-label': 'Play ' + it.name });
+  const audio = el('audio', { controls: '', preload: 'none', src: it.audio, 'aria-label': 'Play the ' + it.name.toLowerCase() + (it.variants ? ': ' + it.variants[0].label : '') });
   // Some cards have more than one version to hear: the first is the default, the buttons switch the clip.
   if (it.variants) {
     const bar = el('div', { class: 'variants', role: 'group', 'aria-label': 'Which version of the ' + it.name.toLowerCase() });
@@ -2808,7 +2819,7 @@ function card(it) {
   }
   listen.append(audio);
   audio.addEventListener('error', () => {
-    if (!listen.querySelector('.missing')) listen.append(el('p', { class: 'heard missing', text: 'Cannot find ' + audio.getAttribute('src') + ' next to this page. Keep audition.html in the repository\'s folder, with renders/ beside it; if you downloaded a ZIP, extract it first (on Windows: right-click, Extract All).' }));
+    if (!listen.querySelector('.missing')) listen.append(el('p', { class: 'heard missing', text: 'Cannot find ' + audio.getAttribute('src') + ' next to this page. Keep audition.html in the repository\'s top folder, with the repository\'s other folders beside it; if you downloaded a ZIP, extract it first (on Windows: right-click, Extract All).' }));
   });
   // Where the clip came from, and the command that makes it (before it was cut, faded and levelled).
   const heardLine = h => {
@@ -2883,7 +2894,8 @@ function card(it) {
   }
   if (it.os) side.append(el('div', { class: 'box os' }, el('h4', {}, svg('chip', '', true), document.createTextNode('OS corner')), rich('p', it.os)));
   c.append(el('div', { class: 'card-body' }, built, side));
-  c.dataset.search = [it.name, it.line, famName(it.family), it.defs.join(' '), it.ugens.flat().join(' '), it.params.flat().join(' '), (it.chain || []).flat().join(' '), it.bubble, it.heard.piece, it.heard.file || '', it.heard.cmd || ''].join(' ').toLowerCase();
+  const base = f => String(f || '').split('/').pop();
+  c.dataset.search = [it.name, it.line, famName(it.family), it.defs.join(' '), it.ugens.flat().join(' '), it.params.flat().join(' '), (it.chain || []).flat().join(' '), it.bubble, it.heard.piece, base(it.heard.file), it.os || '', it.assumed || '', it.tryThis ? it.tryThis.text : '', it.code ? it.code.text : ''].join(' ').toLowerCase();
   return c;
 }
 

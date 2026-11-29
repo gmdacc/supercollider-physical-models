@@ -29,6 +29,7 @@ History
               one-line shell on macOS and Linux, and a RENDERING line first. They are raw strings now,
               so their SuperCollider code reads as it will in score.scd. The usage lines' comments moved
               into the prose. The notes it writes are unchanged.
+  2026-11-28  The header it writes credits the bell's source, wind-chime.scd (MIT), as the first film's does.
 """
 from pathlib import Path
 import json
@@ -121,6 +122,8 @@ header=r'''// Baby Has Admin Rights: the film's original score, rendered offline
 //
 // The synths are The Unplanned Upgrade's (../the-unplanned-upgrade/score.scd), on the same
 // four stereo buses: 1-2 atmosphere, 3-4 music, 5-6 physical effects, 7-8 system tones.
+// The bell (ugBell) follows ../../synths/wind-chime.scd (MIT), as it was at revision 97af16d of
+// https://github.com/gmdacc/supercollider-synths; see ../README.md and ../source-license.txt.
 // Timing is free time in seconds, from the film's edit at 24 frames per second (scene-timing.json).
 //
 // History
@@ -135,6 +138,7 @@ header=r'''// Baby Has Admin Rights: the film's original score, rendered offline
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
+//   2026-11-28  The header credits the bell's source (wind-chime.scd, MIT). The notes are unchanged.
 (
 var here=thisProcess.nowExecutingPath, root, duration=DURATION;
 var defs, events=List.new, options, add, noteID=1000;

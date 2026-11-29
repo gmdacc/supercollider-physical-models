@@ -30,7 +30,8 @@ Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python t
 that is not a piece, a bad option, an --out that cannot be a folder);
 130 stopped with Ctrl-C (the results so far are still written).
 
-Crashes: on macOS and Linux a scsynth that crashes is reported as exit 139 (128 + signal 11). On Windows a
+Crashes: on macOS and Linux a scsynth that crashes is reported as 128 + the signal's number: 139 for a
+segmentation fault (signal 11), 138 for a bus error (signal 10 on macOS, 7 on Linux, so 135 there). On Windows a
 crash arrives as a large negative number (an NTSTATUS code such as -1073741819, an access violation).
 
 History
@@ -53,12 +54,15 @@ History
               before its scsynth; printing cannot fail on a Windows console.
   2026-11-28  After an eighth review: --timeout and --jobs must be at least 1, an --out that names a file
               exits 2 with a message, a missing level prints n/a, and the docstring's exit codes are complete.
+  2026-11-28  After a ninth review: a library passes only on render.scd's LIBRARY line, not on exit 0 alone;
+              an --out folder that cannot be written exits 2 before any render; crashes by any signal are
+              described (138 is a bus error on macOS).
 """
 
 import sys
 
 if sys.version_info < (3, 9):
-    print("render_all.py needs Python 3.9 or newer. With uv:  uv run --python 3.12 tools/render_all.py")
+    print("render_all.py needs Python 3.9 or newer. With uv:  uv run --python 3.12 --with numpy tools/render_all.py")
     sys.exit(2)
 
 import argparse
@@ -303,11 +307,17 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
         elif status.startswith("TIMEOUT") or code is None:
             result["problems"] = [f"timed out ({status})"]
         elif scsynth not in (0, None):
-            result["problems"] = [f"scsynth exited with {scsynth} (139, or a large negative number on Windows, is a crash)"]
+            result["problems"] = [f"scsynth exited with {scsynth} (128 + a signal, such as 139 or 138, or a large negative number on Windows, is a crash)"]
         else:
             result["problems"] = ["did not render"]
     else:
-        result["problems"] = [] if code == 0 else ["did not compile or load"]
+        # A library or live-only piece passes only when render.scd said so: exit 0 alone proves nothing.
+        if code != 0:
+            result["problems"] = ["did not compile or load"]
+        elif not status.startswith(("LIBRARY", "LIVE-ONLY")):
+            result["problems"] = [f"render.scd did not report it as loaded ({status})"]
+        else:
+            result["problems"] = []
     if errors and not any(p.startswith(("scsynth exited", "timed out")) for p in result["problems"]):
         result["problems"].append(f"{len(errors)} error(s) in the log, first: {errors[0][:120]}")
     result["passed"] = not result["problems"]
@@ -326,7 +336,7 @@ def run_job(sclang, name, *rest):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pieces", nargs="*", help="piece names (default: every file in synths/)")
-    ap.add_argument("--out", default=str(REPO / "out"), help="folder for the WAVs and logs (default: out/)")
+    ap.add_argument("--out", default=str(REPO / "out"), help="folder for the WAVs and logs (default: out/ in the repository)")
     ap.add_argument("--jobs", type=int, default=2, help="renders at once (each uses one CPU core)")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds allowed per piece")
     ap.add_argument("--lang-config", help="an sclang_conf.yaml to use instead of your own")
@@ -361,6 +371,7 @@ def main():
     out_dir = Path(args.out).resolve()
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "results.json").write_text("[]\n", encoding="utf-8")    # can we write here at all?
     except OSError as error:
         print(f"--out must be a folder that can be created or written: {out_dir} ({error.strerror})")
         return 2

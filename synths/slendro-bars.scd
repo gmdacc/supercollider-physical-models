@@ -9,7 +9,7 @@
 // To use it in the SuperCollider IDE:
 //   1. Click anywhere inside the big ( ... ) block below and press Cmd-Return.
 //      It boots the server if needed. The Post window should end with "slendro-bars ready".
-//   2. Run ~ombak.(); in the "Try it" section. It lasts about a minute and a half.
+//   2. Run ~ombak.(); in the "Try it" section. It lasts about a minute and 40 seconds.
 //      ~renderOmbak.() writes it to ~/Desktop/slendro-bars.wav instead, faster than real time.
 //   Cmd-. (Cmd-period) stops it; the reverb comes back on its own.
 //
@@ -46,6 +46,7 @@
 //   2026-11-28  ~renderOmbak takes done, called when the render has finished, so tools/render.scd
 //               can wait for it, and its score file carries the process id, so renders can run side by side
 //               (string-engine.scd has the story); done gets scsynth's exit status. The audio is unchanged.
+//   2026-11-28  The header gives the length the render measures (1:40), not "about a minute and a half".
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

@@ -58,6 +58,8 @@ History
   2026-11-28  After a ninth review: a library passes only on render.scd's LIBRARY line, not on exit 0 alone;
               an --out folder that cannot be written exits 2 before any render; crashes by any signal are
               described (138 is a bus error on macOS).
+  2026-11-29  The --order entry above: the priority is each piece's recorded render_seconds in
+              tools/expected-lengths.json, not its last render time.
 """
 
 import sys

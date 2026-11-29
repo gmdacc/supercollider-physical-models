@@ -29,7 +29,7 @@ Because the bow and string form a loop that must close **every sample**, the eng
 server with a block size of 1. [os-lens.md](os-lens.md) explains why that matters.
 
 **The body** is a bank of resonant modes (`Klank`): the instrument's signature resonances, then many
-more at the density a wooden plate would have, with mixed signs. Its signature modes are the violin's
+more at the density a wooden plate would have, thinned where they would overlap, with mixed signs. Its signature modes are the violin's
 rounded from published measurements, the viola's from a maker's figures, the cello's scaled down
 from the violin's, and the double bass's from Askenfelt 1982.
 
@@ -41,8 +41,8 @@ like a room, but it is not a model of one.
 
 **The bowed expression** is set in physical units, per instrument or per note: bow `speed` (m/s),
 `force` (N), contact `pos` (fraction of the string length from the bridge), rosin (`muS`, `muD`,
-`v0`, `grit`) and vibrato. A small 6 Hz pulse on the bow arm, the same for every string, keeps the
-bow from being perfectly steady, as no human bow is. Open `string-quartet.scd` and look at its
+`v0`, `grit`) and vibrato. A small pulse of about 6 Hz on the bow arm, which no instrument or note
+sets, keeps the bow from being perfectly steady, as no human bow is. Open `string-quartet.scd` and look at its
 "Try it" section for lines that change them.
 
 ## The other instruments
@@ -71,18 +71,18 @@ default to **just intonation** (`ji5`: frequency ratios such as 5/4 and 3/2, so 
 intervals, E against B and E against G, come out 22 cents off pure).
 Many also offer equal temperaments with 12, 19, 22 or 31 steps, Javanese *slendro* and *pelog*,
 the Japanese *hirajoshi*, the Arabic *maqam Rast*, and the harmonic series. In the first two string
-quartets and Drama in the Coop, the "Try it" line `~quartet.(\edo12)` plays the same music in ordinary piano
+quartets, the "Try it" line `~quartet.(\edo12)` plays the same music in ordinary piano
 tuning, so you can hear the difference.
 
 ## Notes on reading the code
 
 - The comments quote Professor MacDonald's directions as the pieces were built ("Greg: ..."), and
-  each file has a dated History at the top. The code was written by an AI coding assistant (Claude)
+  most files have a dated History at the top. The code was written by an AI coding assistant (Claude)
   under those directions, then rendered, measured and adjusted, one round at a time.
 - Comments mention decision records such as `DMV-007`, a measuring tool, `tools/listen.py`, and "the C
   engine" (`src/partials.c`, `include/dmv/band.h`, `demos/demo_bells.c` and others). All belong to the original private
   project, which also has a synthesizer written in C that some of these pieces were ported from. They
-  are not in this repository. `DMV-007`, for example, is the rule that a mix should sit under a "brown
-  noise" spectral curve.
+  are not in this repository. `DMV-007`, for example, is the rule that a mix should sit under a noise colour's
+  spectral curve (brown, in every piece here).
 - Everything uses SuperCollider's built-in unit generators: no third-party plugins (sc3-plugins) and no
   copied code.

@@ -57,7 +57,7 @@ does its per-block work for every single sample. It is the same trade-off as tim
 a CPU scheduler: a shorter quantum gives finer-grained response, and you pay the switching overhead
 more often. [VERIFY.md](../VERIFY.md)'s Speed column gives a feel for the cost. It is not a controlled
 experiment: the pieces are different workloads, and the times include a second or so of `sclang`
-start-up, and the numbers change from run to run with what else the machine is doing. Still, in the final pass
+start-up, and the numbers change from run to run with what else the machine is doing. Still, in pass A
 the bell, bar, gamelan and wind-chime pieces (default block size) rendered 18 to 41 times faster than they play,
 the string quartets 1.4 to 2.1 times, and the full-forces symphony only 0.77 times, *slower*
 than real time. (That figure was measured with three other renders beside it on a fanless laptop; the piece
@@ -197,8 +197,7 @@ folder before it starts `scsynth`: a folder of compiled SynthDefs and the binary
 
 `UniqueID` is a counter that starts at 1000 in **every** `sclang` process. Within one process every
 name is different, but four processes doing the same steps draw the same numbers: they all produced
-`sqdefs_..._1001` and the same `temp_oscscore` number. Each one overwrote the others' score file, and the others' SynthDef folder, while their `scsynth`
-children were still reading them.
+`sqdefs_..._1001` and the same `temp_oscscore` number. Each one overwrote the others' score file while their `scsynth` children were still reading it.
 
 The fix gives each name the process id (`thisProcess.pid`), which the OS guarantees is unique among
 running processes, and the engine passes its own score file name instead of letting `Score` pick

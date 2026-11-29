@@ -14,8 +14,8 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
   `startup.scd`, and on the test machine that file points sclang at a patched `scsynth` when the `SC_SCSYNTH` environment
   variable is set. It was unset for every run here, and no log shows the switch, so every run used the stock
   3.14.1 `scsynth`.
-- Each WAV was read back and measured: length, peak and RMS (dBFS is decibels below full scale, the largest
-  sample a file can hold; RMS is the average power), clipped samples, NaN or infinite samples, the share of
+- Each WAV was read back and measured: length, peak and RMS (dBFS is decibels relative to full scale, the
+  largest sample a file can hold; RMS measures the average power), clipped samples, NaN or infinite samples, the share of
   100 ms windows below -60 dBFS, each channel's peak, and whether the WAV header was finished. A render fails
   if its length is further from `tools/expected-lengths.json` than the tolerance there, if it is under a second,
   if its header is unfinished, on any NaN, infinite or clipped sample, if its peak is under -40 dBFS, if more
@@ -104,8 +104,8 @@ the bank's original demo; no script for it survives, so it cannot be rebuilt exa
 The first fifteen clips were rendered with `tools/solo.scd` (only the named parts, in the piece's own room; every `scsynth` exited 0); the last four are cut from the pieces' own renders. Each was then
 cut to 13-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and levelled for listening: about -20 dBFS RMS over the parts where the
 instrument sounds, with peaks kept near -1.5 dBFS at most (the ukulele reaches -1.4). So a clip with pauses measures lower over its whole length, and where the peak limit
-held the gain (sharp attacks: the ukulele, the drum kit, the timpani, the bells) even the sounding part sits
-2 to 4 dB under -20 dBFS; the ukulele's, about -24. Loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
+held the gain (sharp attacks: the ukulele, the drum kit, the timpani, the bells) even the sounding part can
+sit under -20 dBFS: the ukulele's, about -24. Loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
 was checked, by a script, to match its file and lines exactly.
 
 | Clip | From | Parts | Peak dBFS | RMS dBFS |

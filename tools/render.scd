@@ -19,8 +19,8 @@
 // live. Nothing here should make a sound, so the script swaps the default server (the interpreter
 // variable s) for a stand-in whose waitForBoot does nothing.
 //
-// Exit status: 0 rendered and scsynth exited cleanly (for a live-only piece or a library: compiled);
-// 1 failed, including a render whose scsynth exited with an error (it prints SCSYNTH_EXIT n); 2 bad usage.
+// Exit status: 0 rendered and scsynth exited cleanly (for a live-only piece: compiled; for a library:
+// loaded with the engine); 1 failed, including a render whose scsynth exited with an error (it prints SCSYNTH_EXIT n); 2 bad usage.
 //
 // Seeing a crash. sclang tells a render's done function only the child's exit status (WEXITSTATUS). A
 // process killed by a signal, a segmentation fault for example, has no exit status, and sclang reports 0.
@@ -47,6 +47,7 @@
 //   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
 //   2026-11-28  With no arguments it prints only its usage, not "piece not found: nil".
 //   2026-11-29  The note on IDE renders mentions that a film score run earlier may have wrapped scsynth.
+//   2026-11-29  The exit-status note: a library exits 0 only when the engine loads, not merely when it compiles.
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });

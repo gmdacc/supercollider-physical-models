@@ -9,7 +9,7 @@ cleaned up so you can **listen first, then read the code, then render it yoursel
 
 **Start with [audition.html](audition.html)**: download or clone the repository, keep the folders together,
 and open `audition.html` in Chrome: drag it onto a Chrome window, or right-click it and choose Open With > Google Chrome
-(a double-click opens your default browser, which may not be Chrome). No internet or web server is needed. It lets you hear every
+(a double-click opens your default browser, which may not be Chrome). No internet or web server is needed. It lets you hear almost every
 instrument on its own and shows how each one is built in SuperCollider, with the code.
 
 ## Listen first
@@ -55,10 +55,10 @@ synths/         the instruments and pieces (SuperCollider .scd files)
                       instruments the engine loads (they play nothing on their own)
   the rest            the pieces: string quartets, organ, the coop pieces, waltz, auditions,
                       bells, gamelan bars and wind chime
-audition.html   the instrument audition: every instrument alone, and how it is built
+audition.html   the instrument audition: almost every instrument alone, and how it is built
 tools/
   render.scd          render one piece to a WAV, offline, with nothing playing
-  solo.scd            render only some parts of a piece (one instrument), the way the audition clips were made
+  solo.scd            render only some parts of a piece (one instrument), the way most audition clips were made
   render_all.py       render every piece and check the audio (length, level, clipping, silence)
   expected-lengths.json   each render's verified length and render time, which render_all.py uses
 docs/

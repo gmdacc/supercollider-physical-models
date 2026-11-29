@@ -23,8 +23,9 @@
 //   - The wind is a speed that wanders toward a set strength, with gusts (an Ornstein-
 //     Uhlenbeck process). It strikes more often and harder as it rises (rate ~ (speed + gust)^2), and
 //     it swings the clapper around the ring, so neighbouring tubes tend to sound in turn.
-//   Assumed, not modelled or measured: how fast the modes die (decay time ~ frequency^-0.8,
-//   the fundamental ringing ~9 s at D4), the click of the contact, and the size of the split.
+//   Assumed, not modelled or measured: how fast the modes die (within a tube, decay time
+//   ~ frequency^-0.8; the fundamental rings ~9 s at D4 and ~ frequency^-0.5 from tube to
+//   tube), the click of the contact, and the size of the split.
 //   Lengths are for 25.4 mm aluminium tube with a 1.65 mm wall.
 //
 // Partials at or above 0.45 x the sample rate are muted (DMV-026), so nothing aliases.
@@ -41,6 +42,8 @@
 //               ~strikeArgs, ~windStep) that live play and the render share.
 //   2026-11-28  The Try-it comment on ~hang.(\pentatonic) no longer says "back to": slendro is the default.
 //   2026-11-28  The header's strike rate includes the gust, as ~windStep computes it.
+//   2026-11-29  Comments checked line by line against the code; 3 corrected (the decay law, what ~calm
+//               leaves, the harmonic set). The sound is unchanged.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -69,7 +72,7 @@ if(mixFile.isNil) { "mix.scd not found beside wind-chime.scd".error } { mixFile.
 // table takes. Add your own: ~chimeTunings[\mine] = [0, 150, 350, 700, 850, 1200]; ~hang.(\mine);
 ~chimeTunings = (
     pentatonic: [1, 9/8, 5/4, 3/2, 5/3, 2].collect { |q| q.ratiomidi * 100 },     // just: D E F# A B D
-    harmonic:   [8, 9, 10, 11, 12, 14].collect { |h| (h / 8).ratiomidi * 100 },   // harmonics 8-14 of D
+    harmonic:   [8, 9, 10, 11, 12, 14].collect { |h| (h / 8).ratiomidi * 100 },   // harmonics 8-12 and 14 of D
     slendro:    [0, 240, 480, 720, 960, 1200],                                    // five equal steps (the default)
     pelog:      [0, 120, 270, 540, 670, 950],                                     // one pelog, roughly
     edo12:      [0, 200, 400, 700, 900, 1200],                                    // the piano's pentatonic
@@ -150,7 +153,7 @@ if(mixFile.isNil) { "mix.scd not found beside wind-chime.scd".error } { mixFile.
     };
     ~windRoutine ?? { ~windRoutine = ~blow.().play };
 };
-~calm = { ~windTarget = 0 };                     // the wind dies down; the tubes ring out
+~calm = { ~windTarget = 0 };                     // the wind dies down; stray puffs still strike now and then
 ~stopWind = { ~windRoutine !? { ~windRoutine.stop }; ~windRoutine = nil };
 
 // The wind at rest: its speed, a gust on top of it, and the clapper's swing and its angle around the ring.
@@ -297,7 +300,7 @@ s.waitForBoot {
 ~wind.(\calm);                          // now and then a single tube
 ~wind.(\gusty);                         // gusts that set the whole ring going
 ~wind.(\storm);                         // everything at once
-~calm.();                               // the wind dies down; the tubes ring out
+~calm.();                               // the wind dies down; stray puffs still strike now and then
 ~stopWind.();                           // stop the wind at once
 
 ~renderWind.();                         // 40 s of breeze to ~/Desktop/wind-chime.wav, faster than real time
@@ -305,7 +308,7 @@ s.waitForBoot {
 ~windSeed = 7; ~renderWind.();          // another wind; the same seed always makes the same file
 ~windSeed = 2026;                       // back to the default wind
 
-~hang.(\harmonic);                      // retune while it plays: harmonics 8-14 of D
+~hang.(\harmonic);                      // retune while it plays: harmonics 8-12 and 14 of D
 ~hang.(\slendro);                       // five equal steps to the octave (the default)
 ~hang.(\pelog);
 ~hang.(\rast);

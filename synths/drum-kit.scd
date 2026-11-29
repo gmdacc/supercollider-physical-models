@@ -6,13 +6,16 @@
 // cymbals. Cross-stick and brushes are the sounds of its ballads and verses.
 //
 // Every piece is a struck thing, as the timpani are: a contact force, a smooth pulse (Env.sine, a raised cosine) as long as the stick stays on, rings the
-// instrument's modes. A harder stroke has a shorter contact, so it reaches higher modes.
-//   Heads      the ideal circular membrane's modes (Bessel zeros), as on the timpani, centre strikes favouring (0,n).
+// instrument's modes. On the kick and snare a harder stroke has a shorter contact, so it reaches higher modes; the cross-stick,
+// hats and crash keep one contact time, so a harder stroke only plays them louder.
+//   Heads      the ideal circular membrane's modes (Bessel zeros), as on the timpani; the kick, struck at the centre, favours (0,n),
+//              and the snare's modes simply fall off with frequency.
 //   Snare      the wires rattle only while the head moves them: noise, its level following the head's motion.
 //   Brush      not one contact but many: hundreds of wires landing over about 30 ms, so the strike is a burst of tiny impulses.
 //   Cross      the stick, a free beam, cracks against the rim, and only a little reaches the head.
-//   Cymbals    a thin plate has modes about evenly dense at all frequencies, far too many to list, so they are drawn at
-//              random as the string bodies' are (seed) with mixed signs and long decays. Closing the hats shortens every decay.
+//   Cymbals    a thin plate has modes about evenly dense at all frequencies, far too many to list. These are drawn at random (seed),
+//              spaced evenly in log frequency, about 11 an octave on the hats and 18 on the crash, so they thin out toward the top,
+//              with mixed signs and long decays. Closing the hats shortens every decay.
 //
 // Assumed, not measured here (DMV-045 asks that this be said): every tuning, decay, level and mode gain below, and the
 // plates' statistics. Not modelled: a cymbal's slow energy rise into its highs.
@@ -22,6 +25,8 @@
 //   2026-11-28  Comments: the pulse is Env.sine's raised cosine, not a half sine. The 0.6366 below is a half
 //               sine's area; the raised cosine's is 0.5, so a stroke carries about 21% less momentum than vel
 //               says. That is a level only, and each part's level is set by ear; the sound is unchanged.
+//   2026-11-29  Comments checked line by line against the code; 3 corrected (which strokes shorten their
+//               contact, the heads' modes, the cymbals' spacing). The sound is unchanged.
 
 (
 var ratios = [1, 1.594, 2.136, 2.296, 2.653, 2.918, 3.156, 3.5];                  // a membrane's modes over its lowest

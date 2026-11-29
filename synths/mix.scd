@@ -1,8 +1,10 @@
-// Mix: the equaliser every piece here shares, one per instrument, like a mixing desk's channel strip.
+// Mix: the equaliser every piece here shares, one per instrument, like a mixing desk's channel strip
+// (the kit, the steel, the ukulele, the banjos and the chickens have none; the organ, ~mixEQ3 alone).
 //
-// It works on an instrument's finished sound, after the physical model and before the pan: it
-// shapes how the instrument sits beside the others, and changes nothing in how it is made. Each
-// piece keeps its instruments' settings beside their places in the stereo field.
+// It works on an instrument's finished sound, after the physical model and before the pan
+// (slendro-bars.scd applies it to each panned pair): it shapes how the instrument sits beside the
+// others, and changes nothing in how it is made. Each piece keeps its instruments' settings beside
+// their places in the stereo field.
 //
 //   lowCut              Hz: a high-pass (12 dB per octave) just under the instrument's lowest
 //                       note, so nothing rumbles beneath it
@@ -12,7 +14,8 @@
 //   presFreq, presGain  a lift (dB) where the instrument speaks: a violin's bridge hill near
 //                       3 kHz, a bar's bright partials
 //   airFreq, airGain    a shelf (dB) above airFreq
-//   eqLowFreq ... eqHighGain   the general 3-way equaliser below (~mixEQ3), last in the strip
+//   eqLowFreq ... eqHighGain   the general 3-way equaliser below (~mixEQ3); after it come the
+//                       parametric ~mixEQ8 (eq1Type ... eq8Q) and the compressor ~mixComp, last
 //
 // The rooms take a lowCut too, on what goes into the reverb only: low notes ringing for seconds
 // in a reverberant room are the other half of a muddy mix. The direct sound keeps its low end.
@@ -35,6 +38,8 @@
 //               (Greg: "we also need a general 3-way Equalizer tool", "filter a spectrum into brown or
 //               pink noise to control the spectrum so it's bounded ... a series of filters to lower
 //               the spectrum").
+//   2026-11-29  Comments checked line by line against the code; 4 corrected (which instruments have a
+//               strip, its order, the biquads a band). The sound is unchanged.
 
 (
 ~mixEQ = { |sig|
@@ -85,11 +90,11 @@
 // frequency, Q its narrowness); \notch (a narrow removal). Set as eq1Type, eq1Freq, eq1Gain, eq1Q ...
 // eq8Q; every band starts \off.
 // The language works out each band's RBJ cookbook coefficients (~mixEQ8Coefs) and the synth only
-// filters, one biquad (SOS) a band, two for the 24 dB cuts: so it costs little even on the strings'
-// one-sample blocks, where any arithmetic in the synth runs at the sample rate. So settings go through
-// ~mixArgs (or ~sqMasterEQ live), which converts them. A change while it plays takes effect at once (a
-// glide on each coefficient doubled the strings' render time). ~mixRate: the sample rate they are worked
-// out for (renders 44100; live play sets the server's).
+// filters, two biquads (SOS) a band, the second flat but for the 24 dB cuts: so it costs little even
+// on the strings' one-sample blocks, where any arithmetic in the synth runs at the sample rate. So
+// settings go through ~mixArgs (or ~sqMasterEQ live), which converts them. A change while it plays
+// takes effect at once (a glide on each coefficient doubled the strings' render time). ~mixRate: the
+// sample rate they are worked out for (renders 44100; live play sets the server's).
 ~mixRate = ~mixRate ? 44100;
 ~mixEQ8Freqs = [80, 200, 500, 1000, 2000, 4000, 8000, 12000];
 ~mixEQ8Coefs = { |type, f, gain, q, sr|

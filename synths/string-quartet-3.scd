@@ -4,8 +4,8 @@
 // A passacaglia is a set of variations over a bass line that never changes, the ground. Here the
 // ground is eight bars of slow three-four in the cello: it falls an octave, D to D, through the
 // scale, then rests two bars on A, which leads back to D each time round. Above it the other players
-// enter one at a time; the music grows to a climax, falls suddenly quiet, rises once more, and a
-// last statement of the ground ends on D instead of A.
+// enter one at a time (the timpani with the second violin); the music grows to a climax, falls
+// suddenly quiet, rises once more, and a last statement of the ground ends on D instead of A.
 //
 // The form, at 66 beats a minute, eight bars (about 22 seconds) each time round:
 //   theme   the cello alone: the ground
@@ -24,7 +24,7 @@
 // D minor, B-flat major, A with a suspended D, D minor over F, a tense E under B-flat, D minor, then
 // A with D and A open. Each voice keeps its own register: cello D2-D3, viola A3-Bb4, second violin
 // D4-D5, first violin D5-Bb5, flute A5-D6 above it (lower, A4-Bb5, in variation 6, while the first
-// violin rests), timpani on D and A.
+// violin rests, and E5-A5 in the coda), timpani on D and A.
 //
 // Tuning: just hirajoshi on D (1/1 9/8 6/5 3/2 8/5), minor-sounding, which suits a passacaglia's
 // gravity. The toccata's other five-note tunings play it too: ~quartet.(\slendro).
@@ -43,6 +43,8 @@
 //   2026-11-04  Created (Greg: "Let's try a Passacaglia", then "I've never heard one before. make one up").
 //   2026-11-06  The new string bodies (string-engine.scd) lift the top, so the master's high shelf is -4 dB, not -8
 //               (Greg: "could we add brilliance?").
+//   2026-11-29  Comments checked line by line against the code; 2 corrected (the flute's range in the coda, who
+//               enters with whom). The music is unchanged.
 
 (
 // The engine sits beside this file.

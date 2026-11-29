@@ -11,8 +11,8 @@
 //   65-72    76      Back together: the ticking stops. Silence. He finds her note, and the third comes back, pure.
 //   73-88    88      The golden years: the waltz again, slower and warm, on the porch with the crickets.
 //   89-100   132     The grandchildren: the kids' music again, bigger, with two banjos, and one last hop.
-//   101-116  60, slowing to 40   The end: his heart slows. The family comes in around him, one by one, on all sides. He fades; she lets go.
-//                    Then quiet, and far off a young rooster crows at a new morning.
+//   101-117  60, slowing to 40   The end: his heart slows. The family comes in around him, one by one, on all sides. He fades; she lets go.
+//                    Then quiet, and far off a young rooster crows at a new morning, and his heart beats once more, faintly.
 //
 // It renders in a few minutes; ~render.() writes ~/Desktop/coop-life.wav. A load draws new hops in her tune, as the parent does.
 //
@@ -24,13 +24,14 @@
 //   2026-11-07  The true banjo (Greg: "add the banjo"): the kids' rolls, the end of the golden years, and with banjo-synth for the grandchildren.
 //   2026-11-07  Fewer slides on the steel, and quicker (Greg: "rein in some of those slides"). His slide to her note at bar 67 stays.
 //   2026-11-07  Created.
+//   2026-11-29  Comments checked line by line against the code; 3 corrected (the end runs to bar 117, what ones and put do). The music is unchanged.
 
 (
 var source = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "coop-moonlight.scd" }.detect { |path| File.exists(path) };
 var code = File.readAllString(source), start = code.find("\n(\n") + 1, stop = code.find("\n)\n", offset: start) + 2;
 var lines = (), cursor = ();
-// Lay notes into a part from the start of a bar. A part keeps its own place; rests fill the gaps.
+// Lay notes into a part from the start of a bar, or from where the part has got to if that is later. Rests fill the gaps.
 var put = { |name, bar, notes|
     var at = cursor[name] ? 0, beat = (bar - 1) * 3;
     if(beat > at) { lines[name] = (lines[name] ? []) ++ [[\r, beat - at]]; at = beat };
@@ -101,7 +102,7 @@ var banjoBars = { |chords, bar, d = 1, who = \banjo|                // a forward
         put.(who, bar + i, [[t[0], 0.5, 0.92 * d], [t[1], 0.5, 0.58 * d], [t[3], 0.5, 0.68 * d], [\A4, 0.5, 0.72 * d], [t[2], 0.5, 0.56 * d], [t[3], 0.5, 0.6 * d]]);
     };
 };
-var ones = { |name, bar, count, what, d, also|                    // a drum on each ONE, and something on the figure
+var ones = { |name, bar, count, what, d, also|                    // a drum on each ONE, held for the bar (also is not used)
     count.do { |i| put.(name, bar + i, [[what, 3, d]]) };
 };
 var brushes = { |bar, count, d = 0.6|
@@ -270,7 +271,7 @@ scatter.(\peeps, 89, 36, 0.5, \peep, 0.75, 0.8);
 scatter.(\peeps2, 89, 36, 0.75, \peep, 0.7, 0.8);
 scatter.(\hens, 89, 36, 2, \cluck, 0.65, 0.75);
 
-// ---- 101-116 The end -------------------------------------------------------------------------------
+// ---- 101-117 The end -------------------------------------------------------------------------------
 // Her tune, one long note to the bar, and his beside it, with the organ very soft and his heart.
 longs.do { |n, i|
     put.(\fiddle, 101 + i, [[n, 3, [0.4, 0.5, 0.36], \d]]);

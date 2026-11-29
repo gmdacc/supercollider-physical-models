@@ -4,9 +4,10 @@
 // A waltz in D major, 3/4 time at 84 beats a minute. The first violin carries the
 // tune, the second violin and viola fill the harmony, the cello and double bass
 // play the oom-pah-pah (bowed root on beat 1, plucked fifth on beat 3), the flute
-// sings a descant above, and the timpani mark the downbeats and roll at the
-// cadences. The double bass, added to the quartet, doubles the cello an octave
-// below and anchors the bass line.
+// sings a descant above, and the timpani mark downbeats and roll at bars 9, 13,
+// 17 and 21 and under the final chord. The double bass, added to the quartet,
+// doubles the cello an octave below (two octaves on the plucked E of bars 6, 10
+// and 14) and anchors the bass line.
 //
 // The instruments, the physics and the expression controls are in string-engine.scd.
 //
@@ -29,8 +30,9 @@ var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "string-engine.scd" }.detect { |path| File.exists(path) };
 
 // Tunings: the key's seven degrees in cents above D. 12-TET is the default for the
-// waltz: the familiar, fretted tuning. Just intonation is offered for comparison,
-// where the strings can make every chord pure and beatless.
+// waltz: the familiar, fretted tuning. Just intonation is offered for comparison:
+// most chords ring pure, but E against B is 40/27, a fifth 22 cents narrow (bars
+// 6, 14, 19 and 22), and E against G is 32/27, a minor third 22 cents narrow.
 var tunings = (
     ji5:   [1, 9/8, 5/4, 4/3, 3/2, 5/3, 15/8].collect { |q| q.ratiomidi * 100 },
     edo12: [0, 200, 400, 500, 700, 900, 1100]
@@ -82,7 +84,7 @@ var parts = [
         ["D5", 3, [0.4, 0.6, 0.3], \d]              // bar 24, final chord swells and fades
     ]),
 
-    // ---- Violin 2: harmony in thirds and sixths below --------------------------
+    // ---- Violin 2: harmony a third below (fourths in bars 15-16) ---------------
     (name: \vn2, instrument: \violin, pan: -0.35, mute: 1, notes: [
         // introduction (piano)
         ["B4", 2, 0.3, \d], ["D5", 1, 0.3, \d],     // bar 1
@@ -182,7 +184,7 @@ var parts = [
         ["D3", 3, [0.35, 0.55, 0.25], \d]           // bar 24, final held root
     ]),
 
-    // ---- Double bass: the cello an octave below --------------------------------
+    // ---- Double bass: the cello an octave below (its E1 two octaves) -----------
     // Bowed root on beat 1 (2 beats), plucked fifth on beat 3 (1 beat).
     (name: \db, instrument: \doubleBass, pan: 0.85, notes: [
         // introduction (piano)
@@ -217,7 +219,8 @@ var parts = [
     ]),
 
     // ---- Flute: a descant above the strings ------------------------------------
-    // Enters at bar 9 with a descant above the first violin.
+    // Enters at bar 9 with a descant above the first violin. In bars 17-20 it
+    // doubles the tune in unison; on beat 3 of bars 10 and 16 it dips under it.
     (name: \fl, instrument: \flute, pan: 0.15, notes: [
         [\r, 24],                                     // bars 1-8: rest
         ["A5", 2, 0.4, \d], ["C#6", 1, 0.4, \d],     // bar 9
@@ -276,12 +279,12 @@ if(engine.isNil) { "string-engine.scd not found beside this file".error } { engi
 // ---- The double bass -------------------------------------------------------------
 // Added to the quartet: a larger, deeper string than the cello. Scaled from the
 // violin body (the cello is 0.42; the bass is 0.3), with heavier strings, a slower
-// bow change, and a lower bridge resonance. It doubles the cello an octave below,
-// anchoring the waltz's oom-pah-pah.
+// bow change, and a lower bridge resonance. It doubles the cello an octave below
+// (two octaves on the E of bars 6, 10 and 14), anchoring the waltz's oom-pah-pah.
 ~sqInstruments[\doubleBass] = (
     z: 1.4, t60Low: 3.5, t60High: 0.4, force: 1.2, muS: 0.8, muD: 0.3, v0: 0.1, grit: 0.02,
     vibRate: 4.5, vibDepth: 0.004, bowChange: 0.28, pluckAmp: 3.5, pluckWidth: 0.0012, level: 0.0006,
-    // Violin body modes scaled by 0.3 (bass is 0.3x violin linear dimension)
+    // Violin body modes scaled by 0.3 (the bass is about 3.3x the violin's size)
     body: [
         [275 * 0.3, 0.12 / 0.3, 1.0], [405 * 0.3, 0.08 / 0.3, 0.5], [460 * 0.3, 0.10 / 0.3, 0.9], [540 * 0.3, 0.10 / 0.3, 1.0],
         [650 * 0.3, 0.06 / 0.3, 0.5], [800 * 0.3, 0.05 / 0.3, 0.45], [950 * 0.3, 0.05 / 0.3, 0.4], [1120 * 0.3, 0.04 / 0.3, 0.45], [1350 * 0.3, 0.04 / 0.3, 0.5],
@@ -303,6 +306,6 @@ if(engine.isNil) { "string-engine.scd not found beside this file".error } { engi
 // ---- Try it: one line at a time ------------------------------------------------------
 
 ~quartet.(~waltz);                                     // the waltz, live, in 12-tone equal temperament
-~quartet.(~waltz, \ji5);                               // the same in just intonation: pure, beatless chords
+~quartet.(~waltz, \ji5);                               // the same in just intonation: the chords beat less
 ~stopQuartet.();
 ~render.();                                    // to ~/Desktop/waltz-1.wav instead

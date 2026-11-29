@@ -4,12 +4,13 @@
 //
 // Four nylon strings, each a plucked string (Karplus and Strong, the built-in Pluck UGen): a burst of noise circulating in a delay as
 // long as the period, losing its highs at each pass. Nylon rings briefly and darkly. A strum reaches the strings one after another,
-// gap seconds apart, top to bottom on the way down. The strings then ring a small hollow box.
+// about gap seconds apart (closer for a harder strum), top to bottom on the way down. The strings then ring a small hollow box.
 //
 // Assumed, not measured here (DMV-045 asks that this be said): the decay, the darkness, the gap and the box.
 //
 // History
 //   2026-11-06  Created for the country waltz.
+//   2026-11-29  Comments checked line by line against the code; 1 corrected (the strum's spacing). The sound is unchanged.
 
 (
 ~sqDefs = ~sqDefs ++ [

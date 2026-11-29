@@ -43,6 +43,8 @@
 //   2026-11-28  ~renderMelody takes done, called when the render has finished, so tools/render.scd
 //               can wait for it, and its score file carries the process id, so renders can run side by side
 //               (string-engine.scd has the story); done gets scsynth's exit status. The audio is unchanged.
+//   2026-11-29  Comments checked line by line against the code; 4 corrected (the top partial, how the
+//               counter-melody ends, the ritardando, ~compare's length). The music is unchanged.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -77,13 +79,13 @@ if(mixFile.isNil) { "mix.scd not found beside bells-melody.scd".error } { mixFil
 // The melody, played rather than sequenced: four phrases in D with their own dynamic arcs,
 // a little looseness in the mallets, a slowing last phrase, and a two-mallet roll on the
 // final D. Notes are scale degrees, so any seven-note tuning above can play it. The highest
-// note is D6, so the bar's top partial (18.6 x) stays below Nyquist.
+// note is D6. Its top partial (18.6 x, 21.9 kHz) is below Nyquist but over 0.45 x the sample
+// rate, so it is muted at 44.1 and 48 kHz (and C#6's at 44.1 kHz).
 //
 // The counter-melody is a second, lower line on darker bars, panned left. It moves when the
 // melody holds and holds when the melody moves, mostly in tenths and sixths below it; it falls
-// while the melody climbs in phrase 3, and lands on D with the final roll, adding the third to
-// the last strike. Then it climbs to the tonic, D5, up in the melody's register, and the piece ends
-// on its note. ~withCounter = false turns it off.
+// while the melody climbs in phrase 3, and lands on D with the final roll, adding the third
+// (F#4) to the last strike, the D5 on which the piece ends. ~withCounter = false turns it off.
 //
 // ~melodyEvents works the performance out as a list of strikes in time. ~playMelody plays them,
 // waiting as it goes, so it must run inside a Routine; ~melody and ~compare do that.
@@ -162,7 +164,7 @@ if(mixFile.isNil) { "mix.scd not found beside bells-melody.scd".error } { mixFil
             } {
                 # pitch, beats, dyn = note;
                 ratio = ratioOf.(pitch);
-                // Ritardando across the last phrase: up to 18% slower by its end.
+                // Ritardando across the last phrase: up to about 16% slower at its last note.
                 slow = 1 + (0.18 * ((i - lastPhraseStart).max(0) / 8));
                 events = events.add((time: t, bar: (
                     freq: tonic * ratio,
@@ -322,7 +324,7 @@ s.waitForBoot {
 ~melody.(\harmonic);                              // harmonics 8-14: 11/8 fourth, 7/4 seventh
 ~melody.(\rast);                                  // maqam Rast: neutral third and seventh
 ~melody.(\edo12);                                 // the piano, for reference
-~compare.();                                      // all of them, one after another (~5 min)
+~compare.();                                      // all of them, one after another (~2 1/4 min)
 ~tuning = \edo19;                                 // make one the default for ~melody.()
 ~tunings[\mine] = [0, 180, 390, 500, 700, 880, 1090]; ~melody.(\mine);   // your own, in cents
 

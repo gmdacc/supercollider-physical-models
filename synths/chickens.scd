@@ -14,6 +14,7 @@
 //
 // History
 //   2026-11-06  Created for the Hawaiian country waltz.
+//   2026-11-29  Comments checked line by line against the code; 1 corrected (the dead note's control). The sound is unchanged.
 
 (
 ~sqDefs = ~sqDefs ++ [
@@ -35,7 +36,7 @@
         var air = BPF.ar(PinkNoise.ar, 900, 0.9) + (HPF.ar(WhiteNoise.ar, 3000) * 0.08);
         Out.ar(out, Pan2.ar(air * beat * env * vel * level, pan));
     }),
-    // A palm-muted, hard-picked string. A dead note (mute 1) has almost no pitch left, only the pop.
+    // A palm-muted, hard-picked string. A dead note (dead 1) has almost no pitch left, only the pop.
     SynthDef(\sqPick, {
         var out = \out.ir(0), pan = \pan.ir(0), level = \level.ir(0.3), vel = \vel.ir(0.7);
         var f = \freq.ir(440), muted = \dead.ir(0), ring = \ring.ir(0.16) * (1 - (0.8 * muted));

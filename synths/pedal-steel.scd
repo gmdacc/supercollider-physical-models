@@ -3,7 +3,7 @@
 //
 // It is the engine's own string, picked and never bowed, stopped by a steel bar, so the pitch moves freely under a note that
 // is already ringing. A string's energy stays as its length changes, so a slide needs no new pick. What makes it a steel:
-//   The ring      about nine seconds in the low strings, a second and a half high up: no body takes its energy away.
+//   The ring      about nine seconds low down, a second and a half at 4 kHz (an A5 about seven): no body takes its energy away.
 //   The bar       a slow, wide shake, the Hawaiian kind, not a finger's vibrato.
 //   The pedal     a volume pedal after the pickup. A note picked with the pedal shut and swelled in has no attack: the cry.
 //   The pickup    a magnet under the string and a warm amplifier, not a wooden body: a low cut, a soft top and a little saturation.
@@ -15,6 +15,7 @@
 //
 // History
 //   2026-11-06  Created for the country waltz.
+//   2026-11-29  Comments checked line by line against the code; 1 corrected (the ring times). The sound is unchanged.
 
 (
 ~sqDefs = ~sqDefs ++ [

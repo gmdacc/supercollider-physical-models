@@ -4,6 +4,7 @@
 //
 // History
 //   2026-11-07  Created.
+//   2026-11-29  Comments checked line by line against the code; 1 corrected (roll4's finger order). The music is unchanged.
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
@@ -23,7 +24,7 @@ var roll3 = { |c|                                                 // thumb, inde
     var s = shapes[c];
     [[s[1], 0.5, 0.95], [s[2], 0.5, 0.6], [s[3], 0.5, 0.7], [drone, 0.5, 0.75], [s[2], 0.5, 0.56], [s[3], 0.5, 0.62]]
 };
-var roll4 = { |c|                                                 // forward: index, middle, thumb, repeating
+var roll4 = { |c|                                                 // forward: thumb, index, middle, drone, index, middle, drone, middle
     var s = shapes[c];
     [[s[1], 0.5, 0.95], [s[2], 0.5, 0.6], [s[3], 0.5, 0.7], [drone, 0.5, 0.78], [s[2], 0.5, 0.6], [s[3], 0.5, 0.68], [drone, 0.5, 0.78], [s[3], 0.5, 0.62]]
 };

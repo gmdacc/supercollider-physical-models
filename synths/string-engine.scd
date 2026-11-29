@@ -43,7 +43,8 @@
 //   v0         rosin: how quickly the grip gives way as the hair starts to slide (m/s)
 //   grit       rosin grain: small random wobbles in the grip, heard as bow noise
 //   vibRate, vibDepth   the left hand's vibrato (Hz, and depth as a fraction of the pitch)
-//   bowRate, bowPulse   the bow arm's own pulse: a sine on the bow's speed (Hz, and fraction either way)
+//   bowRate, bowPulse   the bow arm's own pulse: a sine on the bow's speed (Hz, and fraction either way);
+//              no instrument or note sets these: every string plays \sqString's defaults, 6 Hz and 0.12
 //   lag        on a part: seconds it plays behind the beat, as a singer does
 //   vib        on a part: a scale on its vibrato's depth (less lets a just harmony ring)
 //   sway       each player's back and forth in the stereo field, a swung sine: (rate Hz, swing, depth) (see ~mixSway)
@@ -149,8 +150,9 @@
 //   2026-11-28  Renders run side by side: the SynthDef folder and the score file carry the process id. UniqueID
 //               starts at 1000 in every sclang, so two renders started in the same second had shared one
 //               folder and one score file (Score's own temp_oscscore<n>, the same n in every process) and
-//               overwrote each other mid-render. done now gets scsynth's exit status, and a failed render says so
-//               instead of printing "rendered". The audio is unchanged.
+//               overwrote each other mid-render. done now gets scsynth's exit status, and a render whose scsynth
+//               exits with an error says so instead of printing "rendered" (a crash still reaches done as 0
+//               unless tools/render.scd runs it). The audio is unchanged.
 //   2026-11-28  The flute comment: this model reaches the twelfth before the octave; a real flute usually
 //               reaches the octave first, so the comment no longer says "as a flute does".
 //   2026-11-28  Comments: the contact pulses are Env.sine's raised cosine (a Hann window), not a half sine as
@@ -158,9 +160,12 @@
 //   2026-11-28  The small hall's comment, which said its last steps twice, says them once.
 //   2026-11-28  The header: the feedback delay network is the cathedral only (the hall is FreeVerb2), and
 //               more pieces than the three quartets load this file. Comments: plate is the average spacing of
-//               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
+//               the drawn modes where they are sparse (above that, overlap sets it), and the cathedral's Sabine
+//               volume is not ~sqNave's.
 //   2026-11-28  The headroom comments no longer claim a -6 dBFS peak, which the final renders do not show.
 //   2026-11-28  bowChange's range includes the double bass's 0.28 s.
+//   2026-11-29  Comments checked line by line against the code; 14 corrected (what the code reads and plays, mode
+//               counts, ring times, where the eq and the loss filter apply, the sniff's physics). The sound is unchanged.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -193,7 +198,7 @@ var chickenFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
 //             over maple comes to a mode every 42 Hz or so on the violin; the viola's and cello's are scaled by area.
 //   q         30. Woodhouse's model uses 50, typical published values run 30-50; the lower end rings less.
 //   overlap   above where modes overlap the ear cannot hear them apart, so spacing never falls below a mode per
-//             half a bandwidth (f / (2 q)). This keeps a body to 150-210 modes.
+//             half a bandwidth (f / (2 q)). This keeps a body to 150-240 modes (240 on the double bass).
 //   envelope  [Hz, dB] the power the body radiates, whatever the density and the decay: a resonator's energy
 //             goes as gain squared times its decay, so a mode's gain is the envelope times sqrt(spacing / t60).
 //             Set from the 17-mode body this replaced, measured, then lifted (see the History).
@@ -252,11 +257,12 @@ var bassBody = bodyModes.([[62, 0.53, 1.0], [98, 0.47, 0.8], [104, 0.44, 0.9], [
 if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFile.load };
 
 // eq: each instrument's settings on the mixing desk (mix.scd), after its model; a part may add
-// its own (part[\eq]). Each high-passes just under its lowest note and dips where it piles up on
-// the others in the low mids: the violins and viola at 250-320 Hz, where their lowest strings and
-// the bodies' air resonance (A0, ~275 Hz) sit on the cello and the drums. The cello keeps its low
-// end, and the drums give way around 300 Hz to the viola. The violins dip 2 dB at 3 kHz, on their
-// bodies' bridge hill, where the high notes turn strident. Set by measurement, not by ear
+// its own (part[\eq]). Each high-passes just under its lowest note; the strings and the drums also
+// dip where they pile up on the others in the low mids (the flute does not): the violins and viola
+// at 250-320 Hz, where their lowest strings and the bodies' air resonance (A0: ~275 Hz on the
+// violin, 230 on the viola) sit on the cello and the drums. The cello keeps its low end, and the
+// drums give way around 300 Hz to the viola. The violins dip 2 dB at 3 kHz, on their bodies'
+// bridge hill, where the high notes turn strident. Set by measurement, not by ear
 // (2026-11-04, see the History).
 ~sqInstruments = (
     violin: (z: 0.25, t60Low: 1.8, t60High: 0.25, force: 0.25, muS: 0.8, muD: 0.3, v0: 0.1, grit: 0.02,
@@ -290,7 +296,7 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     flute:  (kind: \wind, pressure: [400, 600], lipRatio: 0.9, lipFollow: 0.8, aim: 0.7, noise: 0.8,
              radius: 0.0095, tune: -29, vibRate: 5.0, vibDepth: 0.06, level: 0.43,
              sway: (rate: 5.3, swing: 0.62, depth: 0.2), eq: (lowCut: 250, airFreq: 6000, airGain: 1.5)),
-    // The organ: flue pipes on a steady wind, one pipe per note and stop (see \sqPipe and ~sqStops
+    // The organ: flue pipes on a steady wind, one pipe per note and rank (see \sqPipe and ~sqStops
     // below). wind: Pa (church organs blow about 70-100 mm of water, 700-1000 Pa). noise: the wind's
     // turbulence at the mouth. level: a pipe's level at 0 dB, before its stop's.
     organ:  (kind: \organ, wind: 800, noise: 0.3, level: 0.2),
@@ -320,8 +326,9 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     // bar's overtones by undercutting it. The drum then sits in the piece's tuning beside the
     // strings, whose partials are harmonic. \measured keeps a real kettledrum's: its octave 17 cents
     // flat, its tenth and twelfth 42-47 cents flat. The tuned note, the (1,1) mode, radiates best and
-    // so dies first (28 dB down after a second, the octave only 14), so what rings on, above all in a
-    // roll, is those flat overtones: against the strings the drum sounds flat and sour (measured).
+    // so dies first (33 dB down after a second, the octave only 17, from the ring times below), so what
+    // rings on, above all in a roll, is those flat overtones: against the strings the drum sounds flat
+    // and sour (measured).
     timpani: (kind: \drum, radius: 0.75, mallet: \general, overtones: \tuned, rollRate: 16, rollGain: 0.32, glide: 17, glideRef: 3.2, level: 0.14,
               // lows up and highs down on the drums' own channel too (Greg: "yes, and the timpanis"), on
               // top of each piece's master EQ
@@ -558,8 +565,8 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     // deflects it; tau later the edge splits it, and the share U tanh(deflection - aim) going in
     // drives the tube, with turbulence. The resonator is the air column, open at both ends: the
     // wave inverts at each, so the round trip keeps its sign, and every harmonic is a resonance.
-    // Per round trip it loses e^(-2 alpha L) to the walls (alpha = 2.99e-5 sqrt(f) / a per metre,
-    // as in src/bore.c) and about e^(-(ka)^2) to radiation at the two open ends, the same loss
+    // Per round trip it loses e^(-2 alpha L) to the walls (alpha = 2.99e-5 sqrt(f) / a per metre, a
+    // the bore's radius) and about e^(-(ka)^2) to radiation at the two open ends, the same loss
     // filter as the strings. Measured on this model: too soft (150-300 Pa) does not speak; the jet
     // crossing in 0.9 of a period speaks the fundamental; blow harder with the lip still and it
     // jumps to the twelfth and then overblows to the octave (a real flute usually reaches the octave first). The player keeps
@@ -598,8 +605,9 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     // periods at full wind, more slowly while the wind rises. Open pipes resonate at every harmonic;
     // a stopped pipe (closed at the top) is a quarter wavelength long and inverts the wave on each
     // round trip, so it resonates at the odd harmonics only, an octave below an open pipe of its
-    // length. The loss filter is matched where ka reaches 1, or at 4 kHz if that is lower: the
-    // radiation formula holds only while ka is small, and a wide bass pipe at 4 kHz has ka near 9.
+    // length. The loss filter is matched where ka reaches 1, or at 4 kHz if that is lower, but never
+    // below the third harmonic (so at 3 x fb in pipes above 1333 Hz): the radiation formula holds only
+    // while ka is small, and a wide bass pipe at 4 kHz has ka near 9.
     // Measured on this model (2026-11-04): with the jet crossing in one period (lipRatio 1) and drive
     // 16, open and stopped pipes speak D1 to D8 and hold their pitch within 0.1 cent (open pipes in
     // 20-40 periods: a 16' pipe takes 0.6-0.8 s, a 2' pipe 0.03 s); in 0.9 periods open pipes turn
@@ -744,7 +752,7 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * dry) + ((early + late) * wet))))) * master, -1.dbamp, 0.01));   // as \sqRoom
     }),
     // A footstep on stone: the heel strikes, then the sole. Each contact is a smooth force pulse (Env.sine-shaped; a hard
-    // heel's lasts under a millisecond, the sole's three times as long, and softer), which rings the
+    // heel's lasts 0.5 to 1.1 ms, the sole's three times as long, and softer), which rings the
     // shoe's own modes and clicks on the stone; the body's weight landing adds a low thud. Assumed, not
     // measured: the shoe's modes and ring times, the contact times, the thud.
     SynthDef(\sqStep, { |strength = 1, heel = 0.0008, toe = 0.09|
@@ -778,8 +786,9 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         ~sqSpread.(tractOut * strength, dur + 0.1);
     }),
     // A sniff: air drawn in through the nose. Its turbulence grows as the cube of the air's speed (sound
-    // power as the sixth power, as for any free jet), shaped by the nasal passages, whose edge tones rise
-    // as the air speeds up. A wet nose adds a few bubbles. Assumed: the resonances, the speeds, the bubbles.
+    // power as the sixth power, as for turbulence at an edge; a free jet's goes as the eighth), shaped by
+    // the nasal passages, whose edge tones rise as the air speeds up. A wet nose adds a few bubbles.
+    // Assumed: the resonances, the speeds, the bubbles.
     SynthDef(\sqSniff, { |strength = 1, dur = 0.18, wet = 0.3|
         var v = EnvGen.ar(Env([0, 1, 0.7, 0], [dur * 0.3, dur * 0.4, dur * 0.3], [2, 0, -2]));
         var turb = WhiteNoise.ar * v.cubed;
@@ -847,8 +856,8 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
 //   ambience         the cathedral's people (see ~sqAmbienceEvents), e.g. (walks: 2, coughs: 2); ~ambience
 //                    switches them on and off
 // An organ part sets division and registration (see ~sqOrgan and ~sqOrganPart).
-// A part may also set eq (mix.scd settings, on top of its instrument's) and fader: its level on
-// the mixing desk, in dB (0 if not).
+// A string, wind or timpani part may also set eq (mix.scd settings, on top of its instrument's);
+// any part may set fader: its level on the mixing desk, in dB (0 if not).
 //   tunings, tuning  named lists of cents for its scale, and the default
 //   pitch            { |token, cents| Hz }: how the piece spells its notes
 //   parts            [(name, instrument, pan, notes)], one per player
@@ -864,7 +873,9 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
 // note on, 0 senza sordino). A string part may set mute: 1 to play muted throughout.
 
 // A wind part: a tongued note (\d) breaks the breath for a moment; staccato (\st) is tongued and
-// cut short; a slurred one (\s) only moves the fingers; a swell glides the pressure; breath vibrato grows into long notes; \r stops blowing.
+// cut short; a slurred one (\s) moves the fingers and the pressure without a break in the breath
+// (its vibrato starts afresh); a swell glides the pressure; breath vibrato grows into long notes;
+// \r stops blowing.
 ~sqWindPart = { |part, inst, id, at, add, pitch, verbBus|
     var b = 0;
     var press = { |dy| inst[\pressure][0] + (inst[\pressure][1] * dy) };
@@ -901,8 +912,9 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
     add.(at.(b), [\n_set, id, \pressure, 0, \ramp, 0.12]);                         // the last breath ends
 };
 
-// An organ part: each note opens a pipe for every rank of every stop drawn at that moment, and closes
-// them when the next note comes (or at a rest). The part plays one of the organ's divisions
+// An organ part: each note opens a pipe for every rank of every stop drawn at that moment (one pipe
+// where two ranks break back to the same pitch), and closes them when the next note comes (or at a
+// rest). The part plays one of the organ's divisions
 // (division: \pedal, \great or \swell, in ~sqOrgan), and its registration is [[beat, [stops]], ...]:
 // from that beat on, those of the division's stops. \d lifts the hand 40 ms before the note, as an organist
 // articulates; \s and \gl are legato; \p, \st and \cl are detached (half the note, at most 0.6 s);
@@ -1265,7 +1277,8 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
 ~sqMasterEQ = { |master| ~mixRate = ~sqServer.sampleRate ? ~mixRate; ~mixMasterMsgs.(3000, master).do { |m| ~sqServer.sendMsg(*m) } };
 // The cathedral's people, in pieces that have them: off when the engine loads (Greg: "I'd like the
 // church ambiance off by default"); ~ambience.() switches them on or off (live too, fading over 2 s);
-// ~ambience.(true) or ~ambience.(false) sets it. Off, a performance or render has none.
+// ~ambience.(true) or ~ambience.(false) sets it. Off, a performance has none. Renders do not read
+// it: they leave the people out unless asked (see ~render).
 ~sqAmbience = false;
 // Flams on the timpani's single strokes (Greg: "can we have a flam with the timpani on those single shots?
 // make it a toggle"): off when the engine loads; ~flam.() switches them, for the next performance or render

@@ -21,15 +21,15 @@
 //           the pedal
 //   5       the climax: the full plenum, Principal 8', Octave 4', Superoctave 2' and a four-rank
 //           Mixture on the Great; Principal 4' on the Swell; the pedal's mixture
-//   6       suddenly quiet: the plucked notes detached on a Gedackt, and the flute's song on the
-//           Great's open Flute 8', the pipe alone
+//   6       suddenly quiet: the plucked notes detached, the Swell's on a Gedackt, the pedal's on
+//           Subbass and Octave; and the flute's song on the Great's open Flute 8', the pipe alone
 //   7       broad, under the climax: Principal 8' and Flute 8' on the Great, Gedackt and Gamba on the
 //           Swell, the pedal's 16', 8' and 4'
 //   coda    soft again: Flute 8', Gedackt 8', Subbass and Octave; the last chord held, released into
 //           the cathedral
 //
 // The pipes (string-engine.scd, \sqPipe): the flute's physics, a jet of wind driving an air column,
-// voiced as an organ's flue pipes, one pipe per note and stop, each speaking from its own rising wind
+// voiced as an organ's flue pipes, one pipe per note and rank, each speaking from its own rising wind
 // (the big pedal pipes take more than half a second, as real ones are slow). Every stop's ranks are
 // in tune with the piece's tuning, mixtures included: a mixture's ranks are harmonics of the note.
 //
@@ -69,6 +69,8 @@
 //               wooden plates or sticks banging and flipping into each other.").
 //   2026-11-28  A note for the student repository: master is 0.3 in the piece below, not the 0.41 of the
 //               2026-11-05 entry above; the final renders peak at -6.8 and -6.2 dBFS (VERIFY.md).
+//   2026-11-29  Comments checked line by line against the code; 2 corrected (variation 6's stops, a pipe
+//               per rank). The music is unchanged.
 
 (
 // The passacaglia's file, beside this one. Only its ( ... ) block is

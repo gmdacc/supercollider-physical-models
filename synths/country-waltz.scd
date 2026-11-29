@@ -8,25 +8,29 @@
 //   Old Red       13-19: the first rooster, the second violin and viola in low proud thirds. He crows as he starts.
 //   The rival     20-23: the second rooster, the steel, singing higher and sliding. His voice cracks.
 //   The fight     24-40, four rounds (Greg: "make it bigger. extend the piece"). 24-28 they square off; 29-32 the band piles in, the fiddles shrieking in
-//                 tremolo as they climb; 33-36 stop-time, huge hits on the ONE and silence, the steel diving; 37-40 everything, a snare roll,
-//                 strings climbing to the knockout, the hop into 41.
-//   Aftermath     41-48: the dust settles. The band drops away, she coos alone, Old Red gives one beaten crow, and the steel finds its way to her note.
+//                 tremolo as they climb; 33-36 stop-time, huge hits on the ONE and silence, the steel diving; 37-40 everything but
+//                 the steel, a snare roll, strings climbing to the knockout, the hop into 41.
+//   Aftermath     41-48: the dust settles. The band drops to a note a bar, she coos over it, Old Red gives one beaten crow, and the steel finds its way to her note.
 //   Together      49-65: the winner is the steel, and he is with his hen: it follows the fiddles to the end in long sliding notes. The winner crows,
 //                 she coos, and the last chord rings for two bars.
 //   The tune      the twin fiddles are birds (Greg: "model the melody as chickens cooing and occassionally scuffling"). They coo: long notes
 //                 purr, a soft bow tremolo with a swell, and the bends stay. Now and then they scuffle (`scuffles`): a contented bird is low
 //                 and soft and pitch rises with stress, so the fiddles jump up in a sixteenth flurry while the hens flap, then settle.
-//   Chickens      (chickens.scd, Greg: "we need more chickens") chicken pickin', muted guitar licks in the gaps between phrases, and the birds
-//                 themselves: hens clucking in rhythm and a squawk in the air of each hop. ~chickens.() switches the birds.
+//   Chickens      (chickens.scd, Greg: "we need more chickens") chicken pickin', muted guitar licks in bars 4, 10, 12, 26 and
+//                 61-63, in the twins' rests or under them, and the birds themselves: hens clucking in rhythm and a squawk in the
+//                 air of each hop. ~chickens.() switches the birds.
 //   The ukulele   (ukulele.scd) the rhythm: down on the ONE, a short strum back up, its strum following the dance.
-//   The steel     (pedal-steel.scd) two strings a pure sixth apart, the sweet Hawaiian interval. It opens the piece; where it bridges two
-//                 phrases it catches the note one ends on, at its pitch, and slides to the note that opens the next, landing on its ONE
+//   The steel     (pedal-steel.scd) two strings a pure sixth apart, the sweet Hawaiian interval (on an E a pure third: no
+//                 sixth under E is pure here). It opens the piece; where it bridges two phrases it catches the note one ends on,
+//                 at its pitch, and slides to the note that opens the next, landing on its ONE
 //                 (Greg: "the slides sound cool but don't seem to connect to the other phrasing").
-//   The hop       a jump has a crouch, the air and a landing. So the beat before a landing dips, the beat of the air stops,
-//                 and the landing is the biggest ONE around. Each player decides at each hop, "if they wish": a 0.8
-//                 chance, drawn when this file is loaded, so every load is a different performance.
-//   Call and      the fiddle calls a phrase, the viola or the second violin answers it. Where the tune falls, the answer rises. The
-//   response      hops land on bars 13, 20, 41, 57 and 64 (see hops, and the Bars list below).
+//   The hop       a jump has a crouch, the air and a landing. So the second beat before a landing dips, the beat just before
+//                 it (the air) stops, and the landing is the biggest ONE around. The fiddles, second violin, viola, cello,
+//                 ukulele and kit each decide at each hop, "if they wish": a 0.8 chance, drawn when this file is loaded, so
+//                 every load is a different performance. The twins decide as one and the crash always lands 64; the steel,
+//                 the pickin' and the birds never hop.
+//   Call and      the fiddle calls a phrase, the second violin and viola answer it together in thirds. Where the tune falls, the
+//   response      answer rises. The hops land on bars 13, 20, 41, 57 and 64 (see hops, and the Bars list below).
 //   The kit       (drum-kit.scd) kick on the ONE; brushes on the figure, the snare in the fight; the hi-hat in eighths after
 //                 the ONE, in sixteenths through a spin.
 //
@@ -80,6 +84,8 @@
 //   2026-11-28  Four bar labels left from a shorter draft now give the bars the code plays (1-63, 61-63, 64-65),
 //               and the band's comment sits above band. Comments only; the music is unchanged.
 //   2026-11-28  The kit row describes what the parts play (no cross-stick here; the hi-hat in eighths).
+//   2026-11-29  Comments checked line by line against the code; 14 corrected (bars, who plays where, the hops,
+//               the steel's intervals). The music is unchanged.
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
@@ -137,10 +143,11 @@ var spice = [4, 11, 19, 54, 58, 63];
 var scuffles = [[11, ["B5", "D6", "G6", "D6", "B5", "G6"]],
     [54, ["B5", "D6", "F#6", "D6", "B5", "F#6"]], [58, ["G5", "B5", "D6", "G6", "D6", "B6"]]];
 var plain = "aijaajiajiaaijjaiaijajaijiaajiajaijaiajiaja";
-// The band's figure for each of bars 1-63.
+// The band's figure for each of bars 1-63. Only the spice bars play it; the others take plain's (see barFigure).
 var band = "abcb" ++ "adbe" ++ "cagb" ++ "ahbc" ++ "dbf" ++ "aebh" ++ "cadgb" ++ "abcdabcb" ++ "acbcabcd" ++ "acbe" ++ "achb" ++ "aecb" ++ "hadf" ++ "acb";
 
-// The bars where the second violin and viola hold a chord under the twins.
+// The bars where the second violin and viola hold a chord under the lead: the twins, or in 21-23 the steel. In 55 and 56
+// only the second violin holds; the viola has its own line (53-56).
 var pads = [6, 7, 8, 10, 12, 21, 22, 23, 45, 46, 47, 48, 50, 55, 56, 58, 59, 60];
 // The chord of each bar 1-63: its bass root, third and fifth, and the notes the chopping parts share.
 var chord = (
@@ -160,7 +167,8 @@ var barFigure = { |bar|
 };
 
 // ---- A bar of each part ---------------------------------------------------------------------------
-// The bass lands the ONE every bar, answers on the figure, and walks into the next ONE by its last sixteenth.
+// The bass lands the ONE every bar from bar 3, answers on the figure, and, where a bar ends on a sixteenth (a turnaround,
+// a lift, a spin), walks into the next ONE by it.
 var bass = { |bar|
     var c = chord[chords[bar - 1]][\bass], v = barFigure.(bar), next = chord[chords.clipAt(bar)][\bass][0];
     case
@@ -194,7 +202,7 @@ var chop = { |bar, which|
     var tones = chord[chords[bar - 1]][which], v = barFigure.(bar), d = level.(bar);
     case
     { pads.includes(bar) } {
-        [[chord[chords[bar - 1]][\pad][which], 2.75, [d + 0.14, d + 0.2, d + 0.06], \d], [\r, 0.25]]     // a chord under the twins
+        [[chord[chords[bar - 1]][\pad][which], 2.75, [d + 0.14, d + 0.2, d + 0.06], \d], [\r, 0.25]]     // a chord under the lead
     }
     { moveAt.(bar) == \spin } {                                   // rolling, off the beat, and growing
         [[\r, 1.25], [tones[0], 0.5, d, \st], [tones[1], 0.5, d * 1.1, \st], [tones[0], 0.5, d * 1.2, \st], [tones[1], 0.25, d * 1.3, \st]]
@@ -261,7 +269,8 @@ var hops = { |notes, tone, how = \d|
     [13, 20, 41, 57, 64].do { |landBar| notes = hop.(notes, landBar, tone, how) };
     notes
 };
-// Single strokes as [bar, what, dynamic]; the rests between them are worked out. Each is taken only if the player wishes.
+// Single strokes as [bar, what, dynamic]; the rests between them are worked out. Each is taken only if the player wishes,
+// but the stroke at bar `always` is always taken.
 var strokes = { |list, how, always|
     var out = [], at = 0;
     list.do { |s|
@@ -295,13 +304,13 @@ var fiddle =
     ++ [[\r, 1], ["A5", 0.25, 0.72, \p], ["A5", 0.25, 0.6, \p], ["A5", 0.25, 0.74, \p], ["A5", 0.25, 0.6, \p], ["D6", 1, 0.8, \gl]]   // 25: buk buk buk bu-KAW
     ++ rest.(1)                                                                          // 26: the guitar clucks
     ++ [[\r, 1], ["B5", 0.25, 0.76, \p], ["B5", 0.25, 0.62, \p], ["B5", 0.25, 0.78, \p], ["B5", 0.25, 0.62, \p], ["E6", 1, 0.84, \gl]]  // 27: with the hen
-    ++ [["A5", 0.5, 0.76, \p], ["A5", 0.5, 0.76, \p], ["C#6", 0.5, 0.8, \p], ["C#6", 0.5, 0.8, \p], ["E6", 1, 0.88, \gl]]           // 28: everyone
+    ++ [["A5", 0.5, 0.76, \p], ["A5", 0.5, 0.76, \p], ["C#6", 0.5, 0.8, \p], ["C#6", 0.5, 0.8, \p], ["E6", 1, 0.88, \gl]]           // 28: with the hen again, over the snare roll
     ++ ["A5", "B5", "C#6", "D6"].collect { |n, i| [n, 3, [0.8, 0.92, 0.92], \tr, (rate: 18)] }                                      // 29-32: round 2, shrieking
     ++ [["E6", 0.5, 1, \st], [\r, 2.5], ["E6", 0.5, 1, \st], [\r, 1.5], ["G6", 1, 0.95, \gl],                                       // 33-36: round 3, stop-time
         ["E6", 0.5, 1, \st], [\r, 2.5], ["F#6", 0.5, 1, \st], [\r, 1.5], ["A6", 1, 0.95, \gl]]
     ++ ["E6", "F#6", "G6", "A6"].collect { |n, i| [n, 3, [0.9, 1, 1], \tr, (rate: 20)] }                                            // 37-40: round 4
     ++ rest.(1)                                                                                                                     // 41: the knockout lands
-    ++ [["F#5", 3, 0.5, \d], ["E5", 3, 0.46, \d], ["D5", 3, 0.44, \d],                                                              // 42-44: she coos alone
+    ++ [["F#5", 3, 0.5, \d], ["E5", 3, 0.46, \d], ["D5", 3, 0.44, \d],                                                              // 42-44: she coos over the bass and ukulele
         ["F#5", 3, 0.48, \d], ["A5", 3, 0.5, \d], ["B5", 3, 0.5, \d], ["A5", 3, 0.48, \d]]                                          // 45-48: the steel comes to her
     ++ [["D5", 0.25, 0.74, \d], ["F#5", 0.5, 0.76, \gl], ["A5", 0.5, 0.74, \d], ["B5", 0.25, 0.6, \st], ["A5", 0.5, 0.66, \d],
         ["F#5", 0.75, 0.66, \d], ["A5", 0.25, 0.58, \st]]                                // 49-52: climbing
@@ -374,7 +383,8 @@ var underSixth = { |notes| notes.collect { |n| if(n[0] == \r) { n } { [sixth.(n[
 
 var cello = (1..63).collect(bass).flatten(1) ++ [["D2", 6, 0.95, \p]];
 
-// The kit. One limb to a part. The kick lands every ONE; in a spin it answers on three, and a turnaround kicks the last sixteenth.
+// The kit. One limb to a part. The kick lands every ONE from bar 3 but 41-48 (the aftermath; the hop may kick 41); in a
+// spin it answers on three, and a turnaround on figure c or f (here only bar 19) kicks the last sixteenth.
 var kick = (1..63).collect { |bar|
     var c = band[bar - 1];
     case
@@ -485,7 +495,8 @@ var sparse = { |events, chance = 1|
     if(195 > at) { out = out.add([\r, 195 - at]) };
     out
 };
-// A lick at a bar: [beat, what, dynamic]. x is a dead note: the cluck. They live where the twins rest.
+// A lick at a bar: [beat, what, dynamic]. x is a dead note: the cluck. They fill the twins' rests in 26 and 61-63; in 4, 10
+// and 12 they play under the twins.
 var lick = { |bar, list| list.collect { |e| [bar, e[0], e[1], e[2]] } };
 var overD = [[1, \x, 0.5], [1.25, \x, 0.4], [1.5, 'F#4', 0.8], [1.75, \x, 0.5], [2, \A4, 0.85], [2.25, \x, 0.45], [2.5, \B4, 0.8], [2.75, \A4, 0.7]];
 var overA = [[1, \x, 0.5], [1.25, 'C#5', 0.8], [1.5, \x, 0.45], [1.75, \A4, 0.75], [2, \x, 0.5], [2.25, \E4, 0.8], [2.5, \x, 0.45], [2.75, 'C#5', 0.85]];
@@ -499,7 +510,7 @@ var hen = sparse.((clucks.(12) ++ clucks.(24) ++ clucks.(27) ++ clucks.(28) ++ c
 var hen2 = sparse.((clucks.(19) ++ clucks.(30) ++ clucks.(38) ++ clucks.(56)
     ++ [[2, 2.5, \bok, 0.5], [9, 2, \cluck, 0.5], [14, 2.75, \bok, 0.5], [18, 1, \cluck, 0.6], [24, 2, \bok, 0.55], [51, 0.5, \cluck, 0.5],
         [60, 2.5, \bok, 0.5], [62, 1, \cluck, 0.6]]), 0.9);
-// The rooster opens the morning and has the last word.
+// Old Red opens the morning (bar 1); the rival, the winner, crows at the end (bar 64).
 var crow = { |bar, beat| [[bar, beat, \crow1, 0.8], [bar, beat + 0.25, \crow2, 0.85], [bar, beat + 0.5, \crow3, 0.9], [bar, beat + 0.75, \crow4, 0.9]] };
 var oldRed = { |bar, beat, d = 0.85| [\crow1, \crow2, \crow3, \crow4].collect { |c, i| [bar, beat + (i * 0.25), c, d] } };
 var young = { |bar, beat, d = 0.85| [\rival1, \rival2, \rival3, \rival4].collect { |c, i| [bar, beat + (i * 0.25), c, d] } };

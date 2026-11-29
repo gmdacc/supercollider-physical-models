@@ -28,6 +28,8 @@
 //               high's much lower", "yes, and the timpanis").
 //   2026-11-06  The new string bodies (string-engine.scd) lift the top, so: the master's high shelf -4 dB, not -8
 //               (Greg: "could we add brilliance?"), one more cut at 551 Hz, and the master 0.66 for the peaks.
+//   2026-11-29  Comments checked line by line against the code; 2 corrected (how long the ritard lasts, where the
+//               A roll falls). The music is unchanged.
 
 (
 // The engine sits beside this file.
@@ -51,7 +53,7 @@ var pitch = { |name, cents|
 
 // ---- The piece ------------------------------------------------------------------------
 // Each note: [pitch, beats, dynamic 0..1, how]; see string-engine.scd for the ways of playing.
-// At 60 BPM; the last bar slows.
+// At 60 BPM; the last 7.5 beats (the last chord and the low D after it) slow to 40 BPM.
 
 var parts = [
     (name: \vn1, instrument: \violin, pan: -0.7, fader: 2, mute: 1, notes: [
@@ -132,7 +134,7 @@ var parts = [
         [\r, 0.5], ["D2", 1, 0.45, \h, (mallet: \soft)]          // with the cello's last pizzicato
     ]),
     (name: \timpA, instrument: \timpani, pan: -0.25, notes: [
-        [\r, 24], ["A2", 4, [0.15, 0.3, 0.2], \roll],          // the half cadence
+        [\r, 24], ["A2", 4, [0.15, 0.3, 0.2], \roll],          // the dominant, as the second phrase closes
         [\r, 16], ["A2", 2, 0.35, \h], ["A2", 2, 0.3, \h],       // under the pizzicato's last bar
         [\r, 8], ["A2", 4, [0.3, 0.55, 0.5], \roll]             // into the last chord
     ])

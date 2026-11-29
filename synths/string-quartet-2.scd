@@ -23,11 +23,13 @@
 //   A (32 beats)        the viola's pizzicato interlocks on the off-beats; the first violin plays a
 //                       spiccato melody and the second answers it in canon, two beats later and
 //                       two slendro steps lower
-//   B (16 beats)        the upper three hold a slendro chord in tremolo sul ponticello, swelling
-//                       and fading; under it the cello slides sul tasto from a low 1 up to 5 and back
+//   B (16 beats)        the upper three hold two slendro chords in tremolo sul ponticello, the second
+//                       a step below the first, swelling and fading; under them the cello slides sul
+//                       tasto from a low 1 up to 5 and back
 //   C (20 beats)        the ostinato again with the violins tapping col legno; then all four play
-//                       one figure in unison across four octaves, the loudest of the piece, and a
-//                       struck unison ends it
+//                       one figure in unison across four octaves, the loudest of the piece; then a
+//                       struck unison, and a last chord: the strings plucking an octave lower, the
+//                       flute, and the timpani's soft open fifth
 //
 // Notation: slendro's five notes in cipher, 1 2 3 5 6 (1 is D4). "-" is an octave down and "+" an
 // octave up; "--" and "++" two. Equal slendro (five steps of 240 cents) transposes exactly, so the
@@ -58,6 +60,8 @@
 //               high's much lower", "yes, and the timpanis"); master 0.58 for the timpani's fuller lows.
 //   2026-11-06  The new string bodies (string-engine.scd) lift the top, so: the master's high shelf -4 dB, not -8
 //               (Greg: "could we add brilliance?"), and four small cuts to stay near brown.
+//   2026-11-29  Comments checked line by line against the code; 5 corrected (the form's sections B and C, the
+//               flute's entry, the timpani's beats, a cut's label). The music is unchanged.
 
 (
 // The engine sits beside this file.
@@ -150,7 +154,7 @@ var parts = [
         ++ ending.("1")),
     // The flute, like a gamelan's suling: long, ornamented notes floating over the ensemble.
     (name: \fl, instrument: \flute, pan: 0.15, notes:
-        [[\r, 8], [\r, 16]]                                                 // the opening and the canon
+        [[\r, 8], [\r, 16]]                                                 // the opening and the canon's first half
         ++ [["5+", 3, [0.4, 0.55, 0.45], \d], ["6+", 0.5, 0.5, \s], ["5+", 0.5, 0.5, \s],
             ["3+", 2, 0.5, \d], ["2+", 2, [0.5, 0.55, 0.45], \s],
             ["1+", 3, [0.45, 0.6, 0.5], \d], ["2+", 0.5, 0.5, \s], ["1+", 0.5, 0.5, \s],
@@ -167,8 +171,8 @@ var parts = [
         ++ shift.(figure, -10)
         ++ ending.("1-")),
     // Timpani, two drums on 1 and 5: hard-stick accents trading bars, a pedal glissando roll that follows
-    // the cello up to 5 and back, offbeats with the taps, a roll into the climax, a stroke damped by hand,
-    // and a soft open fifth to end.
+    // the cello up to 5 and back, strokes on the beats with the second violin's taps (the drums taking
+    // turns), a roll into the climax, a stroke damped by hand, and a soft open fifth to end.
     (name: \timp1, instrument: \timpani, pan: -0.1, notes:
         [[\r, 8]] ++ [["1--", 1, 0.55, \h, (mallet: \hard)], [\r, 7]].dup(4).flatten(1)
         ++ [["1--", 2, [0.35, 0.5, 0.45], \roll], ["5--", 6, [0.45, 0.8, 0.7], \glroll], ["1--", 8, [0.7, 0.6, 0.25], \glroll]]
@@ -189,7 +193,7 @@ if(engine.isNil) { "string-engine.scd not found beside this file".error } { engi
     room: \hall, master: 0.58, tunings: tunings, tuning: \slendro, pitch: pitch, parts: parts,
     // Bounded under brown (DMV-007), measured with tools/listen.py: 400 Hz-1.3 kHz rose above it.
     masterEQ: (cuts: [[592, -3.7, 0.67], [517, -1.5, 1.41], [582, -1.7, 2.14], [200, -2.1, 4.32], [1000, -0.7, 4.32],
-        [126, -0.7, 4.32]],           // the second after re-measuring
+        [126, -0.7, 4.32]],
         // A general EQ on the whole (Greg: "make the low's louder and the high's much lower"): lows up
         // below 200 Hz, highs down above 2.5 kHz, less than the organ's since the new string bodies.
         eq3: (eqLowFreq: 200, eqLowGain: 4, eqHighFreq: 2500, eqHighGain: -4)));

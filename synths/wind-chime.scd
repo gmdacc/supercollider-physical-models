@@ -21,7 +21,7 @@
 //     each mode is weighted by a half-sine pulse's spectrum at its frequency.
 //   - Tubes are hung at the fundamental's node, 22.4% from the top, so they ring longest.
 //   - The wind is a speed that wanders toward a set strength, with gusts (an Ornstein-
-//     Uhlenbeck process). It strikes more often and harder as it rises (rate ~ speed^2), and
+//     Uhlenbeck process). It strikes more often and harder as it rises (rate ~ (speed + gust)^2), and
 //     it swings the clapper around the ring, so neighbouring tubes tend to sound in turn.
 //   Assumed, not modelled or measured: how fast the modes die (decay time ~ frequency^-0.8,
 //   the fundamental ringing ~9 s at D4), the click of the contact, and the size of the split.
@@ -40,6 +40,7 @@
 //               each strike's physics and each step of the wind are now functions (~tubeSet,
 //               ~strikeArgs, ~windStep) that live play and the render share.
 //   2026-11-28  The Try-it comment on ~hang.(\pentatonic) no longer says "back to": slendro is the default.
+//   2026-11-28  The header's strike rate includes the gust, as ~windStep computes it.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

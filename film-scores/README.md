@@ -219,8 +219,8 @@ AI image and video models, some of them adapted from Creative Commons photograph
 share-alike licences, and the voices are synthetic speech from a commercial text-to-speech service,
 Cartesia, used under that service's terms. None of it is SuperCollider work, and this repository is about
 sound made from code. The music is the part that is original code, so the music is what is here.
-`scene-timing.json` keeps only the edit's times, and the comments that mention dialogue refer to lines you
-will not hear.
+`scene-timing.json` keeps only each scene's short name and its times, with no dialogue, and the comments that
+mention dialogue refer to lines you will not hear.
 
 ## Words used here
 

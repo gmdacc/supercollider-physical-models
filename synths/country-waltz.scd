@@ -27,7 +27,8 @@
 //                 chance, drawn when this file is loaded, so every load is a different performance.
 //   Call and      the fiddle calls a phrase, the viola or the second violin answers it. Where the tune falls, the answer rises. The
 //   response      hops land on bars 13, 20, 41, 57 and 64 (see hops, and the Bars list below).
-//   The kit       (drum-kit.scd) kick on the ONE; brushes, then cross-stick, on the figure; the hi-hat in sixteenths after it.
+//   The kit       (drum-kit.scd) kick on the ONE; brushes on the figure, the snare in the fight; the hi-hat in eighths after
+//                 the ONE, in sixteenths through a spin.
 //
 // The two-step's quick, quick, slow, slow would fit two bars of three, but its first slow crosses the bar line, and the ONE
 // always lands, so the two-step is left out. Only its quicks remain, as the pick-ups.
@@ -78,6 +79,7 @@
 //               as the code and the Bars list say. The music is unchanged.
 //   2026-11-28  Four bar labels left from a shorter draft now give the bars the code plays (1-63, 61-63, 64-65),
 //               and the band's comment sits above band. Comments only; the music is unchanged.
+//   2026-11-28  The kit row describes what the parts play (no cross-stick here; the hi-hat in eighths).
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]

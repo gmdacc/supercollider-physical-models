@@ -217,7 +217,7 @@ var parts = [
     ]),
 
     // ---- Flute: a descant above the strings ------------------------------------
-    // Enters at bar 9, doubling the tune an octave above the first violin.
+    // Enters at bar 9 with a descant above the first violin.
     (name: \fl, instrument: \flute, pan: 0.15, notes: [
         [\r, 24],                                     // bars 1-8: rest
         ["A5", 2, 0.4, \d], ["C#6", 1, 0.4, \d],     // bar 9

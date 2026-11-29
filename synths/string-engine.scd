@@ -47,7 +47,7 @@
 //   lag        on a part: seconds it plays behind the beat, as a singer does
 //   vib        on a part: a scale on its vibrato's depth (less lets a just harmony ring)
 //   sway       each player's back and forth in the stereo field, a swung sine: (rate Hz, swing, depth) (see ~mixSway)
-//   bowChange  seconds the bow takes to slow, turn and speed up again (0.15 to 0.22 s)
+//   bowChange  seconds the bow takes to slow, turn and speed up again (0.15 to 0.28 s on the bowed instruments here)
 //   pluckAmp, pluckWidth   pizzicato: the string's velocity when let go (m/s, at any pitch), and
 //              how long the finger's contact lasts (seconds)
 // A dynamic sets speed, force and position together; a swell glides between dynamics over half
@@ -160,6 +160,7 @@
 //               more pieces than the three quartets load this file. Comments: plate is the average spacing of
 //               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
 //   2026-11-28  The headroom comments no longer claim a -6 dBFS peak, which the final renders do not show.
+//   2026-11-28  bowChange's range includes the double bass's 0.28 s.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

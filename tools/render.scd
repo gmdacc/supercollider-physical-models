@@ -41,9 +41,12 @@
 //               path was still deleted and rendered over. Every check is now an if/else.
 //   2026-11-28  bells and wind-chime render too (~renderBells, ~renderWind).
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
+//   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
+//               carries our process id): sclang exiting leaves its child running.
+//   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
 
 (
-var argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
+var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
 var finish, piece, out, name, code, start, stop, block, setup, t0;
 // Played live only, with no offline render. (bells and wind-chime were, until they got ~renderBells and
 // ~renderWind on 2026-11-28.) Kept so a future live-only sketch is reported as LIVE-ONLY, which render_all.py
@@ -52,14 +55,23 @@ var liveOnly = [];
 // Loaded by string-engine.scd; on their own they play nothing.
 var libraries = ["banjo", "chickens", "drum-kit", "mix", "pedal-steel", "ukulele", "string-engine"];
 
+// Only the first finish counts. n.exit does not stop the code after it, so a render that the watchdog
+// ended can still reach its own finish a moment later (its scsynth was just stopped): that must not
+// print DONE or change the exit status.
 finish = { |status, message|
-    message.postln;
-    status.exit;
+    if(exiting.not) {
+        exiting = true;
+        message.postln;
+        status.exit;
+    };
 };
 // The watchdog starts first, so a render that hangs waiting (for scsynth, say) is ended. It is a Routine, and
 // Routines take turns: a loop that never yields would starve it, and only render_all.py's own time limit,
 // which stops the whole process from outside, would end that. Cooperative versus preemptive, in one line.
-fork { timeout.wait; finish.(1, "TIMEOUT after % s".format(timeout)) };
+// When the watchdog fires it also stops the scsynth this script started, which sclang would otherwise leave
+// running: scsynth's command line names our score file, and every score file name ends _<our pid>_<n>.osc.
+// (Windows has no pkill: end a leftover scsynth in Task Manager.)
+fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s".format(timeout)) };
 
 try {
 piece = argv[0] !? { |path| File.realpath(path) };

@@ -56,11 +56,12 @@ header.top { padding-top: 24px; }
 .note { color: var(--muted); font-size: .93rem; max-width: 52rem; }
 .controls { background: var(--page); padding: .8rem 0 .6rem; border-bottom: 1px solid var(--line); margin-top: 1.2rem; }
 /* Sticky only where there is room for it; on a phone it would cover a third of the screen. */
-@media (min-width: 700px) and (min-height: 600px) { .controls { position: sticky; top: 0; z-index: 5; } .card, .family { scroll-margin-top: 200px; } html { scroll-padding-top: 200px; } }
+@media (min-width: 700px) and (min-height: 600px) { .controls { position: sticky; top: 0; z-index: 5; } .card, .family { scroll-margin-top: 0; } html { scroll-padding-top: 200px; } }
 .controls .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .search { flex: 1 1 220px; min-width: 0; }
 .search input { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--muted); border-radius: 999px; padding: .45rem .9rem; }
 .search input:focus { border-color: var(--teal); }
+.search input::placeholder { color: var(--muted); opacity: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
 .chip { font: inherit; font-size: .9rem; cursor: pointer; border: 2px solid var(--chip, var(--teal)); color: var(--ink); background: var(--card); border-radius: 999px; padding: .25rem .75rem; display: inline-flex; align-items: center; gap: .35rem; }
 .chip svg { width: 18px; height: 18px; color: var(--chip, var(--teal)); }
@@ -147,7 +148,7 @@ footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1re
   <h1>The instrument audition</h1>
   <p class="intro">Almost every instrument here is a physical model: a small simulation of the thing that makes the sound, computed sample by sample in SuperCollider. Hear each one alone, then open its card to see how it is built.</p>
   <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep all its folders together (this file next to <code>renders/</code>, <code>synths/</code> and <code>canicas-locas/</code>), and open <code>audition.html</code> in Chrome. A double-click does it. No internet or web server is needed. In the commands below, <code>sclang</code> means <code>/Applications/SuperCollider.app/Contents/MacOS/sclang</code> on macOS and <code>sclang.exe</code> in SuperCollider's folder on Windows; run them from the repository's top folder.</p>
-  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. Every clip was then cut to 20-25 s, faded out, and levelled for listening (about -20 dBFS RMS where the instrument sounds, peaks at most -1.5 dBFS), so you cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
+  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. The solo clips were then cut to 16-25 s, faded out, and levelled for listening: about -20 dBFS RMS where the instrument sounds, with peaks kept near -1.5 dBFS at most, so clips with sharp attacks or pauses (the ukulele, the drum kit, the bells) sit 2-6 dB lower. The two room cards play whole pieces, and the marbles card plays the marble bank's original demo. You cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
 </header>
 <div class="controls" role="search">
   <div class="row">
@@ -1552,7 +1553,7 @@ const INSTRUMENTS = [
    "parts": "",
    "start": null,
    "length": null,
-   "extra": "The bank's listening demo (1:23): a glass, a steel and a plastic marble on each surface at three speeds, then rolling, then the game's cues and machines. See canicas-locas/README.md."
+   "extra": "The bank's original listening demo (1:23). Its first 46 s are what this card describes: marbles of three materials hitting each surface at three speeds, then rolling. After that come the game's designed cues (not physics) and the factory machines of factory_bank.scd. The demo cannot be rebuilt exactly from the code (see canicas-locas/README.md)."
   },
   "defs": [
    "\\cmImpact",
@@ -1625,8 +1626,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "canicas-locas/src/marble_bank.scd",
    "href": "canicas-locas/src/marble_bank.scd",
-   "start": 147,
-   "end": 155,
+   "start": 153,
+   "end": 161,
    "text": "SynthDef(\\cmImpact, { |t = 4e-5, fmax = 100, click = 1e-9, pile = 0|\n    var freqs = \\freqs.ir(1000 ! nModes), amps = \\amps.ir(0 ! nModes), t60s = \\t60s.ir(0.1 ! nModes);\n    var force = EnvGen.ar(Env([0, 1, 0], [t / 2, t / 2], \\sin)) * fmax;\n    var ring = Mix(Ringz.ar(force, freqs, t60s) * amps);\n    // neighbours in a pile knock on: a few smaller, later clicks\n    var knock = pile * Mix.fill(4, { |i| DelayN.ar(force, 0.06, Rand(0.004, 0.05)) * Rand(0.1, 0.4) });\n    var clk = HPF.ar(Slope.ar(force + knock), 300) * click;\n    Out.ar(0, LeakDC.ar(ring + clk));\n}).add;",
    "caption": "An impact (canicas-locas/src/marble_bank.scd)."
   },
@@ -1648,7 +1649,7 @@ const INSTRUMENTS = [
    "file": "synths/coop-life.scd",
    "parts": "bells",
    "start": 26.6,
-   "length": 20,
+   "length": 16,
    "extra": "The wedding bells: D5, A4, F#5 and B4.",
    "cmd": "sclang tools/solo.scd synths/coop-life.scd bells coop-bell.wav"
   },
@@ -2735,7 +2736,7 @@ function card(it) {
   const fam = 'var(--fam-' + it.family + ')';
   const c = el('article', { class: 'card', id: it.id, 'data-family': it.family, 'aria-labelledby': it.id + '-h' });
   c.style.setProperty('--fam', fam);
-  const badge = el('div', { class: 'badge' }, svg(it.icon, it.name + ' icon'));
+  const badge = el('div', { class: 'badge', 'aria-hidden': 'true' }, svg(it.icon, ''));   // decorative: the heading names the instrument
   c.append(el('div', { class: 'card-head' }, badge,
     el('div', {}, el('h3', { id: it.id + '-h', text: it.name }), el('p', { class: 'fam-tag', text: famName(it.family) }), rich('p', it.line, { class: 'lede' }))));
   // Listening
@@ -2806,7 +2807,7 @@ function card(it) {
   const x = it.code;
   const det = el('details', { class: 'code' });
   det.append(el('summary', { text: 'Show the code: ' + x.file + ', lines ' + x.start + '–' + x.end }));
-  const pre = el('pre', { class: 'src', tabindex: '0', 'aria-label': 'Code from ' + x.file + ', lines ' + x.start + ' to ' + x.end });
+  const pre = el('pre', { class: 'src', tabindex: '0', role: 'region', 'aria-label': 'Code from ' + x.file + ', lines ' + x.start + ' to ' + x.end });
   const code = el('code', { 'data-file': x.file, 'data-start': x.start, 'data-end': x.end });
   x.text.split('\n').forEach((ln, i) => {
     code.append(el('span', { class: 'ln', 'aria-hidden': 'true', text: String(x.start + i) }));

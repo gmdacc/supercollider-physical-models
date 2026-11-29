@@ -29,6 +29,8 @@
 //               scsynth runs under a one-line shell on macOS and Linux, so a crash reads as 139; and
 //               RENDERING is printed first. The notes are unchanged.
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
+//   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
+//               carries our process id): sclang exiting leaves its child running.
 (
 var here=thisProcess.nowExecutingPath, root, duration=193.083333333;
 var defs, events=List.new, options, add, noteID=1000;
@@ -55,7 +57,10 @@ finish = { |status, message|
     if(exiting.not) { exiting = true; message.postln; if(ide.not) { status.exit } };
 };
 // The watchdog starts first, so nothing can leave sclang waiting forever.
-if(ide.not) { SystemClock.sched(timeout, { finish.(1, "TIMEOUT after % s".format(timeout)); nil }) };
+// When the watchdog fires it also stops the scsynth this script started, which sclang would otherwise leave
+// running: scsynth's command line names our score file, and every score file name ends _<our pid>_<n>.osc.
+// (Windows has no pkill: end a leftover scsynth in Task Manager.)
+if(ide.not) { SystemClock.sched(timeout, { if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s".format(timeout)); nil }) };
 
 // An error anywhere below exits 1 at once instead of waiting for the watchdog.
 try {

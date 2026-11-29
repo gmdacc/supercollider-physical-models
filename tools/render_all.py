@@ -17,7 +17,8 @@ Level checks need numpy. Without it you still get the renders and their lengths:
     uv run --with numpy tools/render_all.py
 On Windows use py instead of python3:  py tools\render_all.py
 
-A full run writes about 400 MB of WAVs to out/ and takes 10 to 20 minutes with --jobs 2. sclang keeps
+A full run writes about 400 MB of WAVs to out/. On the test Mac (an Apple M4) it took about 4 minutes with
+--jobs 4; expect roughly twice that with --jobs 2, and longer on a slower machine. sclang keeps
 its temporary files in Platform.defaultTempDir: score_*.osc, sqdefs_* folders and temp_oscscore*. Delete only
 those (on Windows that folder is SuperCollider's own settings folder).
 
@@ -230,8 +231,8 @@ def verdict(m, expected=None):
 def queue_order(names, expected, order):
     """The order the workers start the jobs in, popped from a priority queue (a heap).
 
-    "name" keeps alphabetical order, first come first served. "longest" starts the jobs that took longest
-    last time first (LPT: it shortens the whole batch, because no long job is left for the end while the
+    "name" keeps alphabetical order, first come first served. "longest" starts the jobs with the longest
+    recorded render time (render_seconds in expected-lengths.json) first (LPT: it shortens the whole batch, because no long job is left for the end while the
     other workers sit idle). "shortest" starts the quickest first (SJF: results arrive sooner on average).
     A job with no recorded time counts as 0 s. Ties keep the order the names were given in (alphabetical
     when you name none). See docs/os-lens.md, section 7.
@@ -247,7 +248,7 @@ def queue_order(names, expected, order):
 def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     piece = SYNTHS / f"{name}.scd"
     out = out_dir / f"{name}.wav"
-    cmd = [sclang] + (["-l", lang_conf] if lang_conf else []) + [str(RENDER_SCD), str(piece), str(out)]
+    cmd = [sclang] + (["-l", str(Path(lang_conf).resolve())] if lang_conf else []) + [str(RENDER_SCD), str(piece), str(out)]
     env = dict(os.environ, SC_RENDER_TIMEOUT=str(timeout))
     if STOPPING.is_set():                         # Ctrl-C: do not start anything new
         return {"piece": name, "kind": KINDS.get(name, "render"), "status": "not run (stopped)",
@@ -336,6 +337,7 @@ def main():
     known = sorted(p.stem for p in SYNTHS.glob("*.scd"))
     # Accept "bells", "bells.scd" or "synths/bells.scd"; refuse a name that is not a piece before starting anything.
     names = [Path(n).name[:-4] if n.endswith(".scd") else Path(n).name for n in args.pieces] or known
+    names = list(dict.fromkeys(names))               # a piece named twice runs once (two would write one file)
     unknown = [n for n in names if n not in known]
     if unknown:
         print(f"not in synths/: {', '.join(unknown)}. Run with --list to see the pieces.")

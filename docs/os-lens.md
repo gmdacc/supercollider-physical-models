@@ -14,9 +14,12 @@ SuperCollider is two programs:
 | `sclang` | The language: an interpreter that runs your `.scd` code and decides *what* should sound and *when* | UDP 57120 |
 | `scsynth` | The synthesis server: computes audio, sample by sample, and talks to the sound card | UDP 57110 |
 
-They share no memory. The language controls the server only by sending it messages in
+They run in separate address spaces. The language controls the server by sending it messages in
 **OSC** (Open Sound Control), a small binary message format, over UDP on `localhost`. A message is
-an address and some arguments:
+an address and some arguments. (One exception to "messages only": when the server runs on the same machine,
+sclang also maps a shared-memory segment that `scsynth` creates for its control-bus values, so
+`Bus.getSynchronous` can read one without a round trip; see `ServerShmInterface` in SuperCollider's
+class library. Shared memory is the fastest IPC there is, and it only works on one machine.)
 
 ```
 /s_new  \gBar  2001  0  0  freq 293.66  amp 0.1     start a synth from the definition "gBar" as node 2001
@@ -55,7 +58,7 @@ a CPU scheduler: a shorter quantum gives finer-grained response, and you pay the
 more often. [VERIFY.md](../VERIFY.md)'s Speed column gives a feel for the cost. It is not a controlled
 experiment: the pieces are different workloads, and the times include a second or so of `sclang`
 start-up, and the numbers change from run to run with what else the machine is doing. Still, in the final pass
-the bell, bar and gamelan pieces (default block size) rendered 18 to 41 times faster than they play,
+the bell, bar, gamelan and wind-chime pieces (default block size) rendered 18 to 41 times faster than they play,
 the string quartets 1.4 to 2.1 times, and the full-forces symphony only 0.77 times, *slower*
 than real time. Offline that only means waiting. Live, a sound card asking for a buffer every 11.6 ms
 would not get it, and you would hear dropouts. The last exercise below is the controlled version.
@@ -155,7 +158,7 @@ Lessons that carry over to any system:
   `tools/render.scd` runs `scsynth` under a one-line shell, `sh -c '"$0" "$@"; exit $?'`. The shell
   sees the signal, turns it into the ordinary status 128 + 11 = 139, and exits with that. The `; exit $?`
   matters: a shell given a single command may simply `exec` it, replacing itself, and then the signal is
-  lost again. Windows has no signals: there a crash arrives as a large negative NTSTATUS code, such as
+  lost again. Windows has no POSIX signals: there a crash is an unhandled exception, and it arrives as a large negative NTSTATUS code, such as
   -1073741819 for an access violation. Read the top of `tools/render.scd`.
 
 **We caught it for real.** The marble sound bank in [canicas-locas/](../canicas-locas/README.md) renders 292
@@ -246,7 +249,9 @@ divided by the number of workers: makespan >= max(longest job, total / workers).
 
 Measured on this repository: all 22 files, `--jobs 4`, on an Apple M4 MacBook Air (4 performance and 6
 efficiency cores, no fan), four runs in a row. Every job's time is in
-[docs/data/spool-runs.csv](data/spool-runs.csv), so you can redo the arithmetic.
+[docs/data/spool-runs.csv](data/spool-runs.csv), so you can redo the arithmetic. (The priorities in
+`expected-lengths.json` were later taken from run 4; replays with the times of any of the four runs give the
+longest-first runs the same order and the same makespans, so the comparison stands.)
 
 | Run | Order | The machine | Makespan | Total job time | Bound | Over the bound |
 |---|---|---|---:|---:|---:|---:|
@@ -264,7 +269,7 @@ What it shows, with one run per order in each condition, so treat it as a demons
   `string-quartet-3`: it is 19th of 22 in alphabetical order, so it starts only at about 123 s (run 4) or 199 s
   (run 1), and runs alone at the end while the other workers sit idle. That late-starting long job is exactly
   what longest-first prevents: both longest-first runs started `coop-life` at once and finished when it
-  did, at their bound, with the other workers going idle only a few seconds earlier.
+  did, at their bound, with the other workers going idle 6 to 12 s earlier.
 - **But longest-first raised its own bound.** In the cool runs the bound is set by the longest job, not by the
   total (746 / 4 = 187 s and 838 / 4 = 210 s are both below it). And `coop-life` itself took 11% longer when it ran
   beside the other three heaviest renders: 214.6 s in run 3 against 192.6 s in run 4. The likely reason is
@@ -274,8 +279,11 @@ What it shows, with one run per order in each condition, so treat it as a demons
   one run of each cannot tell apart from noise.
 - **Longest-first is a rule of thumb, not an optimum.** Finding the shortest possible makespan is NP-hard in
   general; LPT is a greedy heuristic, guaranteed to be within a factor 4/3 - 1/(3m) of the best (Graham, 1969),
-  with m workers. Here one job alone is as long as a quarter of all the work, so any order that starts that job
-  first lands on the bound: these runs show that starting it first matters, not that LPT is best.
+  with m workers. Here one job alone is as long as a quarter of all the work. Starting it first is necessary
+  to reach the bound (a job started at time t ends no sooner than t plus its length), but not enough: the
+  other jobs must also fit on the remaining workers in that time. Replaying run 3 with `coop-life` first and the
+  rest alphabetical gives 245 s, not 215 s; with `coop-symphony` saved for last, 296 s. LPT's ordering of the
+  rest is what made them fit. (You can redo these replays from the CSV.)
 - **Conditions mattered more than order.** The same order ran far slower on a hot machine: longest-first took
   362 s in run 2 and 215 s in run 3; alphabetical took 312 s and 221 s. (`coop-symphony` changed between the
   pairs, but leaving it out the total job time still fell 40% and 31%.) Runs 1 and 2 alone would have said

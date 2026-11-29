@@ -37,7 +37,8 @@ beside each score was made this way.
 Needs Python 3.9 or newer with numpy, and ffmpeg built with libmp3lame (set FFMPEG to its path
 if it is not on your PATH). With uv, which fetches numpy for this run, nothing else needs installing:
 uv run --with numpy python music_mix.py the-unplanned-upgrade
-Exit status: 0 done; 1 a problem with the render; 2 setup problem (Python, numpy, ffmpeg, usage).
+Exit status: 0 done; 1 the render is missing or not the expected channels, rate or length; 2 anything else: setup (Python,
+numpy, ffmpeg, usage), a silent bus, an unreadable WAV, or ffmpeg failing.
 
 History
   2026-11-28  Created for the student repository (Claude, for Greg), from the films' mix_audio.py
@@ -266,6 +267,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (RuntimeError, ValueError, OSError) as e:   # a silent bus, an unreadable WAV, ffmpeg failing
+    except (RuntimeError, ValueError, OSError, IndexError) as e:   # a silent bus, an unreadable WAV, ffmpeg failing
         print(f"music_mix.py: {e}")
         sys.exit(2)

@@ -230,5 +230,6 @@ the noise repeatable, look up the `RandSeed` unit generator.
   repository. The design has not named a key for marble on marble yet; `pile` is a proposal.
 - As elsewhere in this repository, the comments quote Professor MacDonald's directions ("Greg: ...").
   Each file's History lists what changed for this repository on 2026-11-28.
-- A render stopped by the watchdog can leave one score file in `sclang`'s temp folder
+- When the watchdog fires it stops the `scsynth` it started (on macOS and Linux; on Windows end a leftover
+  `scsynth` in Task Manager). A render stopped that way can leave one score file in `sclang`'s temp folder
   (`Platform.defaultTempDir` tells you where). You can delete it.

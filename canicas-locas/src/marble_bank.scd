@@ -59,6 +59,9 @@
 //               and a file that does not parse prints nothing at all, so without that line the two looked
 //               the same in a terminal.
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
+//   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
+//               carries our process id): sclang exiting leaves its child running.
+//   2026-11-28  The action that runs when scsynth exits has its own try, like the film scripts'.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -85,7 +88,10 @@ finish = { |status, message|
     if(exiting.not) { exiting = true; message.postln; status.exit };
 };
 // The watchdog starts first, so nothing can leave sclang waiting forever.
-SystemClock.sched(timeout, { finish.(1, "TIMEOUT after % s".format(timeout)); nil });
+// When the watchdog fires it also stops the scsynth this script started, which sclang would otherwise leave
+// running: scsynth's command line names our score file, and every score file name ends _<our pid>_<n>.osc.
+// (Windows has no pkill: end a leftover scsynth in Task Manager.)
+SystemClock.sched(timeout, { if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s".format(timeout)); nil });
 
 // An error anywhere below exits 1 at once instead of waiting for the watchdog.
 try {
@@ -199,10 +205,12 @@ renderOne = { |name, def, args, dur|
     score.recordNRT(oscPath, path, nil, sr, "wav", "float",
         ServerOptions.new.numOutputBusChannels_(1).verbosity_(-2).memSize_(65536), "", dur,
         { |exitCode|                        // scsynth's exit status: 0 is a clean finish
-            File.delete(oscPath);
-            if(exitCode == 0) { cond.unhang } {
-                finish.(1, "SCSYNTH_EXIT % : % failed (139 is a segmentation fault)".format(exitCode, name));
-            };
+            try {
+                File.delete(oscPath);
+                if(exitCode == 0) { cond.unhang } {
+                    finish.(1, "SCSYNTH_EXIT % : % failed (139 is a segmentation fault)".format(exitCode, name));
+                };
+            } { |error| finish.(1, "ERROR after rendering %: %".format(name, error.errorString)) };
         });
     cond.hang;
     manifest.write(name ++ "\t" ++ dur.asString ++ "\n");

@@ -1,6 +1,10 @@
+This is the licence of synths/wind-chime.scd as published at revision 97af16d of
+https://github.com/gmdacc/supercollider-synths, reproduced as written there (MIT asks that the notice be
+kept). "Greg McDonald" is a misspelling of the same author, Gregory MacDonald.
+
 MIT License
 
-Copyright (c) 2026 Gregory MacDonald
+Copyright (c) 2026 Greg McDonald
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

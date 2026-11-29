@@ -76,6 +76,9 @@ experiment.
 
 ## Run it yourself
 
+Everything here was checked on macOS. The Windows and Linux instructions follow SuperCollider's own
+conventions but were not run; if something fails there, the error message is worth reporting.
+
 1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads>. macOS and
    Windows have installers. On Linux, your distribution's package may be older; these pieces use only
    SuperCollider's core classes, so a recent 3.x should work, but only 3.14.1 was tested. On a Linux machine
@@ -117,7 +120,7 @@ experiment.
    PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
 
 4. To render and check everything (Python 3.9 or newer; the level checks use numpy). It writes about
-   400 MB of WAVs to `out/` and takes 10 to 20 minutes. On Windows type `py` instead of `python3`.
+   400 MB of WAVs to `out/`; on the test Mac (an Apple M4) it took about 4 minutes with `--jobs 4`. On Windows type `py` instead of `python3`.
 
    ```bash
    python3 tools/render_all.py --jobs 2
@@ -133,7 +136,8 @@ experiment.
 
 - **SuperCollider 3.14.1 is fine for everything here.** It has a known crash on shutdown (it unloads its
   plugins before freeing the synths that use them; [docs/os-lens.md](docs/os-lens.md), section 5). The offline
-  renders never trigger it, because every score frees its synths before it ends. In the IDE, quitting the
+  renders never trigger it: the string pieces' and the marble bank's scores free their synths before they end,
+  and the bells', gamelan's, wind chime's and film scores' last synths hold no unit generator with a destructor. In the IDE, quitting the
   server while a piece is still playing can make the server crash on the way out. It is harmless, since it was
   exiting anyway.
 - **The big string pieces are heavy.** The string engine computes one sample at a time (a block size of 1),

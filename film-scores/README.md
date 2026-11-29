@@ -97,8 +97,8 @@ id. Run this way, all four renders here exit 0.
 Each script also sends every exit through one function that keeps only the first exit status, because
 sclang's `exit` does not stop the code after it, and a later exit would replace an earlier one. Its work runs
 inside a `try`, and so does the action that runs when scsynth exits, so an error (a folder it cannot write,
-say) prints `ERROR` and exits 1 at once. A watchdog ends anything else: after 900 s it prints `TIMEOUT` and
-exits 1.
+say) prints `ERROR` and exits 1 at once. A watchdog ends anything else: after 900 s it prints `TIMEOUT`, stops the `scsynth` it started (on macOS
+and Linux; on Windows end a leftover `scsynth` in Task Manager) and exits 1.
 
 Every noise source follows a `RandSeed` in its synth, and every synth that uses noise has a `\seed` argument, so
 a render repeats sample for sample. The WAV files themselves still differ by a few bytes from one render to
@@ -218,6 +218,6 @@ One idea is borrowed. The paired modal bell (`ugBell` in the films, and through 
 free bar's mode ratios 1, 2.756, 5.404 and 8.933, each mode a pair of slightly detuned sines, and the higher
 modes dying faster. The scores were written from that file as it was at revision
 `97af16d10dd60e7b50e45f8238a6e8479a5bc5fa` of <https://github.com/gmdacc/supercollider-synths>. This
-repository's copy has since gained an offline render (`~renderWind`); its bell physics is unchanged. It is MIT-licensed, © 2026 Gregory MacDonald; the notice is in
+repository's copy has since gained an offline render (`~renderWind`); its bell physics is unchanged. It is MIT-licensed; its notice, kept exactly as written upstream, is in
 [source-license.txt](source-license.txt). Nothing else is borrowed or ported. `Pluck`, `FreeVerb2` and the rest
 are SuperCollider's own UGens.

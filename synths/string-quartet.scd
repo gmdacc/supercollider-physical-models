@@ -1,7 +1,7 @@
 // String quartet no. 1: an original chorale in D, for physically modelled strings, with a flute
 // and timpani.
 //
-// Slow and sustained: just intonation (so the chords are beatless), a cathedral around it, the
+// Slow and sustained: just intonation (so almost every chord is beatless), a cathedral around it, the
 // violins in thirds over pizzicato in the middle, and a last chord that swells and fades. A
 // physically modelled flute plays a descant over the second phrase, the middle and the reprise.
 // The instruments, the physics and the expression controls are in string-engine.scd.
@@ -30,13 +30,14 @@
 //               (Greg: "could we add brilliance?"), one more cut at 551 Hz, and the master 0.66 for the peaks.
 //   2026-11-29  Comments checked line by line against the code; 2 corrected (how long the ritard lasts, where the
 //               A roll falls). The music is unchanged.
+//   2026-11-29  The tuning comments say almost every chord is pure: two passing intervals are 22 cents off.
 
 (
 // The engine sits beside this file.
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "string-engine.scd" }.detect { |path| File.exists(path) };
-// Tunings: the key's seven degrees in cents above D. Just intonation is the default: on strings,
-// players can make every chord pure.
+// Tunings: the key's seven degrees in cents above D. Just intonation is the default: most chords
+// ring pure, but with one fixed table E against G (beat 33) and against B (beat 41) is 22 cents off.
 var tunings = (
     ji5:   [1, 9/8, 5/4, 4/3, 3/2, 5/3, 15/8].collect { |q| q.ratiomidi * 100 },
     edo12: [0, 200, 400, 500, 700, 900, 1100],

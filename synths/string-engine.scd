@@ -858,8 +858,8 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
 //   ambience         the cathedral's people (see ~sqAmbienceEvents), e.g. (walks: 2, coughs: 2); ~ambience
 //                    switches them on and off
 // An organ part sets division and registration (see ~sqOrgan and ~sqOrganPart).
-// A string, wind or timpani part may also set eq (mix.scd settings, on top of its instrument's);
-// any part may set fader: its level on the mixing desk, in dB (0 if not).
+// A string (not the steel), wind or timpani part may also set eq (mix.scd settings, on top of its
+// instrument's); any part may set fader: its level on the mixing desk, in dB (0 if not).
 //   tunings, tuning  named lists of cents for its scale, and the default
 //   pitch            { |token, cents| Hz }: how the piece spells its notes
 //   parts            [(name, instrument, pan, notes)], one per player

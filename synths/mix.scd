@@ -38,8 +38,8 @@
 //               (Greg: "we also need a general 3-way Equalizer tool", "filter a spectrum into brown or
 //               pink noise to control the spectrum so it's bounded ... a series of filters to lower
 //               the spectrum").
-//   2026-11-29  Comments checked line by line against the code; 4 corrected (which instruments have a
-//               strip, its order, the biquads a band). The sound is unchanged.
+//   2026-11-29  Comments checked line by line against the code and corrected where they disagreed
+//               (which instruments have a strip, its order, the biquads a band). The sound is unchanged.
 
 (
 ~mixEQ = { |sig|

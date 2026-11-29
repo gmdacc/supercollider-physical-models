@@ -65,7 +65,8 @@ steadily. Open a quartet piece and look at its "Try it" section for lines that c
 ## Tunings
 
 The pieces are written in scale degrees, and each tuning maps the degrees to pitch in cents. Most
-default to **just intonation** (`ji5`: frequency ratios such as 5/4 and 3/2, so chords do not beat).
+default to **just intonation** (`ji5`: frequency ratios such as 5/4 and 3/2, so most chords do not beat; with one fixed table a few
+intervals, such as E against B or G, come out 22 cents off pure).
 Many also offer equal temperaments with 12, 19, 22 or 31 steps, Javanese *slendro* and *pelog*,
 the Japanese *hirajoshi*, the Arabic *maqam Rast*, and the harmonic series. In the first two string
 quartets and Drama in the Coop, the "Try it" line `~quartet.(\edo12)` plays the same music in ordinary piano

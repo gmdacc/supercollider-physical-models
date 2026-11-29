@@ -84,7 +84,8 @@ header.top { padding-top: 24px; }
 .variant { font: inherit; font-size: .85rem; padding: .3rem .75rem; border-radius: 999px; cursor: pointer;
   border: 1px solid currentColor; background: transparent; color: inherit; }
 .variant[aria-pressed="true"] { background: #183b3d; color: #fff; border-color: #183b3d; }
-@media (prefers-color-scheme: dark) { .variant[aria-pressed="true"] { background: #e9a46a; color: #14262a; border-color: #e9a46a; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .variant[aria-pressed="true"] { background: #e9a46a; color: #14262a; border-color: #e9a46a; } }
+:root[data-theme="dark"] .variant[aria-pressed="true"] { background: #e9a46a; color: #14262a; border-color: #e9a46a; }
 .listen audio { width: 100%; max-width: 520px; }
 .heard { margin: 0; font-size: .92rem; color: var(--muted); }
 .soon { display: inline-block; font-size: .85rem; font-weight: bold; color: var(--page); background: var(--muted); border-radius: 6px; padding: .1rem .5rem; }
@@ -120,13 +121,13 @@ figcaption { font-size: .88rem; color: var(--muted); margin-top: .45rem; }
 .bubble::before { width: 14px; height: 14px; left: 26px; bottom: -14px; }
 .bubble::after { width: 8px; height: 8px; left: 16px; bottom: -24px; }
 .box { border-radius: 12px; padding: .65rem .8rem; border: 1px solid var(--line); }
-.box h5 { margin: 0 0 .3rem; display: flex; align-items: center; gap: .35rem; }
-.box h5 svg { width: 18px; height: 18px; }
+.box h4 { font: bold .78rem/1.3 Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .3rem; display: flex; align-items: center; gap: .35rem; }
+.box h4 svg { width: 18px; height: 18px; flex: none; }
 .box p { margin: .3rem 0 0; font-size: .92rem; }
 .box.try { background: var(--try); }
-.box.try h5 { color: var(--teal); }
+.box.try h4 { color: var(--teal); }
 .box.os { background: var(--os); }
-.box.os h5 { color: var(--fam-percussion); }
+.box.os h4 { color: var(--fam-percussion); }
 .box.try pre { margin: .2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); padding: .4rem .5rem; border-radius: 6px; font-size: .82rem; }
 .bubble p { margin: 0; font-family: Georgia, serif; font-size: 1.02rem; }
 .bubble .who { font: bold .75rem Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--fam); display: block; margin-bottom: .2rem; }
@@ -135,6 +136,11 @@ figcaption { font-size: .88rem; color: var(--muted); margin-top: .45rem; }
 .pieces b { font-family: Georgia, serif; font-size: 1.05rem; }
 .pieces audio { width: 100%; margin-top: .4rem; }
 .pieces .meta { font-size: .88rem; color: var(--muted); }
+.quiet { font: bold .72rem Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); }
+.glossary { max-width: 52rem; margin: .6rem 0; }
+.glossary summary { cursor: pointer; font-weight: bold; }
+.glossary dt { font-weight: bold; margin-top: .5rem; }
+.glossary dd { margin: .1rem 0 0 1rem; font-size: .92rem; }
 footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: .9rem; color: var(--muted); }
 [hidden] { display: none !important; }
 @media print { .controls, audio { display: none; } .card { break-inside: avoid; } }
@@ -147,21 +153,36 @@ footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1re
   <div id="banner"></div>
   <h1>The instrument audition</h1>
   <p class="intro">Almost every instrument here is a physical model: a small simulation of the thing that makes the sound, computed sample by sample in SuperCollider. Hear each one alone, then open its card to see how it is built.</p>
-  <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep all its folders together (this file next to <code>renders/</code>, <code>synths/</code> and <code>canicas-locas/</code>; from a ZIP, extract it first, on Windows with Extract All), and open <code>audition.html</code> in Chrome. A double-click does it. No internet or web server is needed. In the commands below, <code>sclang</code> means <code>/Applications/SuperCollider.app/Contents/MacOS/sclang</code> on macOS and <code>sclang.exe</code> in SuperCollider's folder on Windows; run them from the repository's top folder.</p>
-  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. The solo clips were then cut to 13-25 s, faded out, and levelled for listening: about -20 dBFS RMS where the instrument sounds, with peaks kept near -1.5 dBFS at most, so clips with sharp attacks or pauses (the ukulele, the drum kit, the bells) sit 2-6 dB lower. The two room cards play whole pieces, and the marbles card plays the marble bank's original demo. You cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Comments quoted from the code mention Professor MacDonald's directions ("Greg: ...") and decision records such as DMV-045 from the original private project; <a href="docs/how-it-works.md">docs/how-it-works.md</a> explains them. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
+  <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep all its folders together (this file next to <code>renders/</code>, <code>synths/</code> and <code>canicas-locas/</code>; from a ZIP, extract it first, on Windows with Extract All), and open <code>audition.html</code> in Chrome: double-click it if Chrome is your default browser, or drag it onto a Chrome window. No internet or web server is needed. In the commands below, <code>sclang</code> means <code>/Applications/SuperCollider.app/Contents/MacOS/sclang</code> on macOS and <code>sclang.exe</code> in SuperCollider's folder on Windows; run them from the repository's top folder.</p>
+  <p class="note">Most clips were rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room; the bells, struck bars, gamelan and wind chime are cut from their pieces' own renders. The solo clips were then cut to 13-25 s, faded out, and levelled for listening: about -20 dBFS RMS where the instrument sounds, with peaks kept near -1.5 dBFS at most. Where that peak limit held the gain down (sharp attacks: the ukulele, the drum kit, the timpani, the bells) or a clip has pauses (the chickens), the whole clip measures 2-6 dB lower; <a href="VERIFY.md">VERIFY.md</a> lists each clip's level. The two room cards play whole pieces, and the marbles card plays the marble bank's original demo. You cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Comments quoted from the code mention Professor MacDonald's directions ("Greg: ...") and decision records such as DMV-045 from the original private project; <a href="docs/how-it-works.md">docs/how-it-works.md</a> explains them. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
+  <details class="glossary">
+  <summary>Words used on this page</summary>
+  <dl>
+    <dt>waveguide</dt><dd>A string or a tube modelled as waves running both ways along it: delay lines joined at the ends, where filters take away a little energy on every trip.</dd>
+    <dt>dBFS</dt><dd>Decibels below full scale, the largest sample a file can hold (0 dBFS). -20 dBFS is a tenth of full scale.</dd>
+    <dt>the desk, a fader</dt><dd>The mixing desk: each part's fader sets its level in dB, so <code>fader: -5</code> is 5 dB down.</dd>
+    <dt>sul ponticello, sul tasto</dt><dd>Bowing near the bridge (glassy, bright) and over the fingerboard (soft, dark).</dd>
+    <dt>biquad</dt><dd>A second-order filter, the usual building block of an equaliser. SuperCollider's <code>SOS</code> is one.</dd>
+    <dt>Q</dt><dd>How sharp a resonance is: its centre frequency over its bandwidth. A high Q rings long and narrow.</dd>
+    <dt>impedance (kg/s)</dt><dd>How hard a string resists being moved: the force it takes per unit of speed. A heavier or tighter string has more.</dd>
+    <dt>Hadamard matrix</dt><dd>A square matrix of +1s and -1s whose rows are at right angles to each other. Scaled, it mixes delay lines without adding or losing energy.</dd>
+    <dt>Ornstein-Uhlenbeck process</dt><dd>A random wander that is always pulled back toward its average, so it drifts but never runs away: here, the wind's speed.</dd>
+    <dt>block, block size</dt><dd>The server computes sound in blocks of samples, 64 by default. A feedback loop through <code>LocalIn</code> and <code>LocalOut</code> is late by one block, which is why the string engine runs with blocks of one sample. <a href="docs/os-lens.md">docs/os-lens.md</a>, section 2, says what that costs.</dd>
+  </dl>
+</details>
 </header>
 <div class="controls" role="search">
   <div class="row">
     <label class="search"><span class="skip">Search the instruments</span><input id="q" type="search" placeholder="Search: violin, Klank, delay, friction…" autocomplete="off"></label>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Show one family"></div>
-  <p id="status" aria-live="polite"></p>
+<p id="status" aria-live="polite"></p>
 </div>
 <main>
 <div id="families"></div>
 <section aria-labelledby="pieces-h">
   <h2 id="pieces-h">The pieces</h2>
-  <p class="fam-desc">The full renders in <code>renders/</code>, every instrument together, in its piece's room.</p>
+  <p class="fam-desc">The full renders in <code>renders/</code>, every instrument together, in its piece's room. They are not levelled: each keeps the loudness it was rendered at, and the five marked <span class="quiet">quiet</span> are about 10 to 20 dB below the rest, so turn the volume up for them and back down afterwards.</p>
   <ul class="pieces" id="pieces"></ul>
 </section>
 </main>
@@ -306,7 +327,7 @@ const INSTRUMENTS = [
    "text": "~sqInstruments[\\violin][\\force] = 0.05;          // too light: surface sound, the octave flickers",
    "note": "From the Try-it section of string-quartet.scd. Run it, then play the piece again."
   },
-  "os": "The bow and the string form a loop that has to be computed one sample at a time, so the string engine's server runs with a block size of 1 (`~sqServer.options.blockSize = 1`). The default is 64. See docs/os-lens.md, section 2.",
+  "os": "The bow and the string form a loop that has to be computed one sample at a time, so the string engine's server runs with a block size of 1 (`~sqServer.options.blockSize = 1`). The default is 64. See [docs/os-lens.md, section 2](docs/os-lens.md).",
   "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
   "excerpt_names": [
    "muSn"
@@ -423,7 +444,7 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of country-waltz.scd. ~sway is the engine's, so it works in any string-engine piece: it switches each player's back-and-forth in the stereo field for the next performance or render."
   },
   "os": null,
-  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (a maker's figures), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
   "excerpt_names": [
    "violaBody"
   ]
@@ -543,7 +564,7 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of string-quartet.scd. The cello's default is 0.0056, so 0.006 is barely wider: try 0.012 to hear the difference."
   },
   "os": "LocalIn hands back what LocalOut wrote one block ago. At a block size of 1 that is exactly one sample, and the code takes that sample off each delay line: `var d = (SampleRate.ir / f) - 2 - pd;` (measured in tune within 4 cents).",
-  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (the violin's, scaled down), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
   "excerpt_names": [
    "gLow"
   ]
@@ -981,7 +1002,7 @@ const INSTRUMENTS = [
    ],
    [
     "vibRate: 4.2, vibDepth: 0.006",
-    "the bar's slow, wide shake (Hz, fraction of the pitch)"
+    "the bar's slow shake (Hz, fraction of the pitch)"
    ],
    [
     "pluckAmp: 5",
@@ -1018,7 +1039,7 @@ const INSTRUMENTS = [
   "line": "Four nylon strings, each a Karplus-Strong plucked string, strummed into a small box.",
   "audio": "renders/instruments/ukulele.mp3",
   "heard": {
-   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "piece": "Drama in the Coop",
    "file": "synths/country-waltz.scd",
    "parts": "uke",
    "start": 2.8,
@@ -1411,7 +1432,7 @@ const INSTRUMENTS = [
    ],
    [
     "overtones: \\tuned",
-    "the (m,1) modes on the harmonic series; \\measured keeps a real kettledrum's"
+    "the (m,1) modes on the harmonic series; \\measured keeps a real kettledrum's overtones"
    ],
    [
     "rollRate: 16, rollGain: 0.32",
@@ -1440,7 +1461,7 @@ const INSTRUMENTS = [
   "line": "Kick, brushes, hi-hat and crash, each a struck thing ringing its own modes.",
   "audio": "renders/instruments/drum-kit.mp3",
   "heard": {
-   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "piece": "Drama in the Coop",
    "file": "synths/country-waltz.scd",
    "parts": "kick, hat, crash, hand",
    "start": 2.8,
@@ -1898,7 +1919,7 @@ const INSTRUMENTS = [
    ],
    [
     "ring: 1.45",
-    "seconds to die away"
+    "the default seconds to die away; bells-melody.scd sets each note's from its length"
    ],
    [
     "beat: 3, spread: 1.5",
@@ -2125,8 +2146,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/wind-chime.scd",
    "href": "synths/wind-chime.scd",
-   "start": 248,
-   "end": 259,
+   "start": 249,
+   "end": 260,
    "text": "        var sig = Mix.fill(6, { |n|\n            var f = freq * modeRatios[n];\n            // Exponential decay: down 60 dB after t60 seconds. Mode 0 rings longest; it ends the synth.\n            var env = EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp),\n                doneAction: if(n == 0, Done.freeSelf, Done.none));\n            var below = (f * (1 + split)) < (SampleRate.ir * 0.45);   // mute what would alias\n            (SinOsc.ar(f * (1 - split), Rand(0, 2pi)) + SinOsc.ar(f * (1 + split), Rand(0, 2pi)))\n                * 0.5 * amps[n] * env * below\n        });\n        // The contact itself: a few milliseconds of bright noise, louder for harder strikes.\n        var hit = HPF.ar(WhiteNoise.ar, 3000) * EnvGen.ar(Env.perc(0.0002, 0.004)) * click;\n        Out.ar(out, Pan2.ar(~mixEQ.(sig + hit) * amp, pan));",
    "caption": "One tube's modes and the contact click."
   },
@@ -2134,7 +2155,7 @@ const INSTRUMENTS = [
   "tryThis": {
    "file": "synths/wind-chime.scd",
    "href": "synths/wind-chime.scd",
-   "line": 296,
+   "line": 297,
    "text": "~wind.(\\gusty);                         // gusts that set the whole ring going",
    "note": "From the Try-it section of wind-chime.scd, after running its setup block in the IDE."
   },
@@ -2152,7 +2173,7 @@ const INSTRUMENTS = [
   "line": "A syrinx buzzing at a gliding pitch, shaped by a short throat: two resonances and a little breath.",
   "audio": "renders/instruments/chickens.mp3",
   "heard": {
-   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "piece": "Drama in the Coop",
    "file": "synths/country-waltz.scd",
    "parts": "hen, hen2, rooster, rival, lastWord, coos, feathers",
    "start": 0.0,
@@ -2438,7 +2459,7 @@ const INSTRUMENTS = [
   },
   "bubble": "Sabine's equation gives about 7 s for a stone nave of some 30,000 cubic metres; the code rings it that long.",
   "tryThis": null,
-  "os": "Eight lines feed one another through LocalIn and LocalOut, which add one block of delay. The code takes that block, one sample, off each line: `len - SampleDur.ir + wander`.",
+  "os": "Eight lines feed one another through LocalIn and LocalOut, which add one block of delay. The string engine's server runs with a block size of 1, so that is one sample, and the code shortens each line by one sample to make up for it: `len - SampleDur.ir + wander`.",
   "assumed": "Assumed: the size of the nave behind Sabine's estimate. Measured: 6.8 s and 2.9 s.",
   "excerpt_names": [
    "hadamard"
@@ -2526,12 +2547,12 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/string-engine.scd",
    "href": "synths/string-engine.scd",
-   "start": 694,
-   "end": 703,
-   "text": "    SynthDef(\\sqRoom, { |in = 0, out = 0, mix = 0.25, room = 0.8, damp = 0.4, master = 0.5, lowCut = 180, wetIn = 22|\n        var sig = In.ar(in, 2);\n        // The room hears only above lowCut; wetIn feeds it alone (a far sound's reverberation).\n        var wet = FreeVerb2.ar(*HPF.ar(sig + In.ar(wetIn, 2), lowCut) ++ [1, room, damp]);\n        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit); then the master's\n        // equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then master, then the\n        // guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).\n        Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * (1 - mix)) + (wet * mix))))) * master, -1.dbamp, 0.01));\n    }),\n    // A stone cathedral (~sqRoom = \\cathedral), as a feedback delay network: eight delay lines,",
+   "start": 693,
+   "end": 702,
+   "text": "    // A small hall (~sqRoom = \\hall).\n    SynthDef(\\sqRoom, { |in = 0, out = 0, mix = 0.25, room = 0.8, damp = 0.4, master = 0.5, lowCut = 180, wetIn = 22|\n        var sig = In.ar(in, 2);\n        // The room hears only above lowCut; wetIn feeds it alone (a far sound's reverberation).\n        var wet = FreeVerb2.ar(*HPF.ar(sig + In.ar(wetIn, 2), lowCut) ++ [1, room, damp]);\n        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit); then the master's\n        // equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then master, then the\n        // guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).\n        Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * (1 - mix)) + (wet * mix))))) * master, -1.dbamp, 0.01));\n    }),",
    "caption": "The small hall."
   },
-  "bubble": "Of the fifteen solo clips on this page, all rendered through the string engine, only the flute, the timpani and the organ are heard in the cathedral; the other twelve are in this hall.",
+  "bubble": "Of the fifteen clips on this page rendered through the string engine (with tools/solo.scd), only the flute, the timpani and the organ are heard in the cathedral; the other twelve are in this hall.",
   "tryThis": null,
   "os": "The limiter looks 10 ms ahead, so the sound comes out 20 ms late: buffering to see the future costs latency.",
   "assumed": null,
@@ -2562,7 +2583,7 @@ const FAMILIES = [
  [
   "bells",
   "Bells, bars and chimes",
-  "Metal ringing at inharmonic partials."
+  "Metal ringing at its partials, some off the harmonic series."
  ],
  [
   "animals",
@@ -2572,84 +2593,99 @@ const FAMILIES = [
  [
   "rooms",
   "Rooms",
-  "Where every instrument is heard."
+  "Where the string-engine instruments are heard."
  ]
 ];
 const PIECES = [
  [
   "String quartet no. 1, a chorale",
   "string-quartet",
-  "1:18"
+  "1:18",
+  false
  ],
  [
   "String quartet no. 2, slendro toccata",
   "string-quartet-2",
-  "0:42"
+  "0:42",
+  false
  ],
  [
   "String quartet no. 3, a passacaglia",
   "string-quartet-3",
-  "3:29"
+  "3:29",
+  false
  ],
  [
   "The passacaglia on a church organ",
   "organ-passacaglia",
-  "3:39"
+  "3:39",
+  false
  ],
  [
   "Drama in the Coop",
   "country-waltz",
-  "1:51"
+  "1:51",
+  false
  ],
  [
   "The Coop Symphony",
   "coop-symphony",
-  "2:05"
+  "2:05",
+  false
  ],
  [
   "Moonlight on the Coop",
   "coop-moonlight",
-  "2:00"
+  "2:00",
+  false
  ],
  [
   "A Life in the Coop",
   "coop-life",
-  "4:21"
+  "4:21",
+  false
  ],
  [
   "Waltz no. 1",
   "waltz-1",
-  "0:57"
+  "0:57",
+  false
  ],
  [
   "The double bass, then the cello",
   "double-bass",
-  "0:55"
+  "0:55",
+  false
  ],
  [
   "The true banjo, then banjo-synth",
   "banjo-roll",
-  "0:46"
+  "0:46",
+  true
  ],
  [
   "Ombak, slendro bars",
   "slendro-bars",
-  "1:40"
+  "1:40",
+  true
  ],
  [
   "Bells",
   "bells",
-  "0:41"
+  "0:41",
+  true
  ],
  [
   "Wind chime",
   "wind-chime",
-  "0:50"
+  "0:50",
+  true
  ],
  [
   "Bells melody",
   "bells-melody",
-  "0:24"
+  "0:24",
+  true
  ]
 ];
 
@@ -2728,7 +2764,18 @@ function el(tag, attrs, ...kids) {
 // Plain text with `code` spans, built as text nodes (never as HTML).
 function rich(tag, text, attrs) {
   const e = el(tag, attrs);
-  String(text).split('`').forEach((part, i) => { if (part) e.append(i % 2 ? el('code', { text: part }) : document.createTextNode(part)); });
+  String(text).split('`').forEach((part, i) => {
+    if (!part) return;
+    if (i % 2) { e.append(el('code', { text: part })); return; }
+    // Plain text, with [words](href) links.
+    let last = 0;
+    for (const m of part.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+      if (m.index > last) e.append(document.createTextNode(part.slice(last, m.index)));
+      e.append(el('a', { href: m[2], text: m[1] }));
+      last = m.index + m[0].length;
+    }
+    if (last < part.length) e.append(document.createTextNode(part.slice(last)));
+  });
   return e;
 }
 const famName = id => (FAMILIES.find(f => f[0] === id) || [id, id])[1];
@@ -2750,6 +2797,7 @@ function card(it) {
     it.variants.forEach((v, i) => {
       const b = el('button', { type: 'button', class: 'variant', 'aria-pressed': i === 0 ? 'true' : 'false', text: v.label });
       b.addEventListener('click', () => {
+        const old = listen.querySelector('.missing'); if (old) old.remove();
         audio.pause(); audio.src = v.audio; audio.setAttribute('aria-label', 'Play the ' + it.name.toLowerCase() + ': ' + v.label);
         bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       });
@@ -2879,12 +2927,17 @@ function build() {
   });
   document.getElementById('q').addEventListener('input', apply);
   const list = document.getElementById('pieces');
-  PIECES.forEach(([title, file, len]) => {
+  PIECES.forEach(([title, file, len, quiet]) => {
     const li = el('li', {}, el('b', { text: title }));
     const meta = el('div', { class: 'meta' });
     meta.append(document.createTextNode(len + ' · '), el('a', { href: 'renders/' + file + '.mp3', text: 'renders/' + file + '.mp3' }),
       document.createTextNode(' · '), el('a', { href: 'synths/' + file + '.scd', text: 'source' }));
-    li.append(meta, el('audio', { controls: '', preload: 'none', src: 'renders/' + file + '.mp3', 'aria-label': 'Play ' + title }));
+    if (quiet) meta.append(document.createTextNode(' · '), el('span', { class: 'quiet', text: 'quiet' }));
+    const audio = el('audio', { controls: '', preload: 'none', src: 'renders/' + file + '.mp3', 'aria-label': 'Play ' + title + (quiet ? ' (a quiet render)' : '') });
+    audio.addEventListener('error', () => {
+      if (!li.querySelector('.missing')) li.append(el('p', { class: 'heard missing', text: 'Cannot find renders/' + file + '.mp3 next to this page. Keep audition.html in the repository\'s folder, with renders/ beside it; if you downloaded a ZIP, extract it first.' }));
+    });
+    li.append(meta, audio);
     list.append(li);
   });
   apply();
@@ -2901,7 +2954,7 @@ function apply() {
     });
     sec.hidden = !any;
   });
-  document.getElementById('status').textContent = 'Showing ' + shown + ' of ' + INSTRUMENTS.length + ' instruments.';
+  document.getElementById('status').textContent = 'Showing ' + shown + ' of ' + INSTRUMENTS.length + ' cards.';
 }
 // One clip at a time: starting a player pauses every other.
 document.addEventListener('play', e => { document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }); }, true);

@@ -44,6 +44,7 @@
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
+//   2026-11-28  With no arguments it prints only its usage, not "piece not found: nil".
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
@@ -76,7 +77,7 @@ fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++
 try {
 piece = argv[0] !? { |path| File.realpath(path) };
 if(piece.isNil) {
-    finish.(2, "usage: sclang tools/render.scd synths/<piece>.scd [out.wav]   (piece not found: %)".format(argv[0]));
+    finish.(2, if(argv[0].isNil) { "usage: sclang tools/render.scd synths/<piece>.scd [out.wav]" } { "piece not found: %   (usage: sclang tools/render.scd synths/<piece>.scd [out.wav])".format(argv[0]) });
 } {
     name = piece.basename.splitext[0];
     out = (argv[1] ? (name ++ ".wav")).standardizePath;

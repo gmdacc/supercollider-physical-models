@@ -39,6 +39,7 @@
 //               SynthDefs are now made before the server boots; live play is unchanged. The tubes,
 //               each strike's physics and each step of the wind are now functions (~tubeSet,
 //               ~strikeArgs, ~windStep) that live play and the render share.
+//   2026-11-28  The Try-it comment on ~hang.(\pentatonic) no longer says "back to": slendro is the default.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -307,7 +308,7 @@ s.waitForBoot {
 ~hang.(\slendro);                       // five equal steps to the octave (the default)
 ~hang.(\pelog);
 ~hang.(\rast);
-~hang.(\pentatonic);                    // back to the just pentatonic
+~hang.(\pentatonic);                    // the just pentatonic
 
 ~strike.(0, 0.3);                       // one tube by hand: soft (mellow)
 ~strike.(0, 1.0);                       // the same tube, hard (brighter)

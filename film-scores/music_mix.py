@@ -23,7 +23,8 @@ This script does what the films' own mixer did to those buses, except that there
      (Baby Has Admin Rights). The clips are not faded.
   4. Add the buses.
   5. One common gain for the whole mix: ffmpeg measures it (EBU R128, the loudnorm filter), and
-     the gain brings it to -18 LUFS, or to a true peak of -1.5 dBTP if that comes first.
+     the gain brings it to -18 LUFS, or to a true peak of -1.5 dBTP if that comes first (for the
+     two films it does, so they measure about -20 LUFS; the clips reach -18).
   6. Write a 32-bit float WAV, then an MP3 (LAME, variable bit rate, quality 2).
 
 In the films, step 2 was followed by "ducking": every bus dipped by about half while someone
@@ -48,6 +49,8 @@ History
               messages lead with the uv line. The mix is unchanged.
   2026-11-28  A silent bus, an unreadable WAV or an ffmpeg failure ends with a one-line message and exit 2,
               not a traceback.
+  2026-11-28  After an eighth review: a failed MP3 read-back is reported the same way; the docstring says
+              the two films stop at the true-peak limit (about -20 LUFS). The mix is unchanged.
 """
 
 import sys
@@ -256,7 +259,10 @@ def main():
     # Read the MP3 back: its length and peak, as a player will decode it.
     run = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(mp3),
                           "-f", "f32le", "-ac", "2", "-ar", str(RATE), "pipe:1"], capture_output=True)
-    decoded = np.frombuffer(run.stdout, dtype="<f4").reshape(-1, 2)
+    if run.returncode != 0 or len(run.stdout) < 8:
+        print("ffmpeg could not read the MP3 back:\n" + run.stderr.decode(errors="replace")[-2000:])
+        return 2
+    decoded = np.frombuffer(run.stdout[: len(run.stdout) // 8 * 8], dtype="<f4").reshape(-1, 2)
     print(f"  {wav.name}: {frames / RATE:.3f} s, peak {db(float(np.abs(mix).max())):.2f} dBFS")
     print(f"  {mp3.name}: {len(decoded) / RATE:.3f} s, peak {db(float(np.abs(decoded).max())):.2f} dBFS, "
           f"{mp3.stat().st_size / 1e6:.2f} MB")

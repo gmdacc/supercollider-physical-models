@@ -5,7 +5,7 @@ python3 tools/finish.py raw out
 Run it from the canicas-locas folder; on Windows type py for python3. It needs Python 3.9 or newer with
 numpy, scipy and soundfile. With uv, which fetches them for this run, nothing else needs installing:
 uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
-Exit status: 0 done; 1 no renders in raw (run sclang src/marble_bank.scd first); 2 a setup problem
+Exit status: 0 done; 1 raw does not hold all 276 renders (run sclang src/marble_bank.scd first); 2 a setup problem
 (the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
 Levels. The renders keep the physics' own loudness, which spans about 90 dB (between the loudest
@@ -19,6 +19,8 @@ History
   2026-11-28  After a review: it checks the Python version and its imports before anything else, and
               prints the uv line and exits 2 if one is missing; it prints its usage and exits 2 without
               two arguments; and it says so and exits 1 if raw holds no renders. The levelling is unchanged.
+  2026-11-28  After an eighth review: it exits 1 unless raw holds all 276 renders, so a partial raw (a
+              failed run, or the crash exercise in README.md) gets a message instead of a KeyError.
 """
 import sys, os, glob, json, re
 
@@ -41,8 +43,11 @@ if len(sys.argv) != 3:
     sys.exit(2)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
-if not glob.glob(os.path.join(RAW, "*.wav")):
-    print(f"no .wav renders in {RAW}: render them first with  sclang src/marble_bank.scd")
+RENDERS = 276             # what src/marble_bank.scd writes: 216 impacts, 45 rolls, 15 cues
+found = len(glob.glob(os.path.join(RAW, "*.wav")))
+if found != RENDERS:
+    print(f"{RAW} holds {found} .wav renders, not the {RENDERS} that src/marble_bank.scd makes: "
+          "render them all first with  sclang src/marble_bank.scd")
     sys.exit(1)
 SR_IN, SR_OUT = 192000, 48000
 COMPRESS = 0.4            # keep 40 % of each physical dB gap

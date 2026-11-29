@@ -8,7 +8,8 @@ This repository collects the SuperCollider work from Professor MacDonald's Fall 
 cleaned up so you can **listen first, then read the code, then render it yourself**.
 
 **Start with [audition.html](audition.html)**: download or clone the repository, keep the folders together,
-and open `audition.html` in Chrome (double-click it; no internet or web server needed). It lets you hear every
+and open `audition.html` in Chrome: drag it onto a Chrome window, or right-click it and choose Open With > Google Chrome
+(a double-click opens your default browser, which may not be Chrome). No internet or web server is needed. It lets you hear every
 instrument on its own and shows how each one is built in SuperCollider, with the code.
 
 ## Listen first
@@ -28,7 +29,7 @@ download the whole repository and play them from the `renders/` folder.)
 | Moonlight on the Coop | [coop-moonlight.mp3](renders/coop-moonlight.mp3) · [source](synths/coop-moonlight.scd) | 2:00 · A night variation: the steel and the ukulele, no drums. |
 | A Life in the Coop | [coop-life.mp3](renders/coop-life.mp3) · [source](synths/coop-life.scd) | 4:21 · The story continues: wedding, chicks, a busy career (dissonant chords *inside* the tuning), the golden years, the end. |
 | Waltz no. 1 | [waltz-1.mp3](renders/waltz-1.mp3) · [source](synths/waltz-1.scd) | 0:57 · A waltz for string quintet, flute and timpani, in ordinary 12-tone equal temperament. |
-| The double bass, then the cello | [double-bass.mp3](renders/double-bass.mp3) · [source](synths/double-bass.scd) | 0:55 · An audition: the same lines on two modelled instruments. |
+| The double bass, then the cello | [double-bass.mp3](renders/double-bass.mp3) · [source](synths/double-bass.scd) | 0:55 · An audition: the double bass plucks a waltz and a descending walk, then bows its four open strings; then the cello plays the waltz an octave higher. |
 | The true banjo, then banjo-synth | [banjo-roll.mp3](renders/banjo-roll.mp3) · [source](synths/banjo-roll.scd) | 0:46 · A modelled banjo (a string on a drum head), then a simpler plucked-string synth. Can you hear what the physics adds? |
 | Ombak, slendro bars | [slendro-bars.mp3](renders/slendro-bars.mp3) · [source](synths/slendro-bars.scd) | 1:40 · Gamelan bars in pairs tuned a few Hz apart, so every note beats. |
 | Bells | [bells.mp3](renders/bells.mp3) · [source](synths/bells.scd) | 0:41 · Church bells built from a tuned bell's partials (hum, prime, tierce, quint..., at 1, 2, 2.4, 3... times the hum; the tierce, a minor third, is what says "bell"): a large, a medium and a small bell, a brighter small one, a peal of four, then struck glockenspiel bars. |
@@ -37,7 +38,7 @@ download the whole repository and play them from the `renders/` folder.)
 
 ### More in this repository
 
-- **[film-scores/](film-scores/README.md)**: the scores of three short animated films, every sound synthesized
+- **[film-scores/](film-scores/README.md)**: the music of two short animated films and a set of horror clips, every sound synthesized
   in SuperCollider, as music-only MP3s and the code that renders them.
 - **[canicas-locas/](canicas-locas/README.md)**: the sound bank for a marble game, every marble against every
   surface, rendered from contact physics (Hertz contact, plate modes, rolling). Start with its listening demo.
@@ -49,7 +50,8 @@ download the whole repository and play them from the `renders/` folder.)
 ```
 synths/         the instruments and pieces (SuperCollider .scd files)
   string-engine.scd   the physically modelled strings, flute, organ, timpani and rooms
-  mix.scd, drum-kit.scd, banjo.scd, chickens.scd, pedal-steel.scd, ukulele.scd
+  mix.scd             the mixing desk: faders, equalisers, compressor (most pieces load it)
+  drum-kit.scd, banjo.scd, chickens.scd, pedal-steel.scd, ukulele.scd
                       instruments the engine loads (they play nothing on their own)
   the rest            the pieces: string quartets, organ, the coop pieces, waltz, auditions,
                       bells, gamelan bars and wind chime
@@ -63,7 +65,7 @@ docs/
   how-it-works.md     the physics: waveguides, bow friction, bodies, rooms, tunings
   os-lens.md          for COSC-4302: SuperCollider as an operating-systems case study
 renders/        MP3s of every piece; renders/instruments/ holds the audition's solo clips
-film-scores/    the scores of three short animated films (music only)
+film-scores/    the music of two short animated films and a set of horror clips
 canicas-locas/  the sound bank for a marble game: contact physics, rendered offline
 VERIFY.md       what was checked, on which SuperCollider build, and the results
 LICENSE         MIT
@@ -86,8 +88,8 @@ conventions but were not run; if something fails there, the error message is wor
    with no display (over SSH, or in WSL), `sclang` may need `QT_QPA_PLATFORM=offscreen` set to start; that was
    not tested here. Nothing else is
    needed: no quarks and no extra plugins (sc3-plugins).
-2. Open a piece, for example `synths/string-quartet.scd`, in the SuperCollider IDE. Each file
-   starts with instructions. Usually you click inside the big `( ... )` block, press
+2. Open a piece, for example `synths/string-quartet.scd`, in the SuperCollider IDE. Most files
+   start with instructions. Usually you click inside the big `( ... )` block, press
    Cmd-Return (Ctrl-Enter on Windows and Linux), then run the lines in its "Try it" section one at a
    time. The pieces find the engine beside them, so keep the `synths/` folder together.
 3. To make a WAV file instead of playing live, run the piece's own render line from its "Try it"
@@ -120,25 +122,32 @@ conventions but were not run; if something fails there, the error message is wor
    On macOS `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`. On Windows, in
    PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
 
-4. To render and check everything (Python 3.9 or newer; the level checks use numpy). It writes about
-   400 MB of WAVs to `out/`; on the test Mac (an Apple M4) it took about 4 minutes with `--jobs 4`. On Windows type `py` instead of `python3`.
-
-   ```bash
-   python3 tools/render_all.py --jobs 2
-   ```
-
-   or, with [uv](https://docs.astral.sh/uv/):
+4. To render and check everything you need Python 3.9 or newer, and numpy for the level checks (without
+   it the tool checks only each file's length). The simplest way to get both is [uv](https://docs.astral.sh/uv/),
+   which fetches them for this one run:
 
    ```bash
    uv run --with numpy tools/render_all.py --jobs 2
    ```
 
+   Or, with a Python that already has numpy (on macOS, `python3` comes with Xcode's Command Line Tools; on
+   Windows type `py` instead of `python3`):
+
+   ```bash
+   python3 tools/render_all.py --jobs 2
+   ```
+
+   It writes about 400 MB of WAVs to `out/`. On the test Mac (an Apple M4) all the renders together took
+   12 to 14 minutes of render time when it was cool (more when it ran hot), so about 4 minutes with `--jobs 4`
+   and about 7 with `--jobs 2`.
+
 ## Notes and known issues
 
 - **SuperCollider 3.14.1 is fine for everything here.** It has a known crash on shutdown (it unloads its
   plugins before freeing the synths that use them; [docs/os-lens.md](docs/os-lens.md), section 5). The offline
-  renders never trigger it: every score in `synths/`, and the marble bank's, frees its synths before it ends,
-  and the film scores' last synths hold no unit generator with a destructor. In the IDE, quitting the
+  renders here do not trigger it: every score in `synths/`, and every marble and factory score in `canicas-locas/`,
+  frees its synths before it ends, and the film scores' `scsynth` exited 0 under the signal-reporting shell
+  ([VERIFY.md](VERIFY.md)). In the IDE, quitting the
   server while a piece is still playing can make the server crash on the way out. It is harmless, since it was
   exiting anyway.
 - **The big string pieces are heavy.** The string engine computes one sample at a time (a block size of 1),
@@ -150,11 +159,13 @@ conventions but were not run; if something fails there, the error message is wor
   written in C, and are not in this repository. Each comment states the rule it cites, so you can follow the
   code without them; [docs/how-it-works.md](docs/how-it-works.md) explains.
 - sclang keeps the temporary files that renders create, in its temp folder (`Platform.defaultTempDir` tells you
-  where): `score_*.osc` files, `sqdefs_*` folders and `temp_oscscore*` files. You can delete those. Delete only
+  where): `score_*.osc` files and `sqdefs_*` folders (and `temp_oscscore*` files from older versions of these scripts). You can delete those. Delete only
   those: on Windows that folder is SuperCollider's own settings folder.
 - On macOS and Linux, a render started in the IDE cannot tell a crashed `scsynth` from a clean one (sclang sees
   exit status 0 either way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render, use `tools/render.scd`, which can.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). `synths/wind-chime.scd` was first published, under the same MIT licence, in
+<https://github.com/gmdacc/supercollider-synths>; its original notice is kept in
+[film-scores/source-license.txt](film-scores/source-license.txt).

@@ -1,8 +1,8 @@
 # Canicas Locas: a marble sound bank
 
-Every sound a marble makes in *Canicas Locas* ("crazy marbles"), a game in development about a
-marble factory: three kinds of marble hitting six surfaces and rolling on five of them, a few designed cues, and
-the factory's machines. None of it is recorded. Each sound is computed from contact and vibration
+The sounds of *Canicas Locas* ("crazy marbles"), a game in development about a marble factory: every
+sound a marble makes (three kinds of marble hitting six surfaces and rolling on five of them), a few
+designed cues, and the factory's machines. None of it is recorded. Each sound is computed from contact and vibration
 physics in SuperCollider, offline, one file at a time, then levelled and looped in Python for the
 game. The game plays the finished WAV files; it never runs SuperCollider.
 
@@ -31,7 +31,7 @@ did that was not kept, so it is not here, and a fresh render will not match the 
 | `src/factory_bank.scd` | The machines: the furnace (gas burners, blower), the shear, the rollers, the jam's grind and stop. |
 | `tools/finish.py` | Levels, trims, loops and resamples the marble renders to 48 kHz 16-bit mono, and writes `out/bank.json`. |
 | `tools/finish_factory.py` | Levels and loops the machines, and adds them to `bank.json` under `machine`. |
-| `tools/analyze.py` | Peak, spectral centre and length of every raw render; flags any NaN. |
+| `tools/analyze.py` | Peak, spectral centre (how bright it sounds) and length of every raw render; flags any NaN. |
 | `listen_demo.mp3` | The demo above. |
 
 Building it makes three more folders, which are not kept in the repository: `raw/` (the marble
@@ -51,8 +51,9 @@ bank itself, about 35 MB).
 - **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`), each 3 seamless loops at 0.15,
   0.5 and 1.5 m/s.
 - **15 cues.** The game grades each marble by how close it is to 16 mm across: `grade_tone_1..5`
-  play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch, then `grade_perfect` and
-  `grade_perfect_fifth`. Also `crack_1..4` and `bubble_1..4`.
+  play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch. `grade_perfect` (D6) and
+  `grade_perfect_fifth` (the A6 a fifth above it) are two higher, pulsed tones for a perfect marble; when
+  the game plays them is up to its design, which is not in this repository. Also `crack_1..4` and `bubble_1..4`.
 - **16 machine sounds**, in the table under [Machines](#machines).
 
 ## The physics, and what is only a choice
@@ -99,7 +100,7 @@ not in the bank.
 |---|---|---|
 | `furnace` | `furnace_heat1..3`, 18 s loops | Burner flow 0.75, 1.0 and 1.3: crossfade by furnace temperature, with a pitch_scale of 0.95 to 1.05 on top |
 | `rollers` | `rollers_v1..3`, 7 s loops | Roller speed 0.5, 1.0 and 1.6: crossfade by speed |
-| `shear` | `shear_1..8` | One per cut, chosen at random, so a mistimed shear is heard |
+| `shear` | `shear_1..8` | One per cut, chosen at random so repeats vary; every cut sounds, so a mistimed shear is heard |
 | `jam_grind`, `jam_stop` | A 5 s loop and a 2.6 s one-shot | Grind while jammed, then the stop when the line halts |
 
 Real, in simple form: the burner roar as turbulent combustion noise (louder and a little higher
@@ -123,15 +124,18 @@ steel, -32.7 for plastic. Rolling has one anchor: glass rolling on steel at 0.5 
 an RMS level 24 dB under the peak of glass hitting steel at 1 m/s (-36.1 against -12.1 dBFS, again before resampling). Every
 other roll keeps 40 % of its dB gap from that one, plus its pair's lift, so the softer pairs roll much
 further under their own hits: glass rolling on felt at 0.5 m/s is at -66.3 dBFS RMS, against -32.0
-dBFS for glass hitting felt at 1 m/s. In the game, volume between layers follows v^0.48: Hertz gives
-v^1.2, times the 0.4.
+dBFS for glass hitting felt at 1 m/s. The layers themselves keep 40 % of their measured
+gaps, so how far apart two speed layers sit depends on the pair. Between the rendered speeds, the game
+sets the volume itself from the real impact speed v, as v^0.48: Hertz contact makes the force grow as
+v^1.2, and 0.48 is that times the same 0.4.
 
 ## Build it yourself
 
 You need **SuperCollider 3.14.1** (<https://supercollider.github.io/downloads>; nothing else, no
 quarks or plugins) and **Python 3.9 or newer** with numpy, scipy and soundfile. The simplest way to get
-those is [uv](https://docs.astral.sh/uv/), which fetches them for each run, so nothing else needs installing;
-the lines below use it. If your Python already has the three packages, `python3 tools/finish.py raw out`
+those is [uv](https://docs.astral.sh/uv/), which fetches them for each run; the lines below use it. uv itself
+is one install (on macOS with [Homebrew](https://brew.sh), `brew install uv`; otherwise the installer on uv's
+site). If your Python already has the three packages, `python3 tools/finish.py raw out`
 does the same as the uv line. (Installing them with `python3 -m pip install numpy scipy soundfile` fails
 on Homebrew's and Debian's Python with "externally-managed-environment".) Each tool checks its Python and
 its packages before it starts; if one is missing, it prints the uv line to use and exits with status 2.
@@ -155,13 +159,14 @@ uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py
 1. `marble_bank.scd` renders 276 files into `raw/`. It took about 40 s on an Apple M4.
 2. `finish.py` makes the bank in `out/` and writes `out/bank.json`.
 3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in a few seconds.
-4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`.
+4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`, and again
+   whenever you rerun `finish.py`, which writes `bank.json` afresh, without the machines.
 
 On macOS `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`. On Windows type
 `py` for `python3`, and in PowerShell run `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" src\marble_bank.scd`
 (not tested); the uv lines are the same in PowerShell.
 
-`uv run --with numpy --with soundfile python tools/analyze.py raw` prints the peak, brightness and length
+`uv run --with numpy --with soundfile python tools/analyze.py raw` prints the peak, spectral centre and length
 of every raw render. The raw files keep the physics' own scale, so peaks far above 0 dB are expected
 there; `finish.py` levels them.
 
@@ -212,10 +217,15 @@ the noise repeatable, look up the `RandSeed` unit generator.
   The scripts now also run `scsynth` under a one-line shell that turns a crash into an ordinary exit
   status (139), so a crash is reported instead of passing silently. See section 5 of
   [os-lens.md](../docs/os-lens.md).
-- **Try it.** In a copy of `src/marble_bank.scd` saved in `src/` (it writes to the `raw/` folder beside its own
-  folder), delete the line `[dur, ['/g_freeAll', 0]],` and run
-  it with SuperCollider 3.14.1. On macOS the first render crashes at exit, and the script stops with
-  `SCSYNTH_EXIT 139` and exit status 1. Put the line back and every render exits cleanly.
+- **Try it.** From the `canicas-locas` folder, copy the script (`cp src/marble_bank.scd src/crash.scd`),
+  delete the line `[dur, ['/g_freeAll', 0]],` from `src/crash.scd`, and run `sclang src/crash.scd` with
+  SuperCollider 3.14.1. On macOS the first render crashes at exit. The shell that runs `scsynth` reports it
+  first, as a line like `.../scsynth: line 1: 68852 Segmentation fault: 11  "$0" "$@"` (it starts with
+  `scsynth`'s path because `sh -c` takes the first word after its script as its own name, `$0`, and here
+  that is `scsynth`; "line 1" is the line of `sh`'s one-line script, 68852 is the crashed process's id, and the rest is that line). Then the script
+  prints `SCSYNTH_EXIT 139` and stops with exit status 1. Afterwards delete `src/crash.scd` and run
+  `sclang src/marble_bank.scd` again: the crashed run rewrote the first file in `raw/` and left
+  `raw/manifest.txt` empty.
 - **One way out.** `sclang`'s `exit` does not stop the code that called it, so a later `exit` could
   replace the status of an earlier one. Each script sends every exit through one function that keeps
   only the first, and a watchdog makes sure it always ends.
@@ -224,6 +234,22 @@ the noise repeatable, look up the `RandSeed` unit generator.
   that voice, and is dropped otherwise; two hits on the same key within 30 ms merge into one louder
   hit. It is a resource allocator with an eviction policy, like page replacement. Its draft has never
   been run inside the game, so it is described here instead of included.
+
+## Words used here
+
+- **dBFS**: decibels below full scale, the largest sample a file can hold (0 dBFS). The raw renders keep the
+  physics' own scale, so their peaks can be far above 0.
+- **RMS**: root mean square, a signal's average power; a fair guide to how loud it sounds.
+- **Hertz contact**: Heinrich Hertz's model of two curved elastic bodies pressing together. The harder and
+  lighter they are, the shorter the contact, and the shorter the contact, the brighter the click.
+- **unit generator** (UGen): SuperCollider's building block, an oscillator, filter, delay or noise source
+  that the server runs on every block of samples.
+- **non-real-time**: `scsynth` computing a score into a file as fast as it can, with no sound card and no
+  deadline ([os-lens.md](../docs/os-lens.md), section 3).
+- **spectral centre**: the balance point of a sound's spectrum, in Hz; the higher it is, the brighter the
+  sound.
+- **pitch_scale**: the game engine's (Godot's) playback-speed setting: 1.05 plays a sound 5 % faster, and so
+  a little higher.
 
 ## Notes
 

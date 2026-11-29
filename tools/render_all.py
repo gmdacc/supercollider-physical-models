@@ -18,15 +18,16 @@ Level checks need numpy. Without it you still get the renders and their lengths:
 On Windows use py instead of python3:  py tools\render_all.py
 
 A full run writes about 400 MB of WAVs to out/. On the test Mac (an Apple M4) it took about 4 minutes with
---jobs 4; expect roughly twice that with --jobs 2, and longer on a slower machine. sclang keeps
-its temporary files in Platform.defaultTempDir: score_*.osc, sqdefs_* folders and temp_oscscore*. Delete only
-those (on Windows that folder is SuperCollider's own settings folder).
+--jobs 4; expect about 7 minutes with --jobs 2, and longer on a slower machine. sclang keeps
+its temporary files in Platform.defaultTempDir: score_*.osc and sqdefs_* folders (and temp_oscscore* from
+older versions of these scripts). Delete only those (on Windows that folder is SuperCollider's own settings folder).
 
 Finding sclang: set SCLANG to its path, or it is looked for in the usual places
 (macOS: /Applications/SuperCollider.app/Contents/MacOS/sclang; Windows: C:\\Program Files\\SuperCollider-*;
 Linux: sclang on your PATH).
 
-Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang);
+Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang, a name
+that is not a piece, a bad option, an --out that cannot be a folder);
 130 stopped with Ctrl-C (the results so far are still written).
 
 Crashes: on macOS and Linux a scsynth that crashes is reported as exit 139 (128 + signal 11). On Windows a
@@ -50,6 +51,8 @@ History
   2026-11-28  After a fifth review: piece names may be given as bells, bells.scd or synths/bells.scd, and an
               unknown one is refused before anything starts; stragglers are stopped only when sclang ended
               before its scsynth; printing cannot fail on a Windows console.
+  2026-11-28  After an eighth review: --timeout and --jobs must be at least 1, an --out that names a file
+              exits 2 with a message, a missing level prints n/a, and the docstring's exit codes are complete.
 """
 
 import sys
@@ -331,6 +334,9 @@ def main():
                     help="which jobs start first: name (alphabetical), longest or shortest render time")
     ap.add_argument("--list", action="store_true", help="list the files and what they are, then stop")
     args = ap.parse_args()
+    if args.timeout < 1 or args.jobs < 1:
+        print("--timeout and --jobs must be at least 1.")
+        return 2
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")    # a Windows console cannot print every character a log may hold
 
@@ -353,7 +359,11 @@ def main():
         return 2
     # Absolute, because sclang runs from the repository's folder and Python from yours.
     out_dir = Path(args.out).resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        print(f"--out must be a folder that can be created or written: {out_dir} ({error.strerror})")
+        return 2
     print(f"sclang: {sclang}\nwriting to: {out_dir}\n")
 
     expected = json.loads(EXPECTED.read_text())["pieces"] if EXPECTED.exists() else {}
@@ -367,7 +377,8 @@ def main():
             r = f.result()
             results.append(r)
             a = r.get("audio", {})
-            levels = f'  {a["seconds"]:6.1f} s  peak {a.get("peak_dbfs")} dBFS' if a else ""
+            peak = a.get("peak_dbfs") if a else None
+            levels = f'  {a["seconds"]:6.1f} s  peak {"n/a" if peak is None else peak} dBFS' if a else ""
             mark = "PASS" if r["passed"] else "FAIL"
             print(f'{mark}  {r["piece"]:22} {r["kind"]:8}{levels}  {"; ".join(r["problems"])}')
     except KeyboardInterrupt:

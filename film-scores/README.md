@@ -1,6 +1,6 @@
 # Film scores
 
-The music from three short animated films: two comedies about a robot family and a set of horror
+The music from two short animated films, comedies about a robot family, and a set of horror
 clips, from Professor MacDonald's Fall 2026 sound projects. As with the rest of this repository, the code was
 written by an AI coding assistant under his direction. Every sound in them was synthesized in SuperCollider, and
 the scores are rendered offline, like everything else in this repository. Only the music is here: the
@@ -34,14 +34,14 @@ The two films share six SynthDefs, written at the top of
 | `ugPluck` | music | A plucked string: SuperCollider's `Pluck`, a burst of noise circulating in a delay line tuned to the pitch (Karplus-Strong). |
 | `ugServo` | effects | A small motor: a sine gliding down while a 35 Hz sine wobbles its phase, plus band-passed noise. |
 | `ugSoftNoise` | effects | A short burst of filtered noise. Its length and cutoff make it cloth, a footstep, cardboard or a camera click. |
-| `ugTone` | system tones | The smart home's notifications: a pure sine glide with a quiet octave above. |
+| `ugTone` | system tones | The smart home's notifications: a pure sine glide, with a quiet sine held at twice its starting pitch. |
 
-The bell motifs use five notes 240 cents apart, which divide the octave into five equal steps, a
-scale close to the Javanese slendro of [slendro-bars.scd](../synths/slendro-bars.scd). It starts on D4,
-293.66 Hz, and some motif notes drop an octave. A few bells step outside it: episode two opens on D4 (the root), then A4,
-D5 and F4, which are not in the scale (and its D5, 586.33 Hz, is about 3 cents flat), and both films end on D4 followed by a bell 3 %
-sharp of it, about half a semitone. The plucks use notes of their own: D2 (73.4 Hz), the scale's root two
-octaves down, with its just fifth (A2, about 110 Hz) and its just major third (F♯2, about 91.7 Hz), and in
+The bell motifs use five notes 240 cents apart, which divide the octave into five equal steps: the same
+idealised Javanese slendro as [slendro-bars.scd](../synths/slendro-bars.scd)'s default, on the same D4,
+293.66 Hz. Some motif notes drop an octave. A few bells step outside it: episode two opens on D4 (the root),
+then A4, D5 and F4. A4 and F4 are not in the scale; D5 is the root's octave, though at 586.33 Hz it is about
+3 cents flat. Both films end on D4 followed by a bell 3 % sharp of it, about half a semitone. The plucks use notes of their own: D2 (73.4 Hz), the scale's root two
+octaves down, with its just fifth (A2, about 110 Hz) and its just major third (F♯2, about 91.8 Hz; 91.7 in episode two), and in
 two scenes of episode two the octave D3 (146.8 Hz) as well.
 
 The clips have their own four synths in [atmospheres.scd](horror-and-comedy-clips/atmospheres.scd):
@@ -114,14 +114,15 @@ You need:
   `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`; on Windows it is
   `C:\Program Files\SuperCollider-3.14.1\sclang.exe`.
 - **Python 3.9 or newer with numpy**, for `music_mix.py`. The simplest way is
-  [uv](https://docs.astral.sh/uv/), which fetches numpy for each run, so nothing else needs installing:
+  [uv](https://docs.astral.sh/uv/), which fetches Python and numpy for each run. uv itself is one install
+  (on macOS with [Homebrew](https://brew.sh), `brew install uv`; otherwise the installer on uv's site). Then:
   `uv run --with numpy python music_mix.py the-unplanned-upgrade`. If your Python already has numpy,
   `python3 music_mix.py the-unplanned-upgrade` does the same; on Windows type `py` for `python3`. (Installing
   numpy with `python3 -m pip install numpy` fails on Homebrew's and Debian's Python with
   "externally-managed-environment", which is why uv comes first here.) `make_score.py` needs nothing beyond
   Python itself.
 - **[ffmpeg](https://ffmpeg.org)** with its MP3 encoder (libmp3lame, included in the usual builds): on macOS
-  `brew install ffmpeg`; on Windows `winget install ffmpeg` (not tested); on Linux your distribution's
+  `brew install ffmpeg` (with [Homebrew](https://brew.sh)); on Windows `winget install ffmpeg` (not tested); on Linux your distribution's
   package, for example `sudo apt install ffmpeg` on Debian or Ubuntu.
 
 In a terminal, from the repository's top folder. On macOS, first put `sclang` on your PATH for this terminal:
@@ -170,8 +171,9 @@ the interpreter running (there is no watchdog there), though only the terminal r
 scripts were tested on macOS only.
 
 Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (about 17 MB
-for the horror cut and 16 MB for the comedy cut, 94 MB for The Unplanned Upgrade, 297 MB for episode two), the score file `<name>_<process id>_<n>.osc`,
-and the music mix. Delete `audio/` when you are done.
+for the horror cut and 16 MB for the comedy cut, 94 MB for The Unplanned Upgrade, 297 MB for episode two), a score file per render,
+`<name>_<process id>_<n>.osc` (`horror-atmos_…` and `comedy-atmos_…` for the clips; one more each time you
+render), and the music mix. Delete `audio/` when you are done.
 
 ### How music_mix.py makes the stereo mix
 
@@ -186,7 +188,10 @@ repository) did to the score, minus the dialogue:
 3. For the two films, it fades in over the first 5 ms, and out over the last 20 ms (The Unplanned Upgrade)
    or 50 ms (episode two), so the file starts and ends without a click.
 4. It adds the buses, and sets one gain for the whole mix so that it measures -18 LUFS (a standard loudness
-   measure, computed by ffmpeg), or stops at a true peak of -1.5 dBTP if that comes first.
+   measure, computed by ffmpeg), or stops at a true peak of -1.5 dBTP (the highest the waveform reaches
+   between samples) if that comes first. For the two films the peak limit comes first, so their mixes
+   measure about -20 LUFS; the clips reach -18 LUFS. MP3 encoding moves the true peak a little: The Unplanned
+   Upgrade's MP3 measures -1.1 dBTP, against -1.5 in its WAV.
 5. It writes a float WAV and encodes it as an MP3 with
    `ffmpeg -i <name>-music.wav -codec:a libmp3lame -q:a 2 <name>-music.mp3`.
 
@@ -208,13 +213,29 @@ sound made from code. The music is the part that is original code, so the music 
 `scene-timing.json` keeps only the edit's times, and the comments that mention dialogue refer to lines you
 will not hear.
 
+## Words used here
+
+- **dBFS**: decibels below full scale, the largest sample a file can hold (0 dBFS).
+- **RMS**: root mean square, a signal's average power; a fair guide to how loud it sounds.
+- **LUFS**: loudness units below full scale: RMS weighted the way ears hear, with silence left out (the EBU
+  R128 standard). A change of 1 LU is a change of 1 dB.
+- **dBTP**: true peak in dB, the highest point the waveform reaches between its samples, which can be above
+  the highest sample.
+- **cents**: hundredths of an equal-tempered semitone; 1200 cents make an octave.
+- **just** (a just fifth, a just third): an interval tuned to a small whole-number ratio, 3/2 or 5/4, rather
+  than to equal temperament.
+- **UGen** (unit generator): SuperCollider's building block, an oscillator, filter or noise source that the
+  server runs on every block of samples.
+- **SynthDef**: a synth's recipe, a graph of UGens, sent to the server once and then played as many synths.
+- **bus**: a channel that synths write into and the mix reads from. Each kind of sound here (atmosphere,
+  music, effects, system tones) has its own stereo bus.
+
 ## Credits and licence
 
 The scores, synths and scripts are original and MIT-licensed, like the rest of the repository
 ([../LICENSE](../LICENSE)).
 
-One idea is borrowed. The paired modal bell (`ugBell` in the films, and through them all of episode two, and
-`p3Chime` in the clips) follows the wind chime in [../synths/wind-chime.scd](../synths/wind-chime.scd): a
+One idea is borrowed. The paired modal bell (`ugBell` in both films, `p3Chime` in the clips) follows the wind chime in [../synths/wind-chime.scd](../synths/wind-chime.scd): a
 free bar's mode ratios 1, 2.756, 5.404 and 8.933, each mode a pair of slightly detuned sines, and the higher
 modes dying faster. The scores were written from that file as it was at revision
 `97af16d10dd60e7b50e45f8238a6e8479a5bc5fa` of <https://github.com/gmdacc/supercollider-synths>. This

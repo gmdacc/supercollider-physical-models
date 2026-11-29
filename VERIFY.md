@@ -1,6 +1,6 @@
 # Verification
 
-Checked on 2026-11-28 on an Apple M4 MacBook Air (4 performance and 6 efficiency cores, no fan), macOS,
+Checked on 2026-11-28 on an Apple M4 MacBook Air (4 performance and 6 efficiency cores, no fan), macOS 26.6,
 with SuperCollider 3.14.1, the current release. Every number below comes from a results file of the run named.
 
 ## How
@@ -10,7 +10,10 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
 - sclang ran with a configuration that loads **no quarks and no extensions** (an `sclang_conf.yaml` with no
   `includePaths` and the user Extensions folder in `excludePaths`, passed with `--lang-config`): sclang reported
   compiling 330 class files, against 388 with the test machine's own quarks and extensions. A fresh install has
-  none, so nothing here depends on anything you would have to add.
+  none, so nothing here depends on anything you would have to add. `--lang-config` does not skip the user's
+  `startup.scd`, and the test machine's points sclang at a patched `scsynth` when the `SC_SCSYNTH` environment
+  variable is set. It was unset for every run here, and no log shows the switch, so every run used the stock
+  3.14.1 `scsynth`.
 - Each WAV was read back and measured: length, peak and RMS, clipped samples, NaN or infinite samples, the share
   of 100 ms windows below -60 dBFS, whether the WAV header was finished, and the length against
   `tools/expected-lengths.json`. A render fails on any of those, or on any `ERROR:` line in its log.
@@ -42,7 +45,7 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
 | `wind-chime` | 0:50 | -25.5 / -25.5 | -46.7 / -46.7 | 0 / 0 | 0 | 22% | 2.7 s | 18.36× |
 
 Every render passed in both passes, and every `scsynth` exited 0. The renders are not seeded (the bow's grain and the
-players' small timing variations change each time), except `wind-chime`, which is. Between the two passes RMS moved by
+players' small timing variations change each time), except `wind-chime`, which is, and `bells`, which uses no randomness. Between the two passes RMS moved by
 at most 0.6 dB and single peaks by at most 1.3 dB. `coop-moonlight` draws new random hops every time
 it loads, so its length varies by design (120.3 and 122.2 s here). "Quiet windows" is the share of 100 ms
 windows below -60 dBFS; a render fails above 50%. Pieces with pauses and long ring-outs, the bells most of all, sit high.
@@ -78,7 +81,7 @@ SIGSEGV was used to check it, and a forced error exits 1 at once instead of wait
 
 `sclang src/marble_bank.scd` rendered 276 files and `sclang src/factory_bank.scd` 16, every `scsynth` exiting 0
 (these scripts do run `scsynth` under the signal-reporting shell). `tools/finish.py` and `tools/finish_factory.py`
-then made the bank: 292 sound files and `bank.json`, the same names as the game's original bank, with a `bank.json` of the same structure.
+then made the bank: 292 sound files with the same names as the game's original bank, and a `bank.json` of the same structure.
 Before the fix described in [docs/os-lens.md](docs/os-lens.md), section 5, the same scripts crashed `scsynth` at exit
 in 229 of the 292 renders, every one whose synth contains `DelayN`. The impacts other than the pile are seeded and repeat exactly;
 the rolls, the pile, the cues (grade tones, bubbles, cracks) and the machines use the server's own noise and differ a

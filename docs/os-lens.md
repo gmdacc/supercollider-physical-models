@@ -140,7 +140,7 @@ signal 10 on macOS, instead: same bug, a different kind of bad address). A shell
 the driver stop. It went into SuperCollider's `develop` branch in
 [pull request #7360](https://github.com/supercollider/supercollider/pull/7360) (commit `5076833`,
 February 2026) and is expected to ship in 3.15. A request to backport it to 3.14
-([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: a core developer
+([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: the fix's author
 replied that the project generally does not backport fixes to older minor versions, with 3.15 close.
 The fix's own commit on the pull request's branch is `d183d9c`.
 
@@ -164,7 +164,7 @@ Lessons that carry over to any system:
   -1073741819 for an access violation. Read the top of `tools/render.scd`.
 
 **We caught it for real.** The marble sound bank in [canicas-locas/](../canicas-locas/README.md) renders 292
-short scores, one `scsynth -N` process each. Its original scripts let each score end with its synth still
+short scores (276 marble sounds and 16 factory machines), one `scsynth -N` process each. Its original scripts let each score end with its synth still
 running. On stock 3.14.1, **229 of the 292 renders crashed at exit** (228 with SIGSEGV and one with SIGBUS,
 status 138): every one whose synth contains `DelayN`, a unit generator with a destructor, and none of the
 others. The WAVs were complete, because non-real-time mode closes the file before the cleanup, and the
@@ -172,7 +172,7 @@ original scripts ignored the exit status, so nobody noticed. The repository's co
 at its last moment (`/g_freeAll`) and checks the status, and now all 292 exit 0.
 
 **What it means for the string pieces.** The offline renders never hit the bug: every score here ends
-by freeing all its nodes 10 ms before the end (`[\g_freeAll, 0]` in `~quartetScore`, in
+by freeing all its nodes 10 ms before its last event, a tenth of a second before the file ends (`[\g_freeAll, 0]` in `~quartetScore`, in
 `synths/string-engine.scd`), so by the time `scsynth` cleans up there is no synth left whose
 destructor could be called. A defensive habit turned out to work around a bug we did not know about
 when it was written. (In this offline mode the WAV is also closed before the cleanup, so even a crash
@@ -282,7 +282,7 @@ What it shows, with one run per order in each condition, so treat it as a demons
   one run of each cannot tell apart from noise.
 - **Longest-first is a rule of thumb, not an optimum.** Finding the shortest possible makespan is NP-hard in
   general; LPT is a greedy heuristic, guaranteed to be within a factor 4/3 - 1/(3m) of the best (Graham, 1969),
-  with m workers. Here one job alone is as long as a quarter of all the work. Starting it first is necessary
+  with m workers. Here one job alone is longer than a quarter of all the work. Starting it first is necessary
   to reach the bound (a job started at time t ends no sooner than t plus its length), but not enough: the
   other jobs must also fit on the remaining workers in that time. Replaying run 3 (each job taking as long as it
   did in run 3) with `coop-life` first and the rest alphabetical gives 245 s, not 215 s; with `coop-symphony` saved for last, 296 s. LPT's ordering of the

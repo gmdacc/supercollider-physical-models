@@ -77,40 +77,42 @@ SIGSEGV was used to check it, and a forced error exits 1 at once instead of wait
 
 `sclang src/marble_bank.scd` rendered 276 files and `sclang src/factory_bank.scd` 16, every `scsynth` exiting 0
 (these scripts do run `scsynth` under the signal-reporting shell). `tools/finish.py` and `tools/finish_factory.py`
-then made the bank: 293 files, the same names as the game's original bank, and a `bank.json` of the same structure.
+then made the bank: 292 sound files and `bank.json`, the same names as the game's original bank, with a `bank.json` of the same structure.
 Before the fix described in [docs/os-lens.md](docs/os-lens.md), section 5, the same scripts crashed `scsynth` at exit
-in 229 of the 292 renders, every one whose synth contains `DelayN`. The impacts are seeded and repeat exactly;
-the rolls, the pile and the machines use the server's own noise and differ a little each time. `listen_demo.mp3` is
+in 229 of the 292 renders, every one whose synth contains `DelayN`. The impacts other than the pile are seeded and repeat exactly;
+the rolls, the pile, the cues (grade tones, bubbles, cracks) and the machines use the server's own noise and differ a
+little each time. `listen_demo.mp3` is
 the bank's original demo; no script for it survives, so it cannot be rebuilt exactly.
 
 ## The audition's solo clips (`renders/instruments/`)
 
 The first fifteen clips were rendered with `tools/solo.scd` (only the named parts, in the piece's own room; every `scsynth` exited 0); the last four are cut from the pieces' own renders. Each was then
-cut to 20-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and raised to about -20 dBFS
-RMS for listening, so loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
+cut to 20-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and levelled for listening: about -20 dBFS RMS over the parts where the
+instrument sounds, with peaks kept at or below -1.5 dBFS. So a clip with pauses or sharp attacks measures lower over
+its whole length (the table), and loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
 was checked, by a script, to match its file and lines exactly.
 
-| Clip | From | Parts |
-|---|---|---|
-| `violin` | `string-quartet-3` | vn1 |
-| `viola` | `string-quartet-3` | va |
-| `cello` | `string-quartet-3` | vc |
-| `double-bass` | `double-bass` | bass |
-| `flute` | `string-quartet` | fl |
-| `organ` | `organ-passacaglia` | all five organ parts |
-| `pedal-steel` | `coop-moonlight` | steel |
-| `ukulele` | `country-waltz` | uke |
-| `banjo` | `banjo-roll` | banjo |
-| `banjo-synth` | `banjo-roll` | synth |
-| `timpani` | `string-quartet` | timpA, timpD |
-| `drum-kit` | `country-waltz` | kick, hat, crash, hand |
-| `coop-bell` | `coop-life` | bells |
-| `chickens` | `country-waltz` | hen, hen2, rooster, rival, lastWord, coos, feathers |
-| `night-sounds` | `coop-life` | surf, coqui, crickets |
-| `bells` | `bells` | the start of the demo (rendered whole with `~renderBells`) |
-| `struck-bars` | `bells-melody` | the start of the piece (rendered whole) |
-| `gamelan` | `slendro-bars` | the start of the piece (rendered whole) |
-| `wind-chime` | `wind-chime` | a breeze (rendered whole with `~renderWind`, seeded) |
+| Clip | From | Parts | Peak dBFS | RMS dBFS |
+|---|---|---|---:|---:|
+| `violin` | `string-quartet-3` | vn1 | -7.1 | -20.4 |
+| `viola` | `string-quartet-3` | va | -7.0 | -20.3 |
+| `cello` | `string-quartet-3` | vc | -4.3 | -20.3 |
+| `double-bass` | `double-bass` | bass | -6.7 | -20.1 |
+| `flute` | `string-quartet` | fl | -5.3 | -20.1 |
+| `organ` | `organ-passacaglia` | all five organ parts | -7.1 | -20.2 |
+| `pedal-steel` | `coop-moonlight` | steel | -5.6 | -21.0 |
+| `ukulele` | `country-waltz` | uke | -1.4 | -24.4 |
+| `banjo` | `banjo-roll` | banjo | -2.6 | -20.1 |
+| `banjo-synth` | `banjo-roll` | synth | -1.6 | -20.7 |
+| `timpani` | `string-quartet` | timpA, timpD | -1.5 | -22.6 |
+| `drum-kit` | `country-waltz` | kick, hat, crash, hand | -1.5 | -24.0 |
+| `coop-bell` | `coop-life` | bells | -2.4 | -22.8 |
+| `chickens` | `country-waltz` | hen, hen2, rooster, rival, lastWord, coos, feathers | -3.2 | -24.6 |
+| `night-sounds` | `coop-life` | surf, coqui, crickets | -5.8 | -22.1 |
+| `bells` | `bells` | the start of the demo (rendered whole with `~renderBells`) | -1.5 | -26.0 |
+| `struck-bars` | `bells-melody` | the start of the piece (rendered whole) | -1.6 | -20.0 |
+| `gamelan` | `slendro-bars` | the start of the piece (rendered whole) | -1.5 | -20.9 |
+| `wind-chime` | `wind-chime` | a breeze (rendered whole with `~renderWind`, seeded) | -2.0 | -20.1 |
 
 ## Job order and batch time
 

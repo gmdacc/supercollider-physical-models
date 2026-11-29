@@ -78,7 +78,9 @@ experiment.
 
 1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads>. macOS and
    Windows have installers. On Linux, your distribution's package may be older; these pieces use only
-   SuperCollider's core classes, so a recent 3.x should work, but only 3.14.1 was tested. Nothing else is
+   SuperCollider's core classes, so a recent 3.x should work, but only 3.14.1 was tested. On a Linux machine
+   with no display (over SSH, or in WSL), `sclang` may need `QT_QPA_PLATFORM=offscreen` set to start; that was
+   not tested here. Nothing else is
    needed: no quarks and no extra plugins (sc3-plugins).
 2. Open a piece, for example `synths/string-quartet.scd`, in the SuperCollider IDE. Each file
    starts with instructions. Usually you click inside the big `( ... )` block, press
@@ -101,7 +103,11 @@ experiment.
 
    Use each piece's own line: `~render.()` in `bells.scd`, for example, does nothing, or renders another
    piece you loaded earlier. Or render from a terminal, from the repository's top folder, with no sound
-   card involved:
+   card involved. On macOS, first put `sclang` on your PATH for this terminal (the installer does not):
+
+   ```bash
+   export PATH="/Applications/SuperCollider.app/Contents/MacOS:$PATH"
+   ```
 
    ```bash
    sclang tools/render.scd synths/string-quartet.scd string-quartet.wav
@@ -111,7 +117,7 @@ experiment.
    PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
 
 4. To render and check everything (Python 3.9 or newer; the level checks use numpy). It writes about
-   380 MB of WAVs to `out/` and takes 10 to 20 minutes. On Windows type `py` instead of `python3`.
+   400 MB of WAVs to `out/` and takes 10 to 20 minutes. On Windows type `py` instead of `python3`.
 
    ```bash
    python3 tools/render_all.py --jobs 2

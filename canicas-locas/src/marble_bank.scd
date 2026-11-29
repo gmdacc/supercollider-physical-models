@@ -58,6 +58,7 @@
 //   2026-11-28  It prints RENDERING before the first render. The renders print nothing for about a minute,
 //               and a file that does not parse prints nothing at all, so without that line the two looked
 //               the same in a terminal.
+//   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -66,11 +67,11 @@ var d0 = 0.016;                         // rendered marble diameter, m; the game
 var speeds = [0.3, 1.0, 3.0];           // impact speeds, m/s (3 m/s is a drop of about 0.45 m)
 var rollSpeeds = [0.15, 0.5, 1.5];      // rolling speeds, m/s
 var nVariants = 4;
-var timeout = ("SC_RENDER_TIMEOUT".getenv ? "600").asFloat, exiting = false, finish, count = 0;
+var timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 600 }), exiting = false, finish, count = 0;
 
 // sclang tells a render's action only scsynth's exit status, and a process killed by a signal has none:
 // a crash would read as 0. So on macOS and Linux scsynth runs under a one-line shell that turns death
-// by signal n into status 128 + n (a segfault reads 139). See ../docs/os-lens.md, section 5.
+// by signal n into status 128 + n (a segfault reads 139). See ../../docs/os-lens.md, section 5.
 if(thisProcess.platform.name != \windows) {
     var program = Score.program;
     if(program.beginsWith("exec ")) { program = program.drop(5) };

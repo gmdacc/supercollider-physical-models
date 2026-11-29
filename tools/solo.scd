@@ -41,9 +41,10 @@
 //               audition html file for chrome they can run locally to browse the instruments").
 //   2026-11-28  A non-.wav output is refused before anything else happens, and every check is an if/else, because
 //               exit does not stop the script (a reviewer found tools/render.scd's .wav check falls through).
+//   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 
 (
-var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
+var argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
 var finish, piece, out, name, wanted, code, start, stop, block, setup, t0;
 
 finish = { |status, message|

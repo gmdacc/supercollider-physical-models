@@ -17,7 +17,7 @@ Level checks need numpy. Without it you still get the renders and their lengths:
     uv run --with numpy tools/render_all.py
 On Windows use py instead of python3:  py tools\render_all.py
 
-A full run writes about 380 MB of WAVs to out/ and takes 10 to 20 minutes with --jobs 2. sclang keeps
+A full run writes about 400 MB of WAVs to out/ and takes 10 to 20 minutes with --jobs 2. sclang keeps
 its temporary files in Platform.defaultTempDir: score_*.osc, sqdefs_* folders and temp_oscscore*. Delete only
 those (on Windows that folder is SuperCollider's own settings folder).
 
@@ -46,6 +46,9 @@ History
   2026-11-28  After a fourth review: one job's error no longer stops the batch (it is a FAIL row); output and
               logs are UTF-8 on every platform; a missing SCLANG is reported; a WAV cut short is flagged;
               a LIVE-ONLY status from render.scd counts as live, not as a failed render.
+  2026-11-28  After a fifth review: piece names may be given as bells, bells.scd or synths/bells.scd, and an
+              unknown one is refused before anything starts; stragglers are stopped only when sclang ended
+              before its scsynth; printing cannot fail on a Windows console.
 """
 
 import sys
@@ -270,13 +273,15 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
         log, code = (log or "") + f"\nrender_all.py: stopped after {timeout + 30} s\n", None
     with RUNNING_LOCK:
         RUNNING.discard(proc)
-    if os.name == "posix":
-        # sclang's own watchdog (TIMEOUT) exits without stopping the scsynth it started; end any straggler.
-        stop_tree(proc)
     (out_dir / f"{name}.log").write_text(log, encoding="utf-8")
     status_lines = [l for l in log.splitlines()
                     if l.startswith(("DONE", "LIVE-ONLY", "LIBRARY", "ERROR", "TIMEOUT", "SCSYNTH_EXIT"))]
     status = status_lines[-1] if status_lines else "no status line (see the log)"
+    if os.name == "posix" and not status.startswith(("DONE", "SCSYNTH_EXIT", "LIBRARY", "LIVE-ONLY")):
+        # sclang ended before its scsynth (its own watchdog fired, or it crashed): end any straggler. After a
+        # clean finish there is none, since sclang reports only once scsynth has exited; skipping the kill then
+        # also avoids signalling a process group whose number the OS may already have handed to someone else.
+        stop_tree(proc)
     # sclang prints "ERROR:" for any error, including one inside the engine or a library while loading.
     errors = [l for l in log.splitlines() if l.startswith("ERROR:")]
     scsynth = 0 if status.startswith("DONE") else (int(status.split()[1]) if status.startswith("SCSYNTH_EXIT") else None)
@@ -325,8 +330,16 @@ def main():
                     help="which jobs start first: name (alphabetical), longest or shortest render time")
     ap.add_argument("--list", action="store_true", help="list the files and what they are, then stop")
     args = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")    # a Windows console cannot print every character a log may hold
 
-    names = args.pieces or sorted(p.stem for p in SYNTHS.glob("*.scd"))
+    known = sorted(p.stem for p in SYNTHS.glob("*.scd"))
+    # Accept "bells", "bells.scd" or "synths/bells.scd"; refuse a name that is not a piece before starting anything.
+    names = [Path(n).name[:-4] if n.endswith(".scd") else Path(n).name for n in args.pieces] or known
+    unknown = [n for n in names if n not in known]
+    if unknown:
+        print(f"not in synths/: {', '.join(unknown)}. Run with --list to see the pieces.")
+        return 2
     if args.list:
         for n in names:
             print(f"{n:22} {KINDS.get(n, 'render')}")

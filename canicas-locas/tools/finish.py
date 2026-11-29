@@ -8,8 +8,8 @@ uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
 Exit status: 0 done; 1 no renders in raw (run sclang src/marble_bank.scd first); 2 a setup problem
 (the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
-Levels. The renders keep the physics' own loudness, which spans about 90 dB (steel on a glass ramp
-against a marble on felt). A game cannot use that range, so the dB gap between material pairs, and
+Levels. The renders keep the physics' own loudness, which spans about 90 dB (between the loudest
+pairs, steel on steel or glass, and the quietest, a plastic marble landing in the pile). A game cannot use that range, so the dB gap between material pairs, and
 between speed layers, is cut to 40 %: louder pairs stay louder, quiet ones stay quiet but audible. The
 game adds continuous volume from the real impact speed on top (see README).
 

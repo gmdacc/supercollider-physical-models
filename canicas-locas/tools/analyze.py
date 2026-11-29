@@ -40,7 +40,7 @@ if len(sys.argv) != 2:
 
 raw = sys.argv[1]
 if not glob.glob(os.path.join(raw, "*.wav")):
-    print(f"no .wav renders in {raw}: render them first with  sclang src/marble_bank.scd")
+    print(f"no .wav renders in {raw}: render them first with  sclang src/" + ("factory_bank.scd" if "factory" in str(raw) else "marble_bank.scd"))
     sys.exit(1)
 rows = []
 for p in sorted(glob.glob(os.path.join(raw, "*.wav"))):

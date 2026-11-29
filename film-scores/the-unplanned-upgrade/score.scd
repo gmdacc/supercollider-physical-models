@@ -36,12 +36,13 @@
 //               crash reads as 139 instead of 0 (wrapped once, since Score.program lasts the whole
 //               session in the IDE). RENDERING is printed first, so a file that did not parse (which
 //               prints nothing) can be told from a render at work. The music is unchanged.
+//   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 (
 var here = thisProcess.nowExecutingPath, root;
 var duration = 1474 / 24, clip = 121 / 24;
 var defs, events = List.new, options, add, noteID = 1000, scale, starts;
 var name = "the-unplanned-upgrade", oscPath, wavPath, finish, ide, exiting = false;
-var timeout = ("SC_RENDER_TIMEOUT".getenv ? "900").asFloat;
+var timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 900 });
 
 // sclang tells a render's action only scsynth's exit status, and a process killed by a signal has none:
 // a crash would read as 0. So on macOS and Linux scsynth runs under a one-line shell that turns death

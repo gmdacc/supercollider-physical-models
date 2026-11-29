@@ -70,7 +70,8 @@ There is no tempo and no bar line. Every event is placed in seconds against the 
 frames per second.
 
 - **The Unplanned Upgrade** is 1474 frames, 61.4 seconds. After a 14-second opening (the city, then the baby),
-  each scene is one 121-frame (5.04 s) animation, so the score computes the scene starts as `(337 + 121 * i) / 24`.
+  each scene is one 121-frame (5.04 s) animation (the last runs on to 169 frames), so the score computes the scene
+  starts as `(337 + 121 * i) / 24`.
   It places a bell-and-pluck phrase in each of the first seven scenes; the last two get a quiet bedtime
   cadence of bells and the closing bells.
 - **Baby Has Admin Rights** is 4634 frames, 3:13. Its timing source is the edit:
@@ -123,7 +124,13 @@ You need:
   `brew install ffmpeg`; on Windows `winget install ffmpeg` (not tested); on Linux your distribution's
   package, for example `sudo apt install ffmpeg` on Debian or Ubuntu.
 
-In a terminal, from the repository's top folder:
+In a terminal, from the repository's top folder. On macOS, first put `sclang` on your PATH for this terminal:
+
+```bash
+export PATH="/Applications/SuperCollider.app/Contents/MacOS:$PATH"
+```
+
+Then:
 
 ```bash
 cd film-scores/the-unplanned-upgrade
@@ -162,7 +169,7 @@ You can also open a score in the IDE and run its `( ... )` block: it should rend
 the interpreter running (there is no watchdog there), though only the terminal route was tested. These
 scripts were tested on macOS only.
 
-Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (16 MB
+Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (about 17 MB
 for a clip, 94 MB for The Unplanned Upgrade, 297 MB for episode two), the score file `<name>_<process id>_<n>.osc`,
 and the music mix. Delete `audio/` when you are done.
 

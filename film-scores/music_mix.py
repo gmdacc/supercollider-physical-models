@@ -45,6 +45,8 @@ History
   2026-11-28  After a review: the fades are given exactly (5 ms in; 20 or 50 ms out), mix_audio.py is
               marked as not included, the usage line's comment moved into the prose, and the setup
               messages lead with the uv line. The mix is unchanged.
+  2026-11-28  A silent bus, an unreadable WAV or an ffmpeg failure ends with a one-line message and exit 2,
+              not a traceback.
 """
 
 import sys
@@ -262,4 +264,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (RuntimeError, ValueError, OSError) as e:   # a silent bus, an unreadable WAV, ffmpeg failing
+        print(f"music_mix.py: {e}")
+        sys.exit(2)

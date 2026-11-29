@@ -151,6 +151,8 @@
 //               folder and one score file (Score's own temp_oscscore<n>, the same n in every process) and
 //               overwrote each other mid-render. done now gets scsynth's exit status, and a failed render says so
 //               instead of printing "rendered". The audio is unchanged.
+//   2026-11-28  The flute comment: this model reaches the twelfth before the octave; a real flute usually
+//               reaches the octave first, so the comment no longer says "as a flute does".
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -552,7 +554,7 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
     // as in src/bore.c) and about e^(-(ka)^2) to radiation at the two open ends, the same loss
     // filter as the strings. Measured on this model: too soft (150-300 Pa) does not speak; the jet
     // crossing in 0.9 of a period speaks the fundamental; blow harder with the lip still and it
-    // jumps to the twelfth and then overblows to the octave, as a flute does. The player keeps
+    // jumps to the twelfth and then overblows to the octave (a real flute usually reaches the octave first). The player keeps
     // tau near lipRatio periods as the pressure changes; lipFollow 1 is a perfect player, 0 a
     // still lip (then swells move tau, and enough pressure overblows).
     SynthDef(\sqFlute, { |out = 0, pan = 0, level = 0.1, freq = 587.33, pressure = 0, lipFor = 700,

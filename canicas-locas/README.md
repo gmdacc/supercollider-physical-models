@@ -109,13 +109,17 @@ factory is; the blower's blade-pass tone; the shear blades as free-free steel ba
 
 ## Levels
 
-The physics spans about 90 dB between steel on glass and a marble on felt, more than a game can
+The physics spans about 90 dB between the loudest and quietest pairs (steel on steel or glass, and a plastic
+marble landing in the pile), more than a game can
 use. `finish.py` keeps 40 % of each dB gap between pairs and between speed layers, and puts the
 loudest hit at -3 dBFS. A pair whose 1 m/s hit would then peak under -32 dBFS is lifted to that floor,
 all its layers and its rolls by the same amount. That catches felt and the pile, for all three
-marbles, whose 1 m/s hits now peak at exactly -32.0 dBFS; rubber stays above the floor (its 1 m/s hits peak at -26.1
-to -22.8 dBFS) and is not lifted. Rolling has one anchor: glass rolling on steel at 0.5 m/s is set to
-an RMS level 24 dB under the peak of glass hitting steel at 1 m/s (-36.1 against -12.1 dBFS). Every
+marbles; rubber stays above the floor (its 1 m/s hits peak at -26.1 to -22.8 dBFS) and is not lifted. These
+levels are measured on the 192 kHz renders, averaged over a layer's four variants, before the bank is
+resampled to 48 kHz. In the finished bank single felt hits peak anywhere from -37.9 to -24.9 dBFS, and the
+pile, whose clicks lose their highest content in the resample, sits about 3 dB under the floor (-34.8 dBFS
+for glass and steel). Rolling has one anchor: glass rolling on steel at 0.5 m/s is set to
+an RMS level 24 dB under the peak of glass hitting steel at 1 m/s (-36.1 against -12.1 dBFS, again before resampling). Every
 other roll keeps 40 % of its dB gap from that one, plus its pair's lift, so the softer pairs roll much
 further under their own hits: glass rolling on felt at 0.5 m/s is at -66.3 dBFS RMS, against -32.0
 dBFS for glass hitting felt at 1 m/s. In the game, volume between layers follows v^0.48: Hertz gives
@@ -132,7 +136,13 @@ on Homebrew's and Debian's Python with "externally-managed-environment".) Each t
 its packages before it starts; if one is missing, it prints the uv line to use and exits with status 2.
 Only macOS was tested. The original bank was rendered with SuperCollider 3.13 on Linux.
 
-From the `canicas-locas` folder, in a terminal:
+From the `canicas-locas` folder, in a terminal. On macOS, first put `sclang` on your PATH for this terminal:
+
+```bash
+export PATH="/Applications/SuperCollider.app/Contents/MacOS:$PATH"
+```
+
+Then:
 
 ```bash
 sclang src/marble_bank.scd
@@ -201,7 +211,8 @@ the noise repeatable, look up the `RandSeed` unit generator.
   The scripts now also run `scsynth` under a one-line shell that turns a crash into an ordinary exit
   status (139), so a crash is reported instead of passing silently. See section 5 of
   [os-lens.md](../docs/os-lens.md).
-- **Try it.** In a copy of `src/marble_bank.scd`, delete the line `[dur, ['/g_freeAll', 0]],` and run
+- **Try it.** In a copy of `src/marble_bank.scd` saved in `src/` (it writes to the `raw/` folder beside its own
+  folder), delete the line `[dur, ['/g_freeAll', 0]],` and run
   it with SuperCollider 3.14.1. On macOS the first render crashes at exit, and the script stops with
   `SCSYNTH_EXIT 139` and exit status 1. Put the line back and every render exits cleanly.
 - **One way out.** `sclang`'s `exit` does not stop the code that called it, so a later `exit` could

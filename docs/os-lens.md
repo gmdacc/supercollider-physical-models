@@ -134,7 +134,7 @@ Either way the process takes **SIGSEGV**, signal 11. A shell reports that as exi
 (128 + 11), and Python's `subprocess` as -11. The fix moves the unload after the node teardown and
 the driver stop. It went into SuperCollider's `develop` branch in
 [pull request #7360](https://github.com/supercollider/supercollider/pull/7360) (commit `5076833`,
-February 2026) and will ship in 3.15. A request to backport it to 3.14
+February 2026) and is expected to ship in 3.15. A request to backport it to 3.14
 ([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: the maintainer
 explained that the project generally does not backport fixes to older minor versions, with 3.15 close.
 The fix's own commit on the pull request's branch is `d183d9c`.
@@ -192,7 +192,7 @@ folder before it starts `scsynth`: a folder of compiled SynthDefs and the binary
 `UniqueID` is a counter that starts at 1000 in **every** `sclang` process. Within one process every
 name is different, but four processes doing the same steps draw the same numbers: they all produced
 `sqdefs_..._1001` and the same `temp_oscscore` number. Each one overwrote the others' score file while their `scsynth` children were
-still reading it. We found two folders holding 35 and 36 SynthDefs where there should have been 32.
+still reading it. We found two folders holding 35 and 36 SynthDefs where there should have been 32 (the engine built 32 at the time).
 
 The fix gives each name the process id (`thisProcess.pid`), which the OS guarantees is unique among
 running processes, and the engine passes its own score file name instead of letting `Score` pick
@@ -259,18 +259,26 @@ efficiency cores, no fan), four runs in a row. Every job's time is in
 
 What it shows, with one run per order in each condition, so treat it as a demonstration, not a statistic:
 
-- **Longest-first did what the theory promises: it removed the idle tail.** Both longest-first runs finished
-  at their bound, with the longest job running to the very end and every other worker busy until then. Both
-  alphabetical runs finished 11 to 15% over theirs: in run 4, `coop-life` starts sixth, and the batch still
-  waits for it after the other jobs are done.
-- **But longest-first raised its own bound.** It starts the four heaviest renders together, and they slowed
-  each other down: in the cool pair, the total job time rose from 746 s to 838 s (12%). The likely reason is
-  that they share caches, memory bandwidth and one cooling budget, and this chip has two kinds of core, so a
-  job's time depends on where the OS places it. The theory assumes identical machines and job times that do
-  not depend on what else is running; neither holds here. The net gain in the cool pair was 6 s, which one run
-  of each cannot tell apart from noise.
+- **Longest-first removed the idle tail.** The worker pool starts each job as soon as a worker is free, so
+  you can replay a run from the CSV by hand. In both alphabetical runs, the last job to finish is
+  `string-quartet-3`: it is 19th of 22 in alphabetical order, so it starts only at about 123 s (run 4) or 199 s
+  (run 1), and runs alone at the end while the other workers sit idle. That late-starting long job is exactly
+  what longest-first prevents: both longest-first runs started `coop-life` at once and finished when it
+  did, at their bound, with the other workers going idle only a few seconds earlier.
+- **But longest-first raised its own bound.** In the cool runs the bound is set by the longest job, not by the
+  total (746 / 4 = 187 s and 838 / 4 = 210 s are both below it). And `coop-life` itself took 11% longer when it ran
+  beside the other three heaviest renders: 214.6 s in run 3 against 192.6 s in run 4. The likely reason is
+  that the heavy jobs share caches, memory bandwidth and one cooling budget, and this chip has two kinds of
+  core, so a job's time depends on where the OS places it. The theory assumes identical machines and job times
+  that do not depend on what else is running; neither holds here. The net gain in the cool pair was 6 s, which
+  one run of each cannot tell apart from noise.
+- **Longest-first is a rule of thumb, not an optimum.** Finding the shortest possible makespan is NP-hard in
+  general; LPT is a greedy heuristic, guaranteed to be within a factor 4/3 - 1/(3m) of the best (Graham, 1969),
+  with m workers. Here one job alone is as long as a quarter of all the work, so any order that starts that job
+  first lands on the bound: these runs show that starting it first matters, not that LPT is best.
 - **Conditions mattered more than order.** The same order ran far slower on a hot machine: longest-first took
-  362 s in run 2 and 215 s in run 3; alphabetical took 312 s and 221 s. Runs 1 and 2 alone would have said
+  362 s in run 2 and 215 s in run 3; alphabetical took 312 s and 221 s. (`coop-symphony` changed between the
+  pairs, but leaving it out the total job time still fell 40% and 31%.) Runs 1 and 2 alone would have said
   longest-first is worse, but in that pair the second run was both hotter and the one running the heavy jobs
   together, so heat and co-scheduling cannot be separated there. We did not log temperatures; heat is our best
   explanation, not a measurement. Idle cool-downs and a swapped run order (a crossover) are cheap ways to keep
@@ -299,15 +307,17 @@ Contrasts worth noticing:
   batch and interactive work. That is why schedulers give interactive processes a boost, and why the
   audio thread runs at real-time priority, above everything else.
 - **Pausing is cheap; surviving is not.** The OS can stop a process and resume it later, because it saves
-  the registers and the memory stays put: send a render's `scsynth` SIGSTOP (what Ctrl-Z does in a terminal)
-  and later SIGCONT, and it carries on where it was. What loses the work is the process ending: a kill, a
+  the registers and the memory stays put: `kill -STOP <scsynth pid>` and later `kill -CONT <scsynth pid>`, and
+  it carries on where it was. (Ctrl-Z in a terminal sends SIGTSTP, a polite version a program may catch, and
+  only to the foreground job: `render_all.py` starts every render in its own session, so Ctrl-Z there stops only
+  Python. And its per-job time limit keeps counting while a render is stopped.) What loses the work is the process ending: a kill, a
   crash or a reboot. A batch job that must survive those needs *checkpoints*, saved state it can resume from.
-- **Blocking, and priority inversion.** A high-priority job that needs a resource held by a low-priority
-  one must wait for it: blocking, and in a spool with no preemption that is as bad as it gets, because the
-  holder runs to completion. *Priority inversion* needs preemption: a medium-priority task keeps preempting
-  the low-priority holder, so the high-priority task waits on the medium one too, for an unbounded time. The
-  OS fix is *priority inheritance*: the holder runs at the waiter's priority until it lets go. The real-time
-  audio thread avoids the whole problem by not taking locks (section 4).
+- **Priority inversion.** A high-priority job that needs a resource held by a low-priority one must wait for
+  it: the priorities are inverted, but in a spool with no preemption the wait is bounded, because the holder
+  runs to completion. With preemption it can become unbounded: a medium-priority task keeps preempting the
+  low-priority holder, so the high-priority task waits on the medium one too. The OS fix is *priority
+  inheritance*: the holder runs at the waiter's priority until it lets go. The real-time audio thread avoids
+  the problem by never waiting on anything it does not control: no locks, and no `malloc` (section 4).
 - **More workers is not always faster.** Each render is one single-threaded `scsynth`. Past the number of
   cores, extra workers only compete for the same CPUs, and past the memory, they make the machine swap.
   Admission control (how many jobs to run at once) is the spooler's version of the OS's degree of

@@ -40,9 +40,10 @@
 //   2026-11-28  A third review found that n.exit does not stop the code that follows it: a refused output
 //               path was still deleted and rendered over. Every check is now an if/else.
 //   2026-11-28  bells and wind-chime render too (~renderBells, ~renderWind).
+//   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 
 (
-var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
+var argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
 var finish, piece, out, name, code, start, stop, block, setup, t0;
 // Played live only, with no offline render. (bells and wind-chime were, until they got ~renderBells and
 // ~renderWind on 2026-11-28.) Kept so a future live-only sketch is reported as LIVE-ONLY, which render_all.py

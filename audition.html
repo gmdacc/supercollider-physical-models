@@ -2801,7 +2801,7 @@ function card(it) {
     el('div', {}, el('h3', { id: it.id + '-h', text: it.name }), el('p', { class: 'fam-tag', text: famName(it.family) }), rich('p', it.line, { class: 'lede' }))));
   // Listening
   const listen = el('div', { class: 'listen' });
-  const audio = el('audio', { controls: '', preload: 'none', src: it.audio, 'aria-label': 'Play the ' + it.name.toLowerCase() + (it.variants ? ': ' + it.variants[0].label : '') });
+  const audio = el('audio', { controls: '', preload: 'none', src: it.audio, 'aria-label': 'Play ' + it.name + (it.variants ? ': ' + it.variants[0].label : '') });
   // Some cards have more than one version to hear: the first is the default, the buttons switch the clip.
   if (it.variants) {
     const bar = el('div', { class: 'variants', role: 'group', 'aria-label': 'Which version of the ' + it.name.toLowerCase() });
@@ -2809,7 +2809,7 @@ function card(it) {
       const b = el('button', { type: 'button', class: 'variant', 'aria-pressed': i === 0 ? 'true' : 'false', text: v.label });
       b.addEventListener('click', () => {
         const old = listen.querySelector('.missing'); if (old) old.remove();
-        audio.pause(); audio.src = v.audio; audio.setAttribute('aria-label', 'Play the ' + it.name.toLowerCase() + ': ' + v.label);
+        audio.pause(); audio.src = v.audio; audio.setAttribute('aria-label', 'Play ' + it.name + ': ' + v.label);
         bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       });
       bar.append(b);

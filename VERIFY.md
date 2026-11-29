@@ -78,6 +78,8 @@ Each score was rendered from the repository with plain `sclang <score>.scd` in i
 | `horror-and-comedy-clips/atmospheres.scd`, horror | 6 | 0:15 | 0 | identical samples |
 | `horror-and-comedy-clips/atmospheres.scd`, comedy | 6 | 0:14 | 0 | identical samples |
 
+Each score renders in one to two seconds (episode two, the longest, took 1.8 s in a final timing check).
+
 The scores are seeded (`RandSeed` in every noise synth), so a render repeats sample for sample. Like the marble scripts,
 these run `scsynth` under the signal-reporting shell, so a crash reads as 139; a fake `scsynth` that kills itself with
 SIGSEGV was used to check it, and a forced error exits 1 at once instead of waiting for the watchdog.
@@ -87,6 +89,10 @@ SIGSEGV was used to check it, and a forced error exits 1 at once instead of wait
 `sclang src/marble_bank.scd` rendered 276 files and `sclang src/factory_bank.scd` 16, every `scsynth` exiting 0
 (these scripts do run `scsynth` under the signal-reporting shell). `tools/finish.py` and `tools/finish_factory.py`
 then made the bank: 292 sound files with the same names as the game's original bank, and a `bank.json` of the same structure.
+Against that original bank (rendered with SuperCollider 3.13 on Linux), the 180 impacts other than the pile correlate
+with the original waveforms at 0.93 to 1.0 (median 0.995) and their RMS levels agree within 0.2 dB; every other file's
+RMS agrees within 1.6 dB except the randomly knocked pile hits (within 3.5 dB). In a final timing check
+`marble_bank.scd` took 33 s and `factory_bank.scd` 2.6 s.
 Before the fix described in [docs/os-lens.md](docs/os-lens.md), section 5, the same scripts crashed `scsynth` at exit
 in 229 of the 292 renders, every one whose synth contains `DelayN`. The impacts other than the pile are seeded and repeat exactly;
 the rolls, the pile, the cues (grade tones, bubbles, cracks) and the machines use the server's own noise and differ a

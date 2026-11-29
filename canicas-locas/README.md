@@ -157,9 +157,9 @@ sclang src/factory_bank.scd
 uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
 ```
 
-1. `marble_bank.scd` renders 276 files into `raw/`. It took about 40 s on an Apple M4.
+1. `marble_bank.scd` renders 276 files into `raw/`. It took about 35 s on an Apple M4.
 2. `finish.py` makes the bank in `out/` and writes `out/bank.json`.
-3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in a few seconds.
+3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in about 3 s.
 4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`, and again
    whenever you rerun `finish.py`, which writes `bank.json` afresh, without the machines.
 
@@ -192,8 +192,8 @@ strikes the bell), the cracks and the machines. The noise comes from unit genera
 samples, not the files' hashes: each raw render is a float WAV with a `PEAK` chunk that records the time
 it was written, so even identical samples make a slightly different file. (The 16-bit files in `out/`
 have no `PEAK` chunk.) The
-levels still agree: on 2026-11-28 a fresh build matched the original bank's file names and
-`bank.json`, RMS levels agreed within about 2 dB (the pile hits, whose knocks fall at random, within
+levels still agree: on 2026-11-28 a fresh build matched the original bank's file names and the
+structure of its `bank.json`, RMS levels agreed within about 2 dB (the pile hits, whose knocks fall at random, within
 4 dB), and the 180 impacts matched the original's waveforms
 closely (correlation 0.93 to 1.0) though not exactly, having been rendered on a different SuperCollider
 version and operating system. To make

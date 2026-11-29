@@ -197,8 +197,8 @@ folder before it starts `scsynth`: a folder of compiled SynthDefs and the binary
 
 `UniqueID` is a counter that starts at 1000 in **every** `sclang` process. Within one process every
 name is different, but four processes doing the same steps draw the same numbers: they all produced
-`sqdefs_..._1001` and the same `temp_oscscore` number. Each one overwrote the others' score file while their `scsynth` children were
-still reading it. We found two folders holding 35 and 36 SynthDefs where there should have been 32 (the engine built 32 at the time).
+`sqdefs_..._1001` and the same `temp_oscscore` number. Each one overwrote the others' score file, and the others' SynthDef folder, while their `scsynth`
+children were still reading them.
 
 The fix gives each name the process id (`thisProcess.pid`), which the OS guarantees is unique among
 running processes, and the engine passes its own score file name instead of letting `Score` pick

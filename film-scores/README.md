@@ -86,7 +86,7 @@ frames per second.
 
 Each script builds a `Score`, a list of time-stamped OSC commands, and calls `recordNRT`. That writes the
 commands to a binary score file and runs `scsynth -N` as a child process, which computes the audio as fast
-as the CPU allows (about a second per film on a recent Mac), writes the WAV and exits. When scsynth exits,
+as the CPU allows (one to two seconds per film on an Apple M4), writes the WAV and exits. When scsynth exits,
 `recordNRT` calls the script's action with scsynth's exit status, and the script exits with 0 if that status
 was 0 and 1 if not. sclang passes on only an ordinary exit status, and a process killed by a signal (a
 segmentation fault, say) has none, so on macOS and Linux each script runs scsynth under a one-line shell,

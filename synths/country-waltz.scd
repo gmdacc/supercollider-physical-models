@@ -84,8 +84,8 @@
 //   2026-11-28  Four bar labels left from a shorter draft now give the bars the code plays (1-63, 61-63, 64-65),
 //               and the band's comment sits above band. Comments only; the music is unchanged.
 //   2026-11-28  The kit row describes what the parts play (no cross-stick here; the hi-hat in eighths).
-//   2026-11-29  Comments checked line by line against the code; 14 corrected (bars, who plays where, the hops,
-//               the steel's intervals). The music is unchanged.
+//   2026-11-29  Comments checked line by line against the code and corrected where they disagreed (bars, who
+//               plays where, the hops, the steel's intervals). The music is unchanged.
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]

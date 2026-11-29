@@ -150,9 +150,8 @@
 //   2026-11-28  Renders run side by side: the SynthDef folder and the score file carry the process id. UniqueID
 //               starts at 1000 in every sclang, so two renders started in the same second had shared one
 //               folder and one score file (Score's own temp_oscscore<n>, the same n in every process) and
-//               overwrote each other mid-render. done now gets scsynth's exit status, and a render whose scsynth
-//               exits with an error says so instead of printing "rendered" (a crash still reaches done as 0
-//               unless tools/render.scd runs it). The audio is unchanged.
+//               overwrote each other mid-render. done now gets scsynth's exit status, and a failed render says so
+//               instead of printing "rendered". The audio is unchanged.
 //   2026-11-28  The flute comment: this model reaches the twelfth before the octave; a real flute usually
 //               reaches the octave first, so the comment no longer says "as a flute does".
 //   2026-11-28  Comments: the contact pulses are Env.sine's raised cosine (a Hann window), not a half sine as
@@ -160,12 +159,15 @@
 //   2026-11-28  The small hall's comment, which said its last steps twice, says them once.
 //   2026-11-28  The header: the feedback delay network is the cathedral only (the hall is FreeVerb2), and
 //               more pieces than the three quartets load this file. Comments: plate is the average spacing of
-//               the drawn modes where they are sparse (above that, overlap sets it), and the cathedral's Sabine
-//               volume is not ~sqNave's.
+//               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
 //   2026-11-28  The headroom comments no longer claim a -6 dBFS peak, which the final renders do not show.
 //   2026-11-28  bowChange's range includes the double bass's 0.28 s.
-//   2026-11-29  Comments checked line by line against the code; 14 corrected (what the code reads and plays, mode
-//               counts, ring times, where the eq and the loss filter apply, the sniff's physics). The sound is unchanged.
+//   2026-11-29  Comments checked line by line against the code and corrected where they disagreed (what the code
+//               reads and plays, mode counts, from 149 on the violin, ring times, where the eq and the loss filter
+//               apply, the sniff's physics). Two 2026-11-28 entries above need correcting too: done sees a crash
+//               as 0 unless tools/render.scd or tools/solo.scd runs scsynth under its shell (or a film score has
+//               set that up earlier in the IDE session), and plate is the spacing only where modes are sparse
+//               (above that, overlap sets it). The sound is unchanged.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -198,7 +200,7 @@ var chickenFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
 //             over maple comes to a mode every 42 Hz or so on the violin; the viola's and cello's are scaled by area.
 //   q         30. Woodhouse's model uses 50, typical published values run 30-50; the lower end rings less.
 //   overlap   above where modes overlap the ear cannot hear them apart, so spacing never falls below a mode per
-//             half a bandwidth (f / (2 q)). This keeps a body to 150-240 modes (240 on the double bass).
+//             half a bandwidth (f / (2 q)). This keeps a body to 149-240 modes (149 on the violin, 240 on the double bass).
 //   envelope  [Hz, dB] the power the body radiates, whatever the density and the decay: a resonator's energy
 //             goes as gain squared times its decay, so a mode's gain is the envelope times sqrt(spacing / t60).
 //             Set from the 17-mode body this replaced, measured, then lifted (see the History).

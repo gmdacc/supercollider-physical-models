@@ -27,6 +27,7 @@
 //               says. That is a level only, and each part's level is set by ear; the sound is unchanged.
 //   2026-11-29  Comments checked line by line against the code; 3 corrected (which strokes shorten their
 //               contact, the heads' modes, the cymbals' spacing). The sound is unchanged.
+//   2026-11-29  The hats' open hold is 0.45, as openHat plays it.
 
 (
 var ratios = [1, 1.594, 2.136, 2.296, 2.653, 2.918, 3.156, 3.5];                  // a membrane's modes over its lowest
@@ -85,7 +86,7 @@ var klank = { |m, x, scale = 1|
         Line.kr(0, 0, 0.3, doneAction: Done.freeSelf);
         Out.ar(out, Pan2.ar(LeakDC.ar(beam + rim + head) * level, pan));
     }),
-    // Hi-hats: two plates. hold: how open they are, as a scale on every decay (0.03 closed, 0.5 open). A foot's close is
+    // Hi-hats: two plates. hold: how open they are, as a scale on every decay (0.03 closed, 0.45 open). A foot's close is
     // the same plates clapping together, softer and lower.
     SynthDef(\sqHat, {
         var out = \out.ir(0), pan = \pan.ir(0), level = \level.ir(0.2), vel = \vel.ir(0.7);

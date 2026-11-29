@@ -7,7 +7,7 @@
 //
 // Run it from a terminal, in the canicas-locas folder, after marble_bank.scd and tools/finish.py:
 //
-//     sclang src/factory_bank.scd                        (writes raw_factory/*.wav, 192 kHz float)
+//     sclang src/factory_bank.scd                        (writes raw_factory/*.wav, 192 kHz float, and a manifest.txt)
 //     python3 tools/finish_factory.py raw_factory out    (adds the machines to out/bank.json)
 //
 // raw_factory/ is found beside src/, whatever folder you start it in. Nothing plays, and it quits sclang

@@ -126,7 +126,7 @@ was checked, by a script, to match its file and lines exactly.
 | `chickens` | `country-waltz` | hen, hen2, rooster, rival, lastWord, coos, feathers | -3.2 | -24.6 |
 | `night-sounds` | `coop-life` | surf, coqui, crickets | -5.8 | -22.1 |
 | `bells` | `bells` | the start of the demo (rendered whole with `~renderBells`) | -1.5 | -26.0 |
-| `struck-bars` | `bells-melody` | the start of the piece (rendered whole) | -1.6 | -20.0 |
+| `struck-bars` | `bells-melody` | the whole performance (rendered whole; the last ring is cut short) | -1.6 | -20.0 |
 | `gamelan` | `slendro-bars` | the start of the piece (rendered whole) | -1.5 | -20.9 |
 | `wind-chime` | `wind-chime` | a breeze (rendered whole with `~renderWind`, seeded) | -2.0 | -20.1 |
 

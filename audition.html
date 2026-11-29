@@ -446,7 +446,7 @@ const INSTRUMENTS = [
   "tryThis": {
    "file": "synths/country-waltz.scd",
    "href": "synths/country-waltz.scd",
-   "line": 569,
+   "line": 571,
    "text": "~sway.();                                        // the stereo sway off, or on again",
    "note": "From the Try-it section of country-waltz.scd. ~sway is the engine's, so it works in any string-engine piece: it switches each player's back-and-forth in the stereo field for the next performance or render."
   },
@@ -629,7 +629,7 @@ const INSTRUMENTS = [
   "ugens": [
    [
     "Klank",
-    "the body: the air mode, the peak near 100 Hz, then plate modes drawn about 9 Hz apart on average"
+    "the body: the air mode, the peak near 100 Hz, then plate modes drawn about 9 Hz apart on average, wider where modes would overlap"
    ],
    [
     "LocalIn / LocalOut, DelayC, OnePole",
@@ -920,7 +920,7 @@ const INSTRUMENTS = [
    "href": "synths/organ-passacaglia.scd",
    "line": 149,
    "text": "~ambience.();                                    // the cathedral's people on (off by default), or off again",
-   "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, coughs, sniffs) on, or off again. They are off by default."
+   "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, shuffles, coughs, sniffs, claps) on in live play, or off again. They are off by default; a render takes them with ~renderOrganPassacaglia.(ambience: true)."
   },
   "os": "A synth's control-rate inputs are worked out once per block, and with the engine's block size of 1 that is every sample. So a pipe reads everything but its key once, as it starts (`.ir`). With them at control rate, the organ passacaglia's climax rendered only 1.1-1.3 times faster than real time: too little headroom for live play.",
   "assumed": "The engine also has reed stops (\\sqReedPipe: Cromorne, Clarinette, Dulzian), but this piece's registration draws none of them, so the clip is flue pipes only. Measured: pipes speak D1 to D8 within about 2 cents.",
@@ -1868,7 +1868,7 @@ const INSTRUMENTS = [
    "parts": "",
    "start": 0.0,
    "length": 22.0,
-   "extra": "The opening of the whole piece, melody and counter-melody, levelled like the other clips.",
+   "extra": "The whole performance, melody and counter-melody (its last strike is at about 17 s); only the last ring is cut short and faded. Levelled like the other clips.",
    "cmd": "sclang tools/render.scd synths/bells-melody.scd bells-melody.wav"
   },
   "defs": [
@@ -2147,7 +2147,7 @@ const INSTRUMENTS = [
    ],
    [
     "speed",
-    "the wind, an Ornstein-Uhlenbeck process updated every 50 ms; strikes come at a rate ~ speed²"
+    "the wind, an Ornstein-Uhlenbeck process updated every 50 ms; strikes come at a rate ~ (speed + gust)²"
    ]
   ],
   "code": {

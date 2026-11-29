@@ -5,7 +5,7 @@
 //   I.   Adagio     bars 1-12    72 bpm   dawn and the hen; a flute sings the birds awake
 //   II.  Andante    bars 13-23   100 bpm  Old Red and the rival; a banjo rolls behind them
 //   III. Scherzo    bars 24-40   168 bpm  the fight, with timpani, and a roll into the knockout
-//   IV.  Finale     bars 41-65   63, then 116 bpm  the aftermath, then together; the organ comes in under them for the hen's last call
+//   IV.  Finale     bars 41-65   63, then 116 bpm  the aftermath, then together (the banjo rolls again from bar 49); the organ comes in under them for the hen's last call
 //
 // What it adds: desks of strings (the fiddles doubled, the second violins and violas tripled, the cellos doubled, each player a shade behind the last and to
 // the side), timpani, a flute, a banjo (the piece had been hinting at one: Greg: "am i hearing a banjo? that sounds great"; first the banjo-synth,
@@ -17,6 +17,7 @@
 //   2026-11-06  Created.
 //   2026-11-28  The true banjo is the default banjo (Greg: "I like both banjo's the true banjo should be default");
 //               ~symphonyBanjo = \banjoSynth brings back the earlier banjo-synth, at the same loudness.
+//   2026-11-28  The movements list says the banjo rolls in IV too, from bar 49, as the code has it.
 
 (
 var source = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]

@@ -160,7 +160,7 @@ uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py
 
 1. `marble_bank.scd` renders 276 sound files, and a `manifest.txt`, into `raw/`. It took about 35 s on an Apple M4.
 2. `finish.py` makes the bank in `out/` and writes `out/bank.json`.
-3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in about 3 s.
+3. `factory_bank.scd` renders the 16 machine files, and a `manifest.txt`, into `raw_factory/`, in about 3 s.
 4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`, and again
    whenever you rerun `finish.py`, which writes `bank.json` afresh, without the machines.
 
@@ -225,7 +225,7 @@ the noise repeatable, look up the `RandSeed` unit generator.
   first, with a line like `.../scsynth: line 1: 68852 Segmentation fault: 11  "$0" "$@"`. The line starts
   with `scsynth`'s path because `sh -c` takes the first word after its script as its own name (`$0`), and
   here that word is `scsynth`. "line 1" is the line of `sh`'s one-line script, 68852 is the id of the process
-  that crashed, and the rest is that line. Then the script prints `SCSYNTH_EXIT 139` and stops with exit
+  that crashed, then come the signal's name and that line. Then the script prints `SCSYNTH_EXIT 139` and stops with exit
   status 1. Afterwards delete `src/crash.scd` and run `sclang src/marble_bank.scd` again. The crashed run
   rewrote `raw/glass_felt_impact_v1_1.wav`, the first sound it renders (its audio is complete: the crash
   comes after the file is closed), but it left `raw/manifest.txt` empty.

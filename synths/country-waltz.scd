@@ -76,6 +76,8 @@
 //               it. Flute and timpani are gone; the second violin answers. The band's chops come down.
 //   2026-11-28  Two comments gave the hops as bars 13, 20, 29, 37 and 44; they land on 13, 20, 41, 57 and 64,
 //               as the code and the Bars list say. The music is unchanged.
+//   2026-11-28  Four bar labels left from a shorter draft now give the bars the code plays (1-63, 61-63, 64-65),
+//               and the band's comment sits above band. Comments only; the music is unchanged.
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
@@ -120,7 +122,6 @@ var figure = { |letter| grid[letter.asString.asSymbol] / 4 };                   
 // The singing lines' figures: a long ONE, a held second note entering off the beat, most with a sixteenth pick-up.
 var plainGrid = (a: [5, 3, 4], i: [6, 3, 3], j: [5, 4, 3]);                        // most bars: plain strokes
 var songs = (a: [5, 7], b: [5, 6, 1], c: [7, 4, 1], d: [6, 2, 3, 1], e: [5, 3, 3, 1], f: [7, 5], h: [5, 1, 5, 1]);
-// The band's figure for each of bars 1-43.
 // The dance: every bar's move, [move, first bar, last bar]. The hops land on 13, 20, 41, 57 and 64 (see hops).
 var dance = [[\sway, 1, 4], [\walk, 5, 6], [\dip, 7, 8], [\walk, 9, 10], [\spin, 11, 12], [\walk, 13, 16], [\spin, 17, 18], [\walk, 19, 21],
     [\dip, 22, 23], [\fight, 24, 40], [\sway, 41, 48], [\walk, 49, 50], [\spin, 51, 52], [\walk, 53, 54], [\dip, 55, 56], [\walk, 57, 58],
@@ -134,11 +135,12 @@ var spice = [4, 11, 19, 54, 58, 63];
 var scuffles = [[11, ["B5", "D6", "G6", "D6", "B5", "G6"]],
     [54, ["B5", "D6", "F#6", "D6", "B5", "F#6"]], [58, ["G5", "B5", "D6", "G6", "D6", "B6"]]];
 var plain = "aijaajiajiaaijjaiaijajaijiaajiajaijaiajiaja";
+// The band's figure for each of bars 1-63.
 var band = "abcb" ++ "adbe" ++ "cagb" ++ "ahbc" ++ "dbf" ++ "aebh" ++ "cadgb" ++ "abcdabcb" ++ "acbcabcd" ++ "acbe" ++ "achb" ++ "aecb" ++ "hadf" ++ "acb";
 
 // The bars where the second violin and viola hold a chord under the twins.
 var pads = [6, 7, 8, 10, 12, 21, 22, 23, 45, 46, 47, 48, 50, 55, 56, 58, 59, 60];
-// The chord of each bar 1-43: its bass root, third and fifth, and the notes the chopping parts share.
+// The chord of each bar 1-63: its bass root, third and fifth, and the notes the chopping parts share.
 var chord = (
     D: (bass: ["D2", "F#2", "A2"], high: ["F#4", "A4"], low: ["A3", "D4"], pad: (high: "F#4", low: "D4")),
     G: (bass: ["G2", "B2", "D3"], high: ["G4", "B4"], low: ["B3", "D4"], pad: (high: "G4", low: "B3")),
@@ -320,7 +322,7 @@ var fiddle =
 // The answers, in tight thirds: the second violin on top, the viola a pure third under it.
 var redA = phrase.([["F#4", "A4"], ["E4", "A4"], ["D4", "G4"], ["E4", "A4"]], "ebab", 0.6);                          // 13-16: Old Red
 var redB = phrase.([["F#4", "A4"], ["G4", "B4"], ["A4", "C#5"]], "bca", 0.66);                                       // 17-19
-var answer4 = phrase.([["A4", "C#5"], ["D5", "E5"], ["F#5", "F#5"]], "cba", 0.58);                                 // 41-43
+var answer4 = phrase.([["A4", "C#5"], ["D5", "E5"], ["F#5", "F#5"]], "cba", 0.58);                                 // 61-63
 
 // The fight: tremolo chords, stop-time hits, and in the aftermath nothing, then the held chords.
 var fightBar = { |bar, which|
@@ -362,7 +364,7 @@ var steel =
     ++ [cry.("A4", 3, 0.9), ["D5", 0.75, 0.72, \sl], ["D5", 2.25, 0.72, \hold], ["E5", 0.75, 0.72, \sl], ["E5", 2.25, 0.72, \hold],
         ["A5", 0.75, 0.74, \sl], ["A5", 2.25, 0.74, \hold]]                                // 45-48: it comes to her, and finds her note
     ++ beside.(["F#5", "E5", "G5", "A5", "A5", "F#5", "G5", "E5", "D5", "G5", "G5", "F#5", "A5", "A5", "A5"])   // 49-63: with his hen
-    ++ [["D6", 0.5, 0.85, \sl], ["D6", 5.5, 0.85, \hold, (vol: [0, 4.2])]];                // 44-45: it rides out the end
+    ++ [["D6", 0.5, 0.85, \sl], ["D6", 5.5, 0.85, \hold, (vol: [0, 4.2])]];                // 64-65: it rides out the end
 
 // The sixth under a note (5/3 or 8/5, all pure) for the steel's lower string. E has none in this scale, so it keeps its third.
 var sixth = { |name| if(name[0] == $E) { third.(name) } { ladder.clipAt(ladder.indexOfEqual(name) - 5) } };

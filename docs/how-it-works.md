@@ -83,6 +83,6 @@ tuning, so you can hear the difference.
   engine" (`src/partials.c`, `include/dmv/band.h`, `demos/demo_bells.c` and others). All belong to the original private
   project, which also has a synthesizer written in C that some of these pieces were ported from. They
   are not in this repository. `DMV-007`, for example, is the rule that a mix should sit under a noise colour's
-  spectral curve (brown, in every piece here).
+  spectral curve (brown, wherever a piece here applies it).
 - Everything uses SuperCollider's built-in unit generators: no third-party plugins (sc3-plugins) and no
   copied code.

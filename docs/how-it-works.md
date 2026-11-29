@@ -50,7 +50,8 @@ steadily. Open a quartet piece and look at its "Try it" section for lines that c
 | Ukulele, "banjo synth" | `ukulele.scd` | Karplus–Strong plucked strings (`Pluck`) into a small box |
 | Drum kit | `drum-kit.scd` | Kick, snare, brushes, hi-hat and crash, each from its own physics |
 | Chickens | `chickens.scd` | A syrinx buzz through two throat resonances |
-| Bells | `bells.scd`, `bells-melody.scd` | Exact inharmonic partials (hum, prime, tierce, quint...) |
+| Bells | `bells.scd` | Exact inharmonic partials (hum, prime, tierce, quint...) |
+| Struck bars | `bells-melody.scd` | A free metal bar's partials (1, 2.76, 5.40... times the pitch, from beam theory), through a chorus |
 | Gamelan bars | `slendro-bars.scd` | Pairs of bars tuned a few Hz apart, so they beat (*ombak*) |
 | Wind chime | `wind-chime.scd` | Free-free tubes, struck by a clapper that a random wind (an Ornstein–Uhlenbeck process) swings |
 
@@ -70,7 +71,7 @@ the Japanese *hirajoshi*, the Arabic *maqam Rast*, and the harmonic series. In m
   each file has a dated History at the top. The code was written by an AI coding assistant (Claude)
   under those directions, then rendered, measured and adjusted, one round at a time.
 - Comments mention decision records such as `DMV-007`, a measuring tool, `tools/listen.py`, and "the C
-  engine" (`src/partials.c`, `include/dmv/band.h` and others). All belong to the original private
+  engine" (`src/partials.c`, `include/dmv/band.h`, `demos/demo_bells.c` and others). All belong to the original private
   project, which also has a synthesizer written in C that some of these pieces were ported from. They
   are not in this repository. `DMV-007`, for example, is the rule that a mix should sit under a "brown
   noise" spectral curve.

@@ -30,6 +30,9 @@ History
   2026-11-28  After an independent review: scsynth's exit status is recorded and a nonzero one fails;
               a timeout stops sclang and its scsynth together and keeps the log; the WAV check no longer
               shares state between worker threads.
+  2026-11-28  After a second review: Ctrl-C stops every render and writes the results so far; --out may be
+              relative to wherever you run it; the newest Windows install is found by version number; the
+              total time is printed.
 """
 
 import sys
@@ -46,8 +49,10 @@ import math
 import os
 import shutil
 import signal
+import re
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -70,12 +75,30 @@ KINDS = {
     "bells": "live", "wind-chime": "live",
 }
 
+# The sclang processes now running, so Ctrl-C can stop them (and their scsynth) at once.
+RUNNING = set()
+RUNNING_LOCK = threading.Lock()
+STOPPING = threading.Event()
+
+
+def stop_tree(proc):
+    """Stop sclang and the scsynth it started."""
+    if os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)   # its process group: sclang and its scsynth
+        except (ProcessLookupError, PermissionError):
+            pass                                  # nothing left in the group
+    else:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+
 
 def find_sclang():
     if os.environ.get("SCLANG"):
         return os.environ["SCLANG"]
     candidates = ["/Applications/SuperCollider.app/Contents/MacOS/sclang"]
-    candidates += sorted(glob.glob(r"C:\Program Files\SuperCollider*\sclang.exe"), reverse=True)
+    # Newest version first, by number: 3.14.1 before 3.9.0.
+    version = lambda p: [int(n) for n in re.findall(r"\d+", Path(p).parent.name)]
+    candidates += sorted(glob.glob(r"C:\Program Files\SuperCollider*\sclang.exe"), key=version, reverse=True)
     for path in candidates:
         if Path(path).exists():
             return path
@@ -191,26 +214,30 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     out = out_dir / f"{name}.wav"
     cmd = [sclang] + (["-l", lang_conf] if lang_conf else []) + [str(RENDER_SCD), str(piece), str(out)]
     env = dict(os.environ, SC_RENDER_TIMEOUT=str(timeout))
+    if STOPPING.is_set():                         # Ctrl-C: do not start anything new
+        return {"piece": name, "kind": KINDS.get(name, "render"), "status": "not run (stopped)",
+                "problems": ["not run (stopped)"], "passed": False}
     t0 = time.time()
     # sclang starts scsynth as its own child. In a new process group (POSIX), a timeout can stop both.
     proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, errors="replace", start_new_session=(os.name == "posix"))
+    with RUNNING_LOCK:
+        RUNNING.add(proc)
     try:
         log, _ = proc.communicate(timeout=timeout + 30)
         code = proc.returncode
     except subprocess.TimeoutExpired:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)   # sclang and its scsynth together
-        else:
-            proc.kill()                           # on Windows its scsynth may need ending in Task Manager
-        log, _ = proc.communicate()
+        stop_tree(proc)
+        try:
+            log, _ = proc.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            log = ""
         log, code = (log or "") + f"\nrender_all.py: stopped after {timeout + 30} s\n", None
+    with RUNNING_LOCK:
+        RUNNING.discard(proc)
     if os.name == "posix":
         # sclang's own watchdog (TIMEOUT) exits without stopping the scsynth it started; end any straggler.
-        try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass                                  # nothing left in the group: the normal case
+        stop_tree(proc)
     (out_dir / f"{name}.log").write_text(log)
     status_lines = [l for l in log.splitlines()
                     if l.startswith(("DONE", "LIVE-ONLY", "LIBRARY", "ERROR", "TIMEOUT", "SCSYNTH_EXIT"))]
@@ -256,14 +283,16 @@ def main():
     if not sclang:
         print("sclang not found. Install SuperCollider (https://supercollider.github.io) or set SCLANG.")
         return 2
-    out_dir = Path(args.out)
+    # Absolute, because sclang runs from the repository's folder and Python from yours.
+    out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     print(f"sclang: {sclang}\nwriting to: {out_dir}\n")
 
     expected = json.loads(EXPECTED.read_text())["pieces"] if EXPECTED.exists() else {}
-    results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n for n in names}
+    results, interrupted, t0 = [], False, time.time()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs))
+    futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n for n in names}
+    try:
         for f in concurrent.futures.as_completed(futures):
             r = f.result()
             results.append(r)
@@ -271,12 +300,23 @@ def main():
             levels = f'  {a["seconds"]:6.1f} s  peak {a.get("peak_dbfs")} dBFS' if a else ""
             mark = "PASS" if r["passed"] else "FAIL"
             print(f'{mark}  {r["piece"]:22} {r["kind"]:8}{levels}  {"; ".join(r["problems"])}')
+    except KeyboardInterrupt:
+        interrupted = True
+        STOPPING.set()
+        print("\nstopping: ending the renders that are running")
+        with RUNNING_LOCK:
+            for proc in list(RUNNING):
+                stop_tree(proc)
+    pool.shutdown(wait=not interrupted, cancel_futures=interrupted)
     results.sort(key=lambda r: r["piece"])
     (out_dir / "results.json").write_text(json.dumps(results, indent=2))
     failed = [r["piece"] for r in results if not r["passed"]]
-    print(f'\n{len(results) - len(failed)} of {len(results)} passed; details in {out_dir / "results.json"}')
+    print(f'\n{len(results) - len(failed)} of {len(results)} passed in {time.time() - t0:.0f} s; '
+          f'details in {out_dir / "results.json"}')
     if np is None:
         print("numpy is not installed, so levels were not checked:  uv run --with numpy tools/render_all.py")
+    if interrupted:
+        return 130
     return 1 if failed else 0
 
 

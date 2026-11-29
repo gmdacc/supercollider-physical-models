@@ -11,7 +11,8 @@ cleaned up so you can **listen first, then read the code, then render it yoursel
 ## Listen first
 
 The [`renders/`](renders/) folder has every piece as an MP3, rendered from the code in this
-repository. Click a file, then **View raw** (your browser plays it) or **Download**.
+repository. Click a file, then **Download**, and open it in any music player. (You can also clone or
+download the whole repository and play them from the `renders/` folder.)
 
 | Piece | File | What to listen for |
 |---|---|---|
@@ -27,7 +28,7 @@ repository. Click a file, then **View raw** (your browser plays it) or **Downloa
 | The double bass, then the cello | [double-bass.mp3](renders/double-bass.mp3) · [source](synths/double-bass.scd) | 0:55 · An audition: the same lines on two modelled instruments. |
 | The true banjo, then banjo-synth | [banjo-roll.mp3](renders/banjo-roll.mp3) · [source](synths/banjo-roll.scd) | 0:46 · A modelled banjo (a string on a drum head), then a simpler plucked-string synth. Can you hear what the physics adds? |
 | Ombak, slendro bars | [slendro-bars.mp3](renders/slendro-bars.mp3) · [source](synths/slendro-bars.scd) | 1:40 · Gamelan bars in pairs tuned a few Hz apart, so every note beats. |
-| Bells melody | [bells-melody.mp3](renders/bells-melody.mp3) · [source](synths/bells-melody.scd) | 0:24 · Bells built from their exact inharmonic partials, with a counter-melody. |
+| Bells melody | [bells-melody.mp3](renders/bells-melody.mp3) · [source](synths/bells-melody.scd) | 0:24 · A melody on struck metal bars (a free bar's partials are 1, 2.76, 5.40... times its pitch), with a chorus and a counter-melody. |
 
 Two more pieces, `synths/bells.scd` and `synths/wind-chime.scd`, play only live: open them in the IDE.
 
@@ -59,16 +60,20 @@ temp-file race we hit while preparing this repository.
 
 ## Run it yourself
 
-1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads> (macOS,
-   Windows or Linux). Nothing else is needed: no quarks and no extra plugins (sc3-plugins).
+1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads>. macOS and
+   Windows have installers. On Linux, your distribution's package may be older; these pieces use only
+   SuperCollider's core classes, so a recent 3.x should work, but only 3.14.1 was tested. Nothing else is
+   needed: no quarks and no extra plugins (sc3-plugins).
 2. Open a piece, for example `synths/string-quartet.scd`, in the SuperCollider IDE. Each file
    starts with instructions. Usually you click inside the big `( ... )` block, press
    Cmd-Return (Ctrl-Enter on Windows and Linux), then run the lines in its "Try it" section one at a
    time. The pieces find the engine beside them, so keep the `synths/` folder together.
-3. To make a WAV file instead of playing live, run `~render.()` from the "Try it" section. It writes
-   to your Desktop (`~/Desktop/<piece>.wav`). If you have no Desktop folder, name the file yourself:
-   `~render.("~/string-quartet.wav")`. Or render from a terminal, from the repository's top folder,
-   with no sound card involved:
+3. To make a WAV file instead of playing live, run the render line from the piece's "Try it" section:
+   `~render.()` in most pieces, `~renderMelody.()` in `bells-melody.scd`, `~renderOmbak.()` in
+   `slendro-bars.scd`. It writes to your Desktop and prints the file's name (named after the piece, so
+   `country-waltz.scd` writes `hawaiian-country-waltz.wav`). With no Desktop folder, name the file
+   yourself: `~render.("~/string-quartet.wav")`, or `~renderMelody.(nil, "~/bells.wav")` for the bar
+   pieces. Or render from a terminal, from the repository's top folder, with no sound card involved:
 
    ```bash
    sclang tools/render.scd synths/string-quartet.scd string-quartet.wav
@@ -102,7 +107,7 @@ temp-file race we hit while preparing this repository.
   [VERIFY.md](VERIFY.md)). If live play stutters, render to a file instead with `~render.()`.
 - **The first live boot may click** as the speakers open. Turn the volume down before your first `~quartet.()`.
 - Comments mention decision records (`DMV-007` and so on), a tool called `tools/listen.py`, and "the C engine"
-  (`src/*.c`, `include/dmv/*.h`). All belong to the original private project, which also has a synthesizer
+  (`src/*.c`, `include/dmv/*.h`, `demos/*.c`). All belong to the original private project, which also has a synthesizer
   written in C, and are not in this repository. Each comment states the rule it cites, so you can follow the
   code without them; [docs/how-it-works.md](docs/how-it-works.md) explains.
 - sclang keeps the temporary score files and SynthDef folders that renders create, in its temp folder

@@ -1,5 +1,5 @@
 {
-  "_about": "Lengths verified on 2026-11-28 (three passes: SuperCollider 3.14.1 twice, and 3.14.1 with the plugin-unload fix). tools/render_all.py flags a render whose length is off by more than the tolerance. coop-moonlight draws new random hops on every load, so its length varies from render to render by design.",
+  "_about": "Lengths verified on 2026-11-28 over four passes (SuperCollider 3.14.1, and 3.14.1 with the plugin-unload fix). tools/render_all.py flags a render whose length is off by more than the tolerance. coop-moonlight draws new random hops on every load, so its length varies from render to render by design.",
   "pieces": {
     "banjo-roll": {
       "seconds": 45.5,

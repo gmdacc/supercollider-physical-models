@@ -22,10 +22,17 @@
 // Exit status: 0 rendered and scsynth exited cleanly (for a live-only piece or a library: compiled);
 // 1 failed, including a render whose scsynth exited with an error (it prints SCSYNTH_EXIT n); 2 bad usage.
 //
+// Seeing a crash. sclang tells a render's done function only the child's exit status (WEXITSTATUS). A
+// process killed by a signal, a segmentation fault for example, has no exit status, and sclang reports 0.
+// So on macOS and Linux this script runs scsynth under a one-line POSIX shell, sh -c '"$0" "$@"; exit $?',
+// which turns death by signal n into an ordinary exit status of 128 + n: a segfault becomes 139.
+//
 // History
 //   2026-11-28  Created for the student repository (Claude, for Greg).
 //   2026-11-28  scsynth's exit status decides the result; Windows line endings are accepted; a render
 //               function that never loaded is an error at once instead of a wait for the watchdog.
+//   2026-11-28  scsynth runs under a POSIX shell so that a crash reaches done as 139 instead of 0; the output
+//               must be a .wav (the script deletes an old one first).
 
 (
 var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
@@ -51,6 +58,7 @@ if(piece.isNil) {
     out = (argv[1] ? (name ++ ".wav")).standardizePath;
     // A relative path is taken from the folder sclang was started in.
     if((out.beginsWith("/") or: { out.size > 1 and: { out[1] == $: } }).not) { out = File.getcwd +/+ out };
+    if(out.toLower.endsWith(".wav").not) { finish.(2, "the output must be a .wav file, not %".format(out)) };
 
     // The setup block: from the first line that is just "(" to the next line that is just ")".
     // A Windows checkout may have CRLF line endings; the block markers below are found on LF.
@@ -67,6 +75,12 @@ if(piece.isNil) {
         } {
             "COMPILED %".format(name).postln;
             s = ();                                     // the stand-in server: nothing boots
+            // scsynth under a POSIX shell, so a crash reaches us as 128 + the signal (see the top of the file).
+            if(thisProcess.platform.name != \windows) {
+                var program = Score.program;
+                if(program.beginsWith("exec ")) { program = program.drop(5) };
+                Score.program = "/bin/sh -c '\"$0\" \"$@\"; exit $?' " ++ program;
+            };
             thisProcess.nowExecutingPath = piece;       // so the piece finds its neighbours, as in the IDE
             t0 = Main.elapsedTime;
 

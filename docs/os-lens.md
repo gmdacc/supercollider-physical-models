@@ -55,11 +55,14 @@ a CPU scheduler: a shorter quantum gives finer-grained response, and you pay the
 more often. [VERIFY.md](../VERIFY.md)'s Speed column gives a feel for the cost. It is not a controlled
 experiment: the pieces are different workloads, and the times include a second or so of `sclang`
 start-up. Still, the bell and gamelan pieces (default block size) render about 16 times faster than
-they play, the string quartets about 1.3 times, and the full-forces symphony only 0.58 times, *slower*
+they play, the string quartets 1.3 to 1.7 times, and the full-forces symphony only 0.58 times, *slower*
 than real time. Offline that only means waiting. Live, a sound card asking for a buffer every 11.6 ms
-would not get it, and you would hear dropouts. The last exercise below is the controlled version. `scsynth` computes on one audio thread, so a faster CPU helps and more cores do not.
-Splitting the work across servers or threads does, which is what SuperCollider's other server,
-`supernova`, does with parallel groups.
+would not get it, and you would hear dropouts. The last exercise below is the controlled version.
+
+One `scsynth` computes all its synths on a single audio thread, so a faster core helps it and extra
+cores do not. To use more cores, the work itself has to be divided: across several servers, or across
+threads inside one server, which is what SuperCollider's other server, `supernova`, does with its
+parallel groups.
 
 **Timestamps absorb jitter.** `sclang` runs on an ordinary thread, so the OS can wake it a few
 milliseconds late. The live player (`~quartet` in `string-engine.scd`) therefore sends each event
@@ -77,8 +80,9 @@ and a batch job.
 Every piece here builds its event list once (`~quartetScore`) and hands it to one of two
 "schedulers": the live `Routine` that waits and sends bundles, or `~render`, which writes the whole
 list into a `Score` and runs `scsynth -N` as a **child process** (`Score.recordNRT`). The language
-waits for the child to exit and then runs a callback. `tools/render.scd` uses that callback to know
-when the WAV is finished.
+waits for the child to exit and then runs a callback with the child's exit status. `tools/render.scd`
+uses that callback to know when the WAV is finished and whether `scsynth` ended cleanly. There is a
+catch, in section 5.
 
 ## 4. Memory: no malloc on the audio thread
 
@@ -98,7 +102,8 @@ libraries, including a destructor that some unit generators need called when the
 
 SuperCollider 3.14.1, the current release, shuts down in the wrong order. In
 `server/scsynth/SC_World.cpp`, `World_Cleanup()` unloads every plugin (`dlclose`) **before** it
-frees the remaining nodes. The fix, abridged (the end-of-line comments are ours):
+frees the remaining nodes, and, in real-time mode, before the audio driver has stopped. The fix,
+abridged (the end-of-line comments are ours):
 
 ```diff
  void World_Cleanup(World* world, bool unload_plugins) {
@@ -115,13 +120,21 @@ frees the remaining nodes. The fix, abridged (the end-of-line comments are ours)
 +        deinitialize_library();
 ```
 
-If any synth is still running at shutdown and one of its unit generators has a destructor
-(`Limiter`, `DelayN`, `CombL`, FFT units...), `Group_DeleteAll` calls a function pointer into a
-library that is no longer mapped. The process takes **SIGSEGV**, signal 11. A shell reports that
-as exit status 139 (128 + 11), and Python's `subprocess` as -11. The fix (commit `d183d9c0b`,
-upstream issue [supercollider#7837](https://github.com/supercollider/supercollider/issues/7837))
-just moves the unload after the node teardown. It is on SuperCollider's `develop` branch and will
-ship in 3.15. It was not backported to 3.14.
+There are two ways to fall into the hole, both calls through a pointer into a library that is no
+longer mapped:
+
+- **Freeing.** A synth still running at shutdown is freed after the unload. If one of its unit
+  generators has a destructor (`Limiter`, `DelayN`, `CombL`, FFT units...), `Group_DeleteAll` calls it.
+- **Computing.** In real time the audio driver is still running after the unload, so the audio thread
+  can call the calculation function of any running unit generator.
+
+Either way the process takes **SIGSEGV**, signal 11. A shell reports that as exit status 139
+(128 + 11), and Python's `subprocess` as -11. The fix moves the unload after the node teardown and
+the driver stop. It went into SuperCollider's `develop` branch in
+[pull request #7360](https://github.com/supercollider/supercollider/pull/7360) (commit `5076833`,
+February 2026) and will ship in 3.15. A request to backport it to 3.14
+([#7837](https://github.com/supercollider/supercollider/issues/7837)) was declined: the project does not
+backport fixes to older minor versions.
 
 Lessons that carry over to any system:
 
@@ -131,14 +144,22 @@ Lessons that carry over to any system:
 - **A crash at exit is still a crash.** The audio may already be complete on disk when the process
   dies, but any program that checks the exit status (a build system, a test runner, a Python
   wrapper) will report failure.
-- **Exit statuses encode signals.** Learn to read 139 and -11 as "segmentation fault".
+- **Exit statuses encode signals, if someone asks.** Learn to read 139 and -11 as "segmentation
+  fault". But look at *how* the status is collected. POSIX `waitpid` reports a normal exit
+  (`WIFEXITED`, with `WEXITSTATUS`) and death by a signal (`WIFSIGNALED`, with `WTERMSIG`) separately.
+  sclang's `unixCmd`, which `Score.recordNRT` uses, passes its callback only `WEXITSTATUS`, which for a
+  process killed by a signal is 0. A segfaulting `scsynth` would look like a clean exit. So
+  `tools/render.scd` runs `scsynth` under a one-line shell, `sh -c '"$0" "$@"; exit $?'`. The shell
+  sees the signal, turns it into the ordinary status 128 + 11 = 139, and exits with that. Read the top of
+  `tools/render.scd`.
 
 **What it means for this repository.** The offline renders never hit the bug: every score here ends
 by freeing all its nodes 10 ms before the end (`[\g_freeAll, 0]` in `~quartetScore`, in
 `synths/string-engine.scd`), so by the time `scsynth` cleans up there is no synth left whose
 destructor could be called. A defensive habit turned out to work around a bug nobody knew about
-when it was written. Live play is different. If you quit the server (`s.quit`, or closing the IDE)
-while a piece is still sounding, 3.14.1 can still crash on the way out. It is harmless, since the
+when it was written. (In this offline mode the WAV is also closed before the cleanup, so even a crash
+there would leave complete audio.) Live play is different. If you quit the server (`s.quit`, or closing
+the IDE) while a piece is still sounding, 3.14.1 can crash on the way out. It is harmless, since the
 server was exiting anyway. [VERIFY.md](../VERIFY.md) has the exit status of every render, on the
 stock 3.14.1 `scsynth` and on a build with the fix.
 
@@ -176,8 +197,9 @@ Lessons:
 
 ## Try it
 
-- Run `python3 tools/render_all.py --jobs 1` and then `--jobs 4`. Each render is one `scsynth`
-  process, single-threaded. How does the total time scale with the number of cores?
+- Run `python3 tools/render_all.py --jobs 1` and then `--jobs 4` (it prints the total time at the end).
+  Each render is one `scsynth` process, single-threaded. How does the total time scale with the
+  number of cores?
 - In `tools/render_all.py`, find where the exit status of each `sclang` child is collected, and
   what happens when a child runs past its time limit.
 - The controlled experiment: in `synths/string-engine.scd`, find `~render` and its line

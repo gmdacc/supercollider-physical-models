@@ -26,7 +26,7 @@
 //                 and the landing is the biggest ONE around. Each player decides at each hop, "if they wish": a 0.8
 //                 chance, drawn when this file is loaded, so every load is a different performance.
 //   Call and      the fiddle calls a phrase, the viola or the second violin answers it. Where the tune falls, the answer rises. The
-//   response      hops fall where a call and its answer end, bars 13, 20, 29, 37 and 44: 7, 9, 8 and 7 bars apart.
+//   response      hops land on bars 13, 20, 41, 57 and 64 (see hops, and the Bars list below).
 //   The kit       (drum-kit.scd) kick on the ONE; brushes, then cross-stick, on the figure; the hi-hat in sixteenths after it.
 //
 // The two-step's quick, quick, slow, slow would fit two bars of three, but its first slow crosses the bar line, and the ONE
@@ -74,6 +74,8 @@
 //   2026-11-06  A real lead (Greg: "still no lead", "make the violin the lead. it is currently in unison with the viola", "or is
 //               that a flute? everything needs to be strings"). The fiddle takes the centre and long notes, and nothing doubles
 //               it. Flute and timpani are gone; the second violin answers. The band's chops come down.
+//   2026-11-28  Two comments gave the hops as bars 13, 20, 29, 37 and 44; they land on 13, 20, 41, 57 and 64,
+//               as the code and the Bars list say. The music is unchanged.
 
 (
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
@@ -119,7 +121,7 @@ var figure = { |letter| grid[letter.asString.asSymbol] / 4 };                   
 var plainGrid = (a: [5, 3, 4], i: [6, 3, 3], j: [5, 4, 3]);                        // most bars: plain strokes
 var songs = (a: [5, 7], b: [5, 6, 1], c: [7, 4, 1], d: [6, 2, 3, 1], e: [5, 3, 3, 1], f: [7, 5], h: [5, 1, 5, 1]);
 // The band's figure for each of bars 1-43.
-// The dance: every bar's move, [move, first bar, last bar]. The hops land on 13, 20, 29, 37 and 44.
+// The dance: every bar's move, [move, first bar, last bar]. The hops land on 13, 20, 41, 57 and 64 (see hops).
 var dance = [[\sway, 1, 4], [\walk, 5, 6], [\dip, 7, 8], [\walk, 9, 10], [\spin, 11, 12], [\walk, 13, 16], [\spin, 17, 18], [\walk, 19, 21],
     [\dip, 22, 23], [\fight, 24, 40], [\sway, 41, 48], [\walk, 49, 50], [\spin, 51, 52], [\walk, 53, 54], [\dip, 55, 56], [\walk, 57, 58],
     [\dip, 59, 60], [\spin, 61, 62], [\walk, 63, 63], [\pose, 64, 65]];

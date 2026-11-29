@@ -65,9 +65,10 @@
 //   2026-11-28  The action that runs when scsynth exits has its own try, like the film scripts'.
 //   2026-11-28  The contact comment describes the pulse the code makes (a raised cosine) and its small
 //               impulse offset; the sound is unchanged.
-//   2026-11-28  The mode-reduction comment gives each plate's mode count: only steel and glass have more
-//               than nModes, so wood (and felt over it) keeps all 38.
+//   2026-11-28  The mode-reduction comment gives each plate's mode count: only the steel plate (bare or under
+//               rubber) and glass have more than nModes, so wood (and felt over it) keeps all 38.
 //   2026-11-28  RENDERING says "under a minute": the renders took 33-35 s on an Apple M4.
+//   2026-11-28  The pile's click comment gives the gain the code applies (x 60, about 36 dB), not 26 dB.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -240,7 +241,7 @@ Routine { {
                     var click = 2.0e-4 * (d0 / 2).cubed / h[\m];
                     thisThread.randSeed = (mk ++ sk ++ vi ++ vr).hash;
                     if (sf[\pile] == true) {
-                        args = [\t, h[\t], \fmax, fmax, \click, click * 60, \pile, 1,   // pile clink level: assumed (raised 26 dB so a bin of marbles sits with the ramps; not measured)
+                        args = [\t, h[\t], \fmax, fmax, \click, click * 60, \pile, 1,   // pile clink level: assumed (x 60, about 36 dB up, so a bin of marbles sits with the ramps; not measured)
                             \freqs, 1000 ! nModes, \amps, 0 ! nModes, \t60s, 0.01 ! nModes];
                         dur = 0.25;
                     } {

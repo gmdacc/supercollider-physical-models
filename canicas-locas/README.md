@@ -158,7 +158,7 @@ sclang src/factory_bank.scd
 uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
 ```
 
-1. `marble_bank.scd` renders 276 files into `raw/`. It took about 35 s on an Apple M4.
+1. `marble_bank.scd` renders 276 sound files, and a `manifest.txt`, into `raw/`. It took about 35 s on an Apple M4.
 2. `finish.py` makes the bank in `out/` and writes `out/bank.json`.
 3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in about 3 s.
 4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`, and again

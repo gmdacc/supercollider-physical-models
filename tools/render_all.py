@@ -13,7 +13,8 @@ then reads the WAV back and measures it: length, peak and RMS level, clipped sam
 it is silence, and whether any sample is NaN or infinite. A piece passes when it rendered and the
 audio is plausible: the expected length, a finished header, some sound, no clipping, no NaN, not mostly silence.
 
-Level checks need numpy. Without it you still get the renders, and their lengths and headers are checked:
+Level checks need numpy. Without it you still get the renders, and their lengths and headers are checked.
+To get numpy for one run:
     uv run --with numpy tools/render_all.py
 On Windows use py instead of python3:  py tools\render_all.py
 

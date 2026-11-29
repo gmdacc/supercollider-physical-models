@@ -16,8 +16,8 @@
 // (\rt60Low, 9) changes it while it plays. The hall is SuperCollider's FreeVerb2.
 //
 // Headroom: the room's output is scaled by master, then passes a limiter at -1 dBFS that only
-// guards: it acts only on a peak that would otherwise clip. A performance's peaks vary by several
-// dB from one run to the next (the rosin's grain, the players' timing), and a timpani stroke at
+// guards: it acts only on a peak that would otherwise clip. A performance's peaks vary by a dB or
+// so from one run to the next (the rosin's grain, the players' timing), and a timpani stroke at
 // fortissimo peaks about 13 dB above its own loudness. So each piece sets master to leave several
 // dB of headroom, and the limiter should never act.
 // ~sqRoomSet.(\master, 0.6) changes it while it plays.

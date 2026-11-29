@@ -51,8 +51,9 @@ windows below -60 dBFS; a render fails above 50%. Pieces with pauses and long ri
 beside it. **Speed** is seconds of audio per second of render time: above 1× is faster than real time. Read it as how
 heavy each piece is, not as a controlled experiment: the pieces are different workloads, and about a second of each
 time is `sclang` starting up. The string engine runs at a block size of 1, so its heavier pieces come close to real
-time or below it. Played live with `~quartet`, a piece below 1× cannot keep up with the sound card
-([docs/os-lens.md](docs/os-lens.md), section 2). Live play was not tested here.
+time or below it. Played live with `~quartet`, a piece below 1× could not keep up with the sound card
+([docs/os-lens.md](docs/os-lens.md), section 2), but these speeds were measured with three other renders running;
+no piece was timed alone, and live play was not tested here.
 
 The libraries load with the engine, in both passes, with no `ERROR:` line in the log: `string-engine`, `mix`, `drum-kit`, `banjo`, `chickens`, `pedal-steel`, `ukulele`.
 
@@ -87,9 +88,10 @@ the bank's original demo; no script for it survives, so it cannot be rebuilt exa
 ## The audition's solo clips (`renders/instruments/`)
 
 The first fifteen clips were rendered with `tools/solo.scd` (only the named parts, in the piece's own room; every `scsynth` exited 0); the last four are cut from the pieces' own renders. Each was then
-cut to 16-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and levelled for listening: about -20 dBFS RMS over the parts where the
-instrument sounds, with peaks kept near -1.5 dBFS at most (the ukulele reaches -1.4). So a clip with pauses or sharp attacks measures lower over
-its whole length (the table), and loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
+cut to 13-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and levelled for listening: about -20 dBFS RMS over the parts where the
+instrument sounds, with peaks kept near -1.5 dBFS at most (the ukulele reaches -1.4). So a clip with pauses measures lower over its whole length, and where the peak limit
+held the gain (sharp attacks: the ukulele, the drum kit, the timpani, the bells) even the sounding part sits
+2 to 4 dB under -20 dBFS; the ukulele's, about -24. Loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
 was checked, by a script, to match its file and lines exactly.
 
 | Clip | From | Parts | Peak dBFS | RMS dBFS |
@@ -106,7 +108,7 @@ was checked, by a script, to match its file and lines exactly.
 | `banjo-synth` | `banjo-roll` | synth | -1.6 | -20.7 |
 | `timpani` | `string-quartet` | timpA, timpD | -1.5 | -22.6 |
 | `drum-kit` | `country-waltz` | kick, hat, crash, hand | -1.5 | -24.0 |
-| `coop-bell` | `coop-life` | bells | -2.4 | -21.8 |
+| `coop-bell` | `coop-life` | bells | -2.4 | -21.1 |
 | `chickens` | `country-waltz` | hen, hen2, rooster, rival, lastWord, coos, feathers | -3.2 | -24.6 |
 | `night-sounds` | `coop-life` | surf, coqui, crickets | -5.8 | -22.1 |
 | `bells` | `bells` | the start of the demo (rendered whole with `~renderBells`) | -1.5 | -26.0 |

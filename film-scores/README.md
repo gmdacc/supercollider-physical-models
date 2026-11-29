@@ -29,7 +29,7 @@ The two films share six SynthDefs, written at the top of
 
 | SynthDef | Bus | What it is |
 |---|---|---|
-| `ugBed` | atmosphere | A low hum: two sines a hair apart, so they beat slowly, over band-passed pink noise (room tone), with optional high rain hiss. |
+| `ugBed` | atmosphere | A low hum: two sines a hair apart, one in each channel, so they beat slowly when left and right mix (on speakers, not on headphones), over band-passed pink noise (room tone), with optional high rain hiss. |
 | `ugBell` | music | A struck bar. Four modes at 1, 2.756, 5.404 and 8.933 times the pitch, the partials of a free bar, each made of two sines 0.1% apart so the note shimmers. Higher modes die sooner. |
 | `ugPluck` | music | A plucked string: SuperCollider's `Pluck`, a burst of noise circulating in a delay line tuned to the pitch (Karplus-Strong). |
 | `ugServo` | effects | A small motor: a sine gliding down while a 35 Hz sine wobbles its phase, plus band-passed noise. |
@@ -38,8 +38,8 @@ The two films share six SynthDefs, written at the top of
 
 The bell motifs use five notes 240 cents apart, which divide the octave into five equal steps, a
 scale close to the Javanese slendro of [slendro-bars.scd](../synths/slendro-bars.scd). It starts on D4,
-293.66 Hz, and some motif notes drop an octave. A few bells step outside it: episode two opens on D4, A4,
-D5 and F4 (its D5, 586.33 Hz, is about 3 cents flat), and both films end on D4 followed by a bell 3 %
+293.66 Hz, and some motif notes drop an octave. A few bells step outside it: episode two opens on D4 (the root), then A4,
+D5 and F4, which are not in the scale (and its D5, 586.33 Hz, is about 3 cents flat), and both films end on D4 followed by a bell 3 %
 sharp of it, about half a semitone. The plucks use notes of their own: D2 (73.4 Hz), the scale's root two
 octaves down, with its just fifth (A2, about 110 Hz) and its just major third (F♯2, about 91.7 Hz), and in
 two scenes of episode two the octave D3 (146.8 Hz) as well.
@@ -170,7 +170,7 @@ the interpreter running (there is no watchdog there), though only the terminal r
 scripts were tested on macOS only.
 
 Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (about 17 MB
-for a clip, 94 MB for The Unplanned Upgrade, 297 MB for episode two), the score file `<name>_<process id>_<n>.osc`,
+for the horror cut and 16 MB for the comedy cut, 94 MB for The Unplanned Upgrade, 297 MB for episode two), the score file `<name>_<process id>_<n>.osc`,
 and the music mix. Delete `audio/` when you are done.
 
 ### How music_mix.py makes the stereo mix

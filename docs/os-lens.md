@@ -42,7 +42,7 @@ spaces, separate audio threads and separate settings. The next section explains 
 The sound card does not wait. Every few milliseconds it asks `scsynth` for the next buffer of
 samples, through a callback on a high-priority audio thread. With a 512-sample hardware buffer at
 44.1 kHz the deadline is 512 / 44100 = 11.6 ms. Miss it and you hear a click or a gap (an *xrun*).
-That is a hard real-time constraint inside a general-purpose OS that was never designed to
+The deadline is hard, but the OS gives only soft guarantees: a general-purpose OS was never designed to
 guarantee one, which is why audio threads run at raised priority.
 
 Inside each callback, `scsynth` computes audio in **blocks** (64 samples by default): for each
@@ -60,8 +60,9 @@ experiment: the pieces are different workloads, and the times include a second o
 start-up, and the numbers change from run to run with what else the machine is doing. Still, in the final pass
 the bell, bar, gamelan and wind-chime pieces (default block size) rendered 18 to 41 times faster than they play,
 the string quartets 1.4 to 2.1 times, and the full-forces symphony only 0.77 times, *slower*
-than real time. Offline that only means waiting. Live, a sound card asking for a buffer every 11.6 ms
-would not get it, and you would hear dropouts. The last exercise below is the controlled version.
+than real time. (That figure was measured with three other renders beside it on a fanless laptop; the piece
+alone was not timed.) Offline that only means waiting. Live, a piece that cannot keep up would miss the sound
+card's buffer every 11.6 ms, and you would hear dropouts. The last exercise below is the controlled version.
 
 One `scsynth` computes all its synths on a single audio thread, so a faster core helps it and extra
 cores do not. To use more cores, the work itself has to be divided: across several servers, or across
@@ -133,13 +134,14 @@ longer mapped:
 - **Computing.** In real time the audio driver is still running after the unload, so the audio thread
   can call the calculation function of any running unit generator.
 
-Either way the process takes **SIGSEGV**, signal 11. A shell reports that as exit status 139
+Either way the process usually takes **SIGSEGV**, signal 11 (one of the marble bank's renders took SIGBUS,
+signal 10 on macOS, instead: same bug, a different kind of bad address). A shell reports that as exit status 139
 (128 + 11), and Python's `subprocess` as -11. The fix moves the unload after the node teardown and
 the driver stop. It went into SuperCollider's `develop` branch in
 [pull request #7360](https://github.com/supercollider/supercollider/pull/7360) (commit `5076833`,
 February 2026) and is expected to ship in 3.15. A request to backport it to 3.14
-([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: the maintainer
-explained that the project generally does not backport fixes to older minor versions, with 3.15 close.
+([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: a core developer
+replied that the project generally does not backport fixes to older minor versions, with 3.15 close.
 The fix's own commit on the pull request's branch is `d183d9c`.
 
 Lessons that carry over to any system:
@@ -250,8 +252,9 @@ divided by the number of workers: makespan >= max(longest job, total / workers).
 Measured on this repository: all 22 files, `--jobs 4`, on an Apple M4 MacBook Air (4 performance and 6
 efficiency cores, no fan), four runs in a row. Every job's time is in
 [docs/data/spool-runs.csv](data/spool-runs.csv), so you can redo the arithmetic. (The priorities in
-`expected-lengths.json` were later taken from run 4; replays with the times of any of the four runs give the
-longest-first runs the same order and the same makespans, so the comparison stands.)
+`expected-lengths.json` were later taken from run 4; replays with the times of any of the four runs order the
+middle of the queue a little differently, but give the longest-first runs the same makespans, so the comparison
+stands.)
 
 | Run | Order | The machine | Makespan | Total job time | Bound | Over the bound |
 |---|---|---|---:|---:|---:|---:|
@@ -281,8 +284,8 @@ What it shows, with one run per order in each condition, so treat it as a demons
   general; LPT is a greedy heuristic, guaranteed to be within a factor 4/3 - 1/(3m) of the best (Graham, 1969),
   with m workers. Here one job alone is as long as a quarter of all the work. Starting it first is necessary
   to reach the bound (a job started at time t ends no sooner than t plus its length), but not enough: the
-  other jobs must also fit on the remaining workers in that time. Replaying run 3 with `coop-life` first and the
-  rest alphabetical gives 245 s, not 215 s; with `coop-symphony` saved for last, 296 s. LPT's ordering of the
+  other jobs must also fit on the remaining workers in that time. Replaying run 3 (each job taking as long as it
+  did in run 3) with `coop-life` first and the rest alphabetical gives 245 s, not 215 s; with `coop-symphony` saved for last, 296 s. LPT's ordering of the
   rest is what made them fit. (You can redo these replays from the CSV.)
 - **Conditions mattered more than order.** The same order ran far slower on a hot machine: longest-first took
   362 s in run 2 and 215 s in run 3; alphabetical took 312 s and 221 s. (`coop-symphony` changed between the

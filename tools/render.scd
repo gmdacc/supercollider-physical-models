@@ -71,7 +71,7 @@ finish = { |status, message|
 // When the watchdog fires it also stops the scsynth this script started, which sclang would otherwise leave
 // running: scsynth's command line names our score file, and every score file name ends _<our pid>_<n>.osc.
 // (Windows has no pkill: end a leftover scsynth in Task Manager.)
-fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s".format(timeout)) };
+fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s (any WAV it was writing is incomplete)".format(timeout)) };
 
 try {
 piece = argv[0] !? { |path| File.realpath(path) };

@@ -24,8 +24,9 @@
 // THE PHYSICS (real, from textbook contact and plate theory)
 //   Contact: Hertz. 1/E* = (1-nu1^2)/E1 + (1-nu2^2)/E2. Contact time T = 2.87 (m^2 / (R E*^2 v))^(1/5).
 //     Soft pairs touch for longer, so they are darker: glass on steel touches ~50 us at 1 m/s (a bright click),
-//     glass on rubber ~1.7 ms (a thud). The force is a half sine of length T whose area is the impulse
-//     J = m v (1 + e). T grows with size (T ~ d), so a smaller marble is brighter: the honest part of
+//     glass on rubber ~1.7 ms (a thud). The force is a raised-cosine (Hann) pulse of length T, aiming at the
+//     impulse J = m v (1 + e); fmax uses Hertz's own sin^1.5 pulse's area factor (0.5564), so the impulse
+//     delivered is about 10 % under J. The levelling in tools/finish.py makes that difference disappear. T grows with size (T ~ d), so a smaller marble is brighter: the honest part of
 //     "smaller = higher".
 //   Ramp: a simply supported plate, 0.60 x 0.15 m. Modes f_mn = (pi/2) sqrt(D/(rho h)) ((m/Lx)^2 + (n/Ly)^2),
 //     D = E h^3 / (12 (1 - nu^2)). Each mode rings t60 = 2.2 / (eta f) (eta: the material's loss factor),
@@ -62,6 +63,8 @@
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  The action that runs when scsynth exits has its own try, like the film scripts'.
+//   2026-11-28  The contact comment describes the pulse the code makes (a raised cosine) and its small
+//               impulse offset; the sound is unchanged.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;

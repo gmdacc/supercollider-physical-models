@@ -7,7 +7,9 @@
 //
 // The second argument names the parts to keep, separated by commas, with no spaces: vn1 keeps the first
 // violin, timpA,timpD both timpani. A name that is not one of the piece's parts stops the script, and it
-// prints the names the piece has. On macOS sclang lives inside the app: /Applications/SuperCollider.app/Contents/MacOS/sclang
+// prints the names the piece has. Without an output name the WAV is <piece>-<parts>.wav in the current folder.
+// SC_RENDER_TIMEOUT (seconds, default 1800) sets the watchdog. On macOS sclang lives inside the app:
+// /Applications/SuperCollider.app/Contents/MacOS/sclang
 //
 // How it works
 //
@@ -45,6 +47,7 @@
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
+//   2026-11-28  A missing piece file is reported as not found; the header gives the default output name.
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
@@ -64,13 +67,14 @@ finish = { |status, message|
 // When the watchdog fires it also stops the scsynth this script started, which sclang would otherwise leave
 // running: scsynth's command line names our score file, and every score file name ends _<our pid>_<n>.osc.
 // (Windows has no pkill: end a leftover scsynth in Task Manager.)
-fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s".format(timeout)) };
+fork { timeout.wait; if(thisProcess.platform.name != \windows) { ("pkill -f " ++ ("_" ++ thisProcess.pid ++ "_[0-9]+[.]osc").shellQuote).systemCmd }; finish.(1, "TIMEOUT after % s (any WAV it was writing is incomplete)".format(timeout)) };
 
 try {
 piece = argv[0] !? { |path| File.realpath(path) };
 wanted = argv[1] !? { |list| list.split($,).reject(_.isEmpty).collect(_.asSymbol) };
 if(piece.isNil or: { wanted.isNil or: { wanted.isEmpty } }) {
-    finish.(2, "usage: sclang tools/solo.scd synths/<piece>.scd part1,part2 [out.wav]   (piece: %, parts: %)".format(argv[0], argv[1]));
+    finish.(2, if(argv[0].notNil and: { piece.isNil }) { "piece not found: %".format(argv[0]) } {
+        "usage: sclang tools/solo.scd synths/<piece>.scd part1,part2 [out.wav]   (piece: %, parts: %)".format(argv[0], argv[1]) });
 } {
     name = piece.basename.splitext[0];
     out = (argv[2] ? (name ++ "-" ++ argv[1].replace(",", "-") ++ ".wav")).standardizePath;

@@ -153,6 +153,9 @@
 //               instead of printing "rendered". The audio is unchanged.
 //   2026-11-28  The flute comment: this model reaches the twelfth before the octave; a real flute usually
 //               reaches the octave first, so the comment no longer says "as a flute does".
+//   2026-11-28  Comments: the contact pulses are Env.sine's raised cosine (a Hann window), not a half sine as
+//               they had said; the sound is unchanged.
+//   2026-11-28  The small hall's comment, which said its last steps twice, says them once.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -667,7 +670,8 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         DetectSilence.ar(toBell, 1e-5, 0.1, Done.freeSelf);
         Out.ar(out, Pan2.ar(LeakDC.ar(toBell, 0.9995) * level, pan));
     }),
-    // Timpani. The exciter is the mallet: a half-sine force lasting `contact` seconds, its momentum
+    // Timpani. The exciter is the mallet: a force pulse lasting `contact` seconds (Env.sine, a raised cosine,
+    // close to the half sine of a real contact), its momentum
     // set by `vel`, so a shorter contact (a harder stick, or a harder stroke) reaches higher modes.
     // The resonator is the membrane: one resonator per mode at its frequency and ring time, driven
     // in proportion to the mode's shape where the mallet lands. A big stroke stretches the head, so
@@ -691,10 +695,9 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         var sig = In.ar(in, 2);
         // The room hears only above lowCut; wetIn feeds it alone (a far sound's reverberation).
         var wet = FreeVerb2.ar(*HPF.ar(sig + In.ar(wetIn, 2), lowCut) ++ [1, room, damp]);
-        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit). Then master,
-        // then the guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).
-        // The master's equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then
-        // master, then the guard.
+        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit); then the master's
+        // equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then master, then the
+        // guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).
         Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * (1 - mix)) + (wet * mix))))) * master, -1.dbamp, 0.01));
     }),
     // A stone cathedral (~sqRoom = \cathedral), as a feedback delay network: eight delay lines,
@@ -734,7 +737,7 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         LocalOut.ar(lines);
         Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * dry) + ((early + late) * wet))))) * master, -1.dbamp, 0.01));   // as \sqRoom
     }),
-    // A footstep on stone: the heel strikes, then the sole. Each contact is a half-sine force (a hard
+    // A footstep on stone: the heel strikes, then the sole. Each contact is a smooth force pulse (Env.sine-shaped; a hard
     // heel's lasts under a millisecond, the sole's three times as long, and softer), which rings the
     // shoe's own modes and clicks on the stone; the body's weight landing adds a low thud. Assumed, not
     // measured: the shoe's modes and ring times, the contact times, the thud.
@@ -780,7 +783,7 @@ if(mixFile.isNil) { "mix.scd not found beside string-engine.scd".error } { mixFi
         ~sqSpread.((nose + (bubbles * 0.2)) * strength, dur);
     }),
     // Hard wood knocking on hard wood: one impact between two pieces, sticks or plates. The contact is a
-    // half-sine force of 0.15-0.3 ms (hard wood on hard wood), which rings both pieces at their own
+    // force pulse of 0.15-0.3 ms (a raised cosine, Env.sine's shape; hard wood on hard wood), which rings both pieces at their own
     // modes: a stick's are a free beam's (1, 2.76, 5.40, 8.93, 13.34 times the lowest, as the bars
     // elsewhere here), a plate's closer together (a free plate's, about 1, 1.47, 1.82, 2.6, 3.4, 4.3).
     // Hard, free wood loses little (loss factor about 0.012: the lowest mode of a 250 Hz plate rings

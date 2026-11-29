@@ -39,6 +39,7 @@
 //   2026-11-28  An empty or non-numeric SC_RENDER_TIMEOUT now means the default, not a timeout of 0 s.
 //   2026-11-28  The watchdog also stops the scsynth this script started (pkill on its score file, which
 //               carries our process id): sclang exiting leaves its child running.
+//   2026-11-28  A comment on the plucks' seeds: sclang evaluates binary operators left to right.
 (
 var here = thisProcess.nowExecutingPath, root;
 var duration = 1474 / 24, clip = 121 / 24;
@@ -149,6 +150,8 @@ starts.copyRange(0, 6).do { |start, scene|
         var degree = [0, 2, 3, 1, 4, 2][(n + scene) % 6];
         add.(start + dt, \ugBell, [\freq, scale[degree] * if(n.odd, 1, 0.5), \amp, 0.05, \dur, 1.05, \pan, (n % 3 - 1) * 0.35]);
     };
+    // The seed is 5100 + scene * 10 + n, read left to right: SuperCollider's binary operators have no precedence,
+    // so this is ((5100 + scene) * 10) + n, from 51000 up. Each pluck still gets its own seed, as intended.
     [0.15, 1.65, 3.15].do { |dt, n| add.(start + dt, \ugPluck, [\freq, 73.415 * [1, 1.5, 1.25][n], \dur, 0.7, \amp, 0.2, \seed, 5100 + scene * 10 + n]) };
 };
 // Quiet bedtime cadence and the too-cheerful final confirmation.

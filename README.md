@@ -1,7 +1,7 @@
 # Physically modelled music in SuperCollider
 
 String quartets, a church organ, a banjo, bells, a gamelan, a wind chime and a coop full of
-chickens. All of it is made from simulated physics in [SuperCollider](https://supercollider.github.io),
+chickens. Almost all of it is made from simulated physics in [SuperCollider](https://supercollider.github.io),
 not from recordings. A bowed string here is friction on a waveguide, a bell is a sum of its partials, and the organ's pipes are air jets driving bores.
 
 This repository collects the SuperCollider work from Professor MacDonald's Fall 2026 sound projects,
@@ -41,7 +41,8 @@ download the whole repository and play them from the `renders/` folder.)
   in SuperCollider, as music-only MP3s and the code that renders them.
 - **[canicas-locas/](canicas-locas/README.md)**: the sound bank for a marble game, every marble against every
   surface, rendered from contact physics (Hertz contact, plate modes, rolling). Start with its listening demo.
-  Its scripts also show the SuperCollider 3.14.1 shutdown crash for real (see [docs/os-lens.md](docs/os-lens.md), section 5).
+  Its scripts once crashed with SuperCollider 3.14.1's shutdown bug; its README shows how to bring the crash back
+  with a one-line edit (see [docs/os-lens.md](docs/os-lens.md), section 5).
 
 ## What is inside
 
@@ -79,8 +80,8 @@ experiment.
 Everything here was checked on macOS. The Windows and Linux instructions follow SuperCollider's own
 conventions but were not run; if something fails there, the error message is worth reporting.
 
-1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads>. macOS and
-   Windows have installers. On Linux, your distribution's package may be older; these pieces use only
+1. Install **SuperCollider 3.14.1** from <https://supercollider.github.io/downloads>. macOS has a disk
+   image (drag the app to Applications) and Windows an installer. On Linux, your distribution's package may be older; these pieces use only
    SuperCollider's core classes, so a recent 3.x should work, but only 3.14.1 was tested. On a Linux machine
    with no display (over SSH, or in WSL), `sclang` may need `QT_QPA_PLATFORM=offscreen` set to start; that was
    not tested here. Nothing else is
@@ -136,12 +137,12 @@ conventions but were not run; if something fails there, the error message is wor
 
 - **SuperCollider 3.14.1 is fine for everything here.** It has a known crash on shutdown (it unloads its
   plugins before freeing the synths that use them; [docs/os-lens.md](docs/os-lens.md), section 5). The offline
-  renders never trigger it: the string pieces' and the marble bank's scores free their synths before they end,
-  and the bells', gamelan's, wind chime's and film scores' last synths hold no unit generator with a destructor. In the IDE, quitting the
+  renders never trigger it: every score in `synths/`, and the marble bank's, frees its synths before it ends,
+  and the film scores' last synths hold no unit generator with a destructor. In the IDE, quitting the
   server while a piece is still playing can make the server crash on the way out. It is harmless, since it was
   exiting anyway.
 - **The big string pieces are heavy.** The string engine computes one sample at a time (a block size of 1),
-  and the full-forces symphony renders slower than real time on a fast laptop (see the Speed column in
+  and the full-forces symphony rendered slower than real time on a fast laptop, with three other renders running beside it (see the Speed column in
   [VERIFY.md](VERIFY.md)). If live play stutters, render to a file instead with `~render.()`.
 - **The first live boot may click** as the speakers open. Turn the volume down before your first `~quartet.()`.
 - Comments mention decision records (`DMV-007` and so on), a tool called `tools/listen.py`, and "the C engine"

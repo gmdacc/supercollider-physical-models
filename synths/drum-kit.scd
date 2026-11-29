@@ -5,7 +5,7 @@
 // The kit follows Drumeo's guide to country: a large bass drum and a deep snare "generally tuned low", and large, "washy"
 // cymbals. Cross-stick and brushes are the sounds of its ballads and verses.
 //
-// Every piece is a struck thing, as the timpani are: a contact force, a half-sine as long as the stick stays on, rings the
+// Every piece is a struck thing, as the timpani are: a contact force, a smooth pulse (Env.sine, a raised cosine) as long as the stick stays on, rings the
 // instrument's modes. A harder stroke has a shorter contact, so it reaches higher modes.
 //   Heads      the ideal circular membrane's modes (Bessel zeros), as on the timpani, centre strikes favouring (0,n).
 //   Snare      the wires rattle only while the head moves them: noise, its level following the head's motion.
@@ -19,10 +19,13 @@
 //
 // History
 //   2026-11-06  Created for the country waltz. Each piece's pitch and decay measured from a test render.
+//   2026-11-28  Comments: the pulse is Env.sine's raised cosine, not a half sine. The 0.6366 below is a half
+//               sine's area; the raised cosine's is 0.5, so a stroke carries about 21% less momentum than vel
+//               says. That is a level only, and each part's level is set by ear; the sound is unchanged.
 
 (
 var ratios = [1, 1.594, 2.136, 2.296, 2.653, 2.918, 3.156, 3.5];                  // a membrane's modes over its lowest
-var push = { |contact, vel|                                                        // a stick's momentum, as a half-sine
+var push = { |contact, vel|                                                        // a stick's momentum, as a pulse
     EnvGen.ar(Env.sine(1), 1, timeScale: contact) / (contact * SampleRate.ir * 0.6366) * vel };
 var plateModes = { |count, low, high, t60Low, t60High, rise, seed|
     var saved = thisThread.randData, modes;

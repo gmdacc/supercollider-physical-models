@@ -83,7 +83,8 @@ radiation curve; the click's level; the roughness; the pile's level. A plate has
 and the model keeps at most 48. It keeps the lowest 12 exactly, then splits the range above them, up
 to 18 kHz, into 36 bands of equal width in log frequency. From each band that holds any modes it picks
 one (from `sclang`'s seeded generator) to stand in for the rest, its level raised by the square root
-of how many it stands for, at most 3 times. A band with no mode gives nothing, and silent modes fill
+of how many it stands for, at most 3 times. (Each picked mode's shape at the strike point is also floored at
+0.3, so no stand-in is silenced by landing near a node: an assumption, not physics.) A band with no mode gives nothing, and silent modes fill
 the 48 places that are left.
 
 Designed, not physics: the grade tones (a glass shell's partials, tuned in just intonation on D,
@@ -116,9 +117,9 @@ loudest hit at -3 dBFS. A pair whose 1 m/s hit would then peak under -32 dBFS is
 all its layers and its rolls by the same amount. That catches felt and the pile, for all three
 marbles; rubber stays above the floor (its 1 m/s hits peak at -26.1 to -22.8 dBFS) and is not lifted. These
 levels are measured on the 192 kHz renders, averaged over a layer's four variants, before the bank is
-resampled to 48 kHz. In the finished bank single felt hits peak anywhere from -37.9 to -24.9 dBFS, and the
-pile, whose clicks lose their highest content in the resample, sits about 3 dB under the floor (-34.8 dBFS
-for glass and steel). Rolling has one anchor: glass rolling on steel at 0.5 m/s is set to
+resampled to 48 kHz. In the finished bank single felt hits at 1 m/s peak anywhere from -37.9 to -24.9 dBFS, and the
+pile, whose clicks lose their highest content in the resample, sits under the floor: -34.8 dBFS for glass and
+steel, -32.7 for plastic. Rolling has one anchor: glass rolling on steel at 0.5 m/s is set to
 an RMS level 24 dB under the peak of glass hitting steel at 1 m/s (-36.1 against -12.1 dBFS, again before resampling). Every
 other roll keeps 40 % of its dB gap from that one, plus its pair's lift, so the softer pairs roll much
 further under their own hits: glass rolling on felt at 0.5 m/s is at -66.3 dBFS RMS, against -32.0

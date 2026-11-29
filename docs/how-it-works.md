@@ -47,7 +47,7 @@ steadily. Open a quartet piece and look at its "Try it" section for lines that c
 | Timpani | `string-engine.scd` (`\sqTimpani`) | A felt mallet on a membrane's modes, over a kettle |
 | Pedal steel | `pedal-steel.scd` | The engine's string, picked and stopped by a sliding steel bar |
 | Banjo | `banjo.scd` | A steel string on a bridge standing on a drum head (a membrane, from Woodhouse, Politzer and Mansour 2021) |
-| Ukulele, "banjo synth" | `ukulele.scd` | Karplus–Strong plucked strings (`Pluck`) into a small box |
+| Ukulele, "banjo synth" | `ukulele.scd` | Karplus–Strong plucked strings (`Pluck`) into a small box. The true banjo uses the same `Pluck` string; what it adds is a triangle-shaped pluck and the drum head's modes |
 | Drum kit | `drum-kit.scd` | Kick, snare, brushes, hi-hat and crash, each from its own physics |
 | Chickens | `chickens.scd` | A syrinx buzz through two throat resonances |
 | Bells | `bells.scd` | A tuned bell's partials as sine waves: hum, prime, tierce, quint, nominal... at 1, 2, 2.4, 3, 4... times the hum. Only the tierce (a minor third above the prime) is off the harmonic series, and it is what makes a bell sound like a bell |

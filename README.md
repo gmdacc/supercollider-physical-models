@@ -122,7 +122,7 @@ conventions but were not run; if something fails there, the error message is wor
    On Windows, in PowerShell: `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" tools\render.scd synths\string-quartet.scd string-quartet.wav`
 
 4. To render and check everything you need Python 3.9 or newer, and numpy for the level checks (without
-   it the tool checks only each file's length). The simplest way to get both is [uv](https://docs.astral.sh/uv/),
+   it the tool still checks each file's length, header and exit status, but not its levels). The simplest way to get both is [uv](https://docs.astral.sh/uv/),
    which fetches them for this one run:
 
    ```bash

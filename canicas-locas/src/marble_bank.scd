@@ -67,6 +67,7 @@
 //               impulse offset; the sound is unchanged.
 //   2026-11-28  The mode-reduction comment gives each plate's mode count: only steel and glass have more
 //               than nModes, so wood (and felt over it) keeps all 38.
+//   2026-11-28  RENDERING says "under a minute": the renders took 33-35 s on an Apple M4.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -103,7 +104,7 @@ try {
 if(here.isNil) { Error("save marble_bank.scd and run it from a terminal: sclang src/marble_bank.scd").throw };
 rawDir = File.realpath(here.dirname +/+ "..") +/+ "raw";
 File.mkdir(rawDir);
-"RENDERING the marble bank into % (about a minute; nothing more is printed until DONE)".format(rawDir).postln;
+"RENDERING the marble bank into % (under a minute; nothing more is printed until DONE)".format(rawDir).postln;
 
 // Marbles: E (Pa), rho (kg/m^3), nu, bounce (from the game's material list).
 marbles = (

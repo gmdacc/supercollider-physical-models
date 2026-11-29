@@ -1,5 +1,5 @@
 {
-  "_about": "Verified on 2026-11-28 with SuperCollider 3.14.1: each piece's length (the mean of the two final passes) and how long the whole sclang run took for it (render_seconds, from the alphabetical pass, four renders at a time on a cooled machine). render_all.py flags a render whose length is off by more than the tolerance, and --order longest or shortest uses render_seconds as the job's priority. coop-moonlight draws new random hops on every load, so its length varies by design.",
+  "_about": "Verified on 2026-11-28 with SuperCollider 3.14.1: each piece's length (the mean of the two final passes) and how long the whole sclang run took for it (render_seconds, from the alphabetical pass, four renders at a time on a cooled machine). render_all.py flags a render whose length is off by more than the tolerance, and --order longest or shortest uses render_seconds as the job's priority. coop-moonlight's crickets, coqui and surf are spaced at random on every load and outlast the music, so its length varies by design.",
   "pieces": {
     "banjo-roll": {
       "seconds": 45.5,

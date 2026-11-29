@@ -18,8 +18,8 @@
 // Headroom: the room's output is scaled by master, then passes a limiter at -1 dBFS that only
 // guards: it acts only on a peak that would otherwise clip. A performance's peaks vary by several
 // dB from one run to the next (the rosin's grain, the players' timing), and a timpani stroke at
-// fortissimo peaks about 13 dB above its own loudness. So each piece sets master so that the
-// loudest of several renders peaks near -6 dBFS (measured), and the limiter should never act.
+// fortissimo peaks about 13 dB above its own loudness. So each piece sets master to leave several
+// dB of headroom, and the limiter should never act.
 // ~sqRoomSet.(\master, 0.6) changes it while it plays.
 //
 // The string is a digital waveguide: two delay lines carry velocity waves between the bow and the
@@ -159,6 +159,7 @@
 //   2026-11-28  The header: the feedback delay network is the cathedral only (the hall is FreeVerb2), and
 //               more pieces than the three quartets load this file. Comments: plate is the average spacing of
 //               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
+//   2026-11-28  The headroom comment no longer claims a -6 dBFS peak: the final renders peak at -4 to -12 dBFS.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

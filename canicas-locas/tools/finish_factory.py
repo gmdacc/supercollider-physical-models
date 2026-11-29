@@ -6,7 +6,8 @@ Run it after tools/finish.py, which writes out/bank.json; this adds the machines
 Run it from the canicas-locas folder; on Windows type py for python3. It needs Python 3.9 or newer
 with numpy, scipy and soundfile. With uv, which fetches them for this run, nothing else needs installing:
 uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
-Exit status: 0 done; 1 out/bank.json or a machine render is missing (it says which step to run first);
+Exit status: 0 done; 1 out/bank.json or a machine render is missing, or a render is not 192 kHz with finite
+samples (it says which step to run first);
 2 a setup problem (the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
 History

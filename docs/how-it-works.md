@@ -32,9 +32,9 @@ server with a block size of 1. [os-lens.md](os-lens.md) explains why that matter
 more at the density a wooden plate would have, with mixed signs. Its parameters are rounded from
 typical published measurements of violins, violas, cellos and (for the double bass) Askenfelt 1982.
 
-**The room** is one of two, and each piece chooses. The stone cathedral (string quartet no. 1 and the organ)
-is a feedback delay network: eight delay lines feeding back into each other through a mixing matrix,
-tuned to ring about 7 s in the middle of the range. The small hall that the other string pieces use is
+**The room** is one of two, and each piece chooses. The stone cathedral (string quartet no. 1 and the organ
+passacaglia) is a feedback delay network: eight delay lines feeding back into each other through a mixing
+matrix, tuned to ring about 7 s in the middle of the range (10 s in the organ passacaglia's larger nave). The small hall that the other string pieces use is
 SuperCollider's built-in reverb, `FreeVerb2`, a standard network of comb and all-pass filters: it sounds
 like a room, but it is not a model of one.
 

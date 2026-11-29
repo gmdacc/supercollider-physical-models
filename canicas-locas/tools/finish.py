@@ -5,7 +5,8 @@ python3 tools/finish.py raw out
 Run it from the canicas-locas folder; on Windows type py for python3. It needs Python 3.9 or newer with
 numpy, scipy and soundfile. With uv, which fetches them for this run, nothing else needs installing:
 uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
-Exit status: 0 done; 1 raw does not hold all 276 renders (run sclang src/marble_bank.scd first); 2 a setup problem
+Exit status: 0 done; 1 raw does not hold all 276 renders, or one is not a 192 kHz render with finite samples
+(run sclang src/marble_bank.scd first); 2 a setup problem
 (the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
 Levels. The renders keep the physics' own loudness, which spans about 90 dB (between the loudest

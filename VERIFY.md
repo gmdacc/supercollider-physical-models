@@ -19,7 +19,7 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
   100 ms windows below -60 dBFS, each channel's peak, and whether the WAV header was finished. A render fails
   if its length is further from `tools/expected-lengths.json` than the tolerance there, if it is under a second,
   if its header is unfinished, on any NaN, infinite or clipped sample, if its peak is under -40 dBFS, if more
-  than half its windows are that quiet, if a channel is silent, or on any `ERROR:` line in its log. RMS is
+  than half its 100 ms windows are below -60 dBFS, if a channel is silent, or on any `ERROR:` line in its log. RMS is
   recorded, not judged.
 - `scsynth`'s exit status was recorded. On macOS and Linux `tools/render.scd` runs `scsynth` under a one-line shell
   that turns death by a signal into status 128 + n, because sclang on its own reports a crash as 0
@@ -51,8 +51,8 @@ with SuperCollider 3.14.1, the current release. Every number below comes from a 
 Every render passed in both passes, and every `scsynth` exited 0. The renders are not seeded (the bow's grain and the
 players' small timing variations change each time), except `wind-chime`, which is, and `bells`, which uses no randomness. Between the two passes RMS moved by
 at most 0.6 dB and single peaks by at most 1.3 dB. `coop-moonlight` draws new random hops every time
-it loads, and its hops also draw the gaps between phrases, so its length varies by design (120.3 and 122.2 s here); the
-other coop pieces draw new hops too, but theirs do not change the length. "Quiet windows" is the share of 100 ms
+it loads, but its length varies for another reason: its crickets, coqui and surf are spaced at random and outlast the music,
+so they set its length (120.3 and 122.2 s here). "Quiet windows" is the share of 100 ms
 windows below -60 dBFS; a render fails above 50%. Pieces with pauses and long ring-outs, the bells most of all, sit high.
 
 **Render time** is the whole `sclang` run (start-up, building the score, then `scsynth -N`) while three others ran
@@ -65,7 +65,7 @@ no piece was timed alone, and live play was not tested here.
 
 The libraries load with the engine, in both passes, with no `ERROR:` line in the log: `string-engine`, `mix`, `drum-kit`, `banjo`, `chickens`, `pedal-steel`, `ukulele`.
 
-**Compared with the author's own earlier renders** of the same pieces (made while they were written): lengths are the same except `coop-moonlight` (random hops, +0.9 s) and `bells-melody` (-2.5 s: its earlier render predates the last change to the counter-melody's ending), and RMS levels are within 0.6 dB. `coop-symphony` now plays the true banjo where its earlier render had the banjo-synth, at a fader chosen to match the two (see the file); its overall RMS is unchanged (+0.0 dB).
+**Compared with the author's own earlier renders** of the same pieces (made while they were written): lengths are the same except `coop-moonlight` (its night sounds are spaced at random, +0.9 s) and `bells-melody` (-2.5 s: its earlier render predates the last change to the counter-melody's ending), and RMS levels are within 0.6 dB. `coop-symphony` now plays the true banjo where its earlier render had the banjo-synth, at a fader chosen to match the two (see the file); its overall RMS is unchanged (+0.0 dB).
 
 ## Film scores (`film-scores/`)
 
@@ -78,7 +78,7 @@ Each score was rendered from the repository with plain `sclang <score>.scd` in i
 | `horror-and-comedy-clips/atmospheres.scd`, horror | 6 | 0:15 | 0 | identical samples |
 | `horror-and-comedy-clips/atmospheres.scd`, comedy | 6 | 0:14 | 0 | identical samples |
 
-Each score renders in one to two seconds (episode two, the longest, took 1.8 s in a final timing check).
+Each score renders in one to two seconds (`baby-has-admin-rights`, the longest, took 1.8 s in a final timing check).
 
 The scores are seeded (`RandSeed` in every noise synth), so a render repeats sample for sample. Like the marble scripts,
 these run `scsynth` under the signal-reporting shell, so a crash reads as 139; a fake `scsynth` that kills itself with

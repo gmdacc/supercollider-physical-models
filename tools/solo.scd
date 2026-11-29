@@ -3,10 +3,11 @@
 //
 // Usage, from the repository's top folder:
 //
-//     sclang tools/solo.scd synths/string-quartet.scd vn1,va out.wav
+//     sclang tools/solo.scd synths/string-quartet.scd 'vn1,va' out.wav
 //
 // The second argument names the parts to keep, separated by commas, with no spaces: vn1 keeps the first
-// violin, timpA,timpD both timpani. A name that is not one of the piece's parts stops the script, and it
+// violin, timpA,timpD both timpani. Quote a list with a comma, as above: PowerShell would otherwise split
+// it into two arguments. A name that is not one of the piece's parts stops the script, and it
 // prints the names the piece has. Without an output name the WAV is <piece>-<parts>.wav in the current folder.
 // SC_RENDER_TIMEOUT (seconds, default 1800) sets the watchdog. On macOS sclang lives inside the app:
 // /Applications/SuperCollider.app/Contents/MacOS/sclang
@@ -48,6 +49,8 @@
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
 //   2026-11-28  A missing piece file is reported as not found; the header gives the default output name.
+//   2026-11-28  Without its arguments it prints only its usage. The usage example quotes its list of parts,
+//               which PowerShell would otherwise split at the comma.
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });
@@ -74,7 +77,7 @@ piece = argv[0] !? { |path| File.realpath(path) };
 wanted = argv[1] !? { |list| list.split($,).reject(_.isEmpty).collect(_.asSymbol) };
 if(piece.isNil or: { wanted.isNil or: { wanted.isEmpty } }) {
     finish.(2, if(argv[0].notNil and: { piece.isNil }) { "piece not found: %".format(argv[0]) } {
-        "usage: sclang tools/solo.scd synths/<piece>.scd part1,part2 [out.wav]   (piece: %, parts: %)".format(argv[0], argv[1]) });
+        "usage: sclang tools/solo.scd synths/<piece>.scd part1,part2 [out.wav]" });
 } {
     name = piece.basename.splitext[0];
     out = (argv[2] ? (name ++ "-" ++ argv[1].replace(",", "-") ++ ".wav")).standardizePath;

@@ -27,7 +27,7 @@ Finding sclang: set SCLANG to its path, or it is looked for in the usual places
 Linux: sclang on your PATH).
 
 Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang, a name
-that is not a piece, a bad option, an --out that cannot be a folder);
+that is not a piece, a bad option, an --out folder that cannot be created or written);
 130 stopped with Ctrl-C (the results so far are still written).
 
 Crashes: on macOS and Linux a scsynth that crashes is reported as 128 + the signal's number: 139 for a

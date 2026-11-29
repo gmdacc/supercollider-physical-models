@@ -51,8 +51,9 @@ bank itself, about 35 MB).
 - **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`), each 3 seamless loops at 0.15,
   0.5 and 1.5 m/s.
 - **15 cues.** The game grades each marble by how close it is to 16 mm across: `grade_tone_1..5`
-  play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch. `grade_perfect` (D6) and
-  `grade_perfect_fifth` (the A6 a fifth above it) are two higher, pulsed tones for a perfect marble; when
+  play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch. `grade_perfect` (the same D6 as
+  `grade_tone_5`, but pulsed: a copy 6 Hz higher makes it beat) and `grade_perfect_fifth` (the A6 a just fifth
+  above it) are for a perfect marble; when
   the game plays them is up to its design, which is not in this repository. Also `crack_1..4` and `bubble_1..4`.
 - **16 machine sounds**, in the table under [Machines](#machines).
 
@@ -172,7 +173,7 @@ of every raw render. The raw files keep the physics' own scale, so peaks far abo
 there; `finish.py` levels them.
 
 Run the `.scd` files from a terminal, not the IDE: they quit `sclang` when they finish. Nothing plays
-and no sound card is used. Each script prints `RENDERING` when it starts, prints nothing more while it
+and no sound card is used. Each script prints `RENDERING` when it starts (after `sclang`'s own start-up lines), prints nothing more while it
 works (under a minute for the marble bank on an Apple M4), then prints `DONE` and exits with status 0, or exits with 1
 after printing `SCSYNTH_EXIT n` (a render failed; 139 is a crash), `TIMEOUT` or `ERROR`. The watchdog
 allows 600 s; on a slow computer, set the environment variable `SC_RENDER_TIMEOUT` to more seconds, as

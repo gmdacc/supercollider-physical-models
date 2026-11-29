@@ -102,7 +102,8 @@ and Linux; on Windows end a leftover `scsynth` in Task Manager) and exits 1.
 
 Every synth that uses noise has a `\seed` argument and starts with a `RandSeed`, so a render repeats sample
 for sample. That seed resets one random generator that every synth shares, not one per synth: each new noise
-synth reseeds the noise of the ones already sounding (a `ugServo` cue resets the `ugBed` rain, for example).
+synth reseeds the noise of the ones already sounding (the `ugServo` at 15.2 s in The Unplanned Upgrade, for example, resets the room-tone noise of the `ugBed`
+sounding under it).
 The score as a whole repeats, but changing one cue can change the noise of others: shared global state. The WAV files themselves still differ by a few bytes from one render to
 the next, because the float WAV holds a `PEAK` chunk with the time it was written: compare the samples, not
 the files' hashes. On SuperCollider 3.14.1, the renders made for this repository match the films' original
@@ -116,7 +117,7 @@ You need:
   `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`; on Windows it is
   `C:\Program Files\SuperCollider-3.14.1\sclang.exe`.
 - **Python 3.9 or newer with numpy**, for `music_mix.py`. The simplest way is
-  [uv](https://docs.astral.sh/uv/), which fetches Python and numpy for each run. uv itself is one install
+  [uv](https://docs.astral.sh/uv/), which fetches Python and numpy the first time and reuses them after. uv itself is one install
   (on macOS with [Homebrew](https://brew.sh), `brew install uv`; otherwise the installer on uv's site). Then:
   `uv run --with numpy python music_mix.py the-unplanned-upgrade`. If your Python already has numpy,
   `python3 music_mix.py the-unplanned-upgrade` does the same; on Windows type `py` for `python3`. (Installing
@@ -154,10 +155,10 @@ uv run --with numpy python music_mix.py horror-clips
 uv run --with numpy python music_mix.py comedy-clip
 ```
 
-The first `sclang` writes `audio/the-unplanned-upgrade-eight-channel.wav`. `python3 make_score.py` is
+The first `sclang` writes `audio/the-unplanned-upgrade-eight-channel.wav`. `make_score.py` is
 optional: it rewrites `score.scd` from the generator, so you need it only after you edit `make_score.py`.
 `atmospheres.scd` renders the horror cut, then the comedy cut. In PowerShell on Windows the same lines work
-with `py` for `python3` and the full path to sclang, for example
+with the full path to sclang, for example
 `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" score.scd` (not tested).
 
 Nothing plays and no sound card is used. Each `sclang` run prints `RENDERING` when it starts and `DONE` when
@@ -180,7 +181,7 @@ scripts were tested on macOS only.
 Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (about 17 MB
 for the horror cut and 16 MB for the comedy cut, 94 MB for The Unplanned Upgrade, 297 MB for episode two), a score file per render,
 `<name>_<process id>_<n>.osc` (`horror-atmos_…` and `comedy-atmos_…` for the clips; one more each time you
-render), and the music mix: a float WAV (about 24 MB for The Unplanned Upgrade, 74 MB for episode two, 6 MB
+render), and the music mix: a float WAV (about 24 MB for The Unplanned Upgrade, 74 MB for episode two, 5 to 6 MB
 for each clip) and the MP3. Delete `audio/` when you are done.
 
 ### How music_mix.py makes the stereo mix
@@ -240,8 +241,8 @@ will not hear.
 - **OSC** (Open Sound Control): the message format `sclang` and `scsynth` speak; a score is a list of
   time-stamped OSC commands.
 - **SynthDef**: a synth's recipe, a graph of UGens, sent to the server once and then played as many synths.
-- **bus, stem**: a channel that synths write into and the mix reads from (`music_mix.py` calls each one a stem). Each kind of sound here (atmosphere,
-  music, effects, system tones) has its own stereo bus.
+- **bus, stem**: a channel that synths write into and the mix reads from (`music_mix.py` calls each one a stem). In the films each kind of sound (atmosphere,
+  music, effects, system tones) has its own stereo bus; the clips have three (drone, weather, machines and chimes).
 
 ## Credits and licence
 

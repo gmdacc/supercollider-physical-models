@@ -25,7 +25,11 @@
 // Seeing a crash. sclang tells a render's done function only the child's exit status (WEXITSTATUS). A
 // process killed by a signal, a segmentation fault for example, has no exit status, and sclang reports 0.
 // So on macOS and Linux this script runs scsynth under a one-line POSIX shell, sh -c '"$0" "$@"; exit $?',
-// which turns death by signal n into an ordinary exit status of 128 + n: a segfault becomes 139.
+// which turns death by signal n into an ordinary exit status of 128 + n: a segfault becomes 139. The
+// "; exit $?" matters: a shell given a single command may simply exec it, replacing itself, and the
+// signal would be lost again. Windows has no signals; a crash there arrives as a large negative number
+// (an NTSTATUS code). Rendering from the IDE with ~render.() does not use this script, so there a crash
+// still reads as 0 and the render says "rendered".
 //
 // History
 //   2026-11-28  Created for the student repository (Claude, for Greg).
@@ -33,12 +37,16 @@
 //               function that never loaded is an error at once instead of a wait for the watchdog.
 //   2026-11-28  scsynth runs under a POSIX shell so that a crash reaches done as 139 instead of 0; the output
 //               must be a .wav (the script deletes an old one first).
+//   2026-11-28  A third review found that n.exit does not stop the code that follows it: a refused output
+//               path was still deleted and rendered over. Every check is now an if/else.
+//   2026-11-28  bells and wind-chime render too (~renderBells, ~renderWind).
 
 (
 var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
 var finish, piece, out, name, code, start, stop, block, setup, t0;
-// Played live only: their SynthDefs are built when the real-time server boots.
-var liveOnly = ["bells", "wind-chime"];
+// Played live only, with no offline render. (bells and wind-chime were, until they got ~renderBells and
+// ~renderWind on 2026-11-28.) Kept so a future live-only sketch is reported rather than failed.
+var liveOnly = [];
 // Loaded by string-engine.scd; on their own they play nothing.
 var libraries = ["banjo", "chickens", "drum-kit", "mix", "pedal-steel", "ukulele", "string-engine"];
 
@@ -58,8 +66,11 @@ if(piece.isNil) {
     out = (argv[1] ? (name ++ ".wav")).standardizePath;
     // A relative path is taken from the folder sclang was started in.
     if((out.beginsWith("/") or: { out.size > 1 and: { out[1] == $: } }).not) { out = File.getcwd +/+ out };
-    if(out.toLower.endsWith(".wav").not) { finish.(2, "the output must be a .wav file, not %".format(out)) };
-
+    // finish (n.exit) ends sclang only after the code running now returns, so nothing may follow it:
+    // every check below is an if/else, with the rest of the work inside the else.
+    if(out.toLower.endsWith(".wav").not) {
+        finish.(2, "the output must be a .wav file, not %".format(out));   // and nothing is deleted
+    } {
     // The setup block: from the first line that is just "(" to the next line that is just ")".
     // A Windows checkout may have CRLF line endings; the block markers below are found on LF.
     code = File.readAllString(piece).replace("\r\n", "\n");
@@ -104,22 +115,27 @@ if(piece.isNil) {
                     if(exitCode == 0) {
                         finish.(0, "DONE % -> % in % s".format(name, out, took));
                     } {
-                        finish.(1, "SCSYNTH_EXIT % : % failed after % s (139 is a segmentation fault)".format(exitCode, name, took));
+                        finish.(1, "SCSYNTH_EXIT % : % failed after % s (139 on macOS and Linux, or a large negative number on Windows, is a crash)".format(exitCode, name, took));
                     };
                 };
                 var renderer;
                 setup.value;
                 if(File.exists(out)) { File.delete(out) };
+                // Each piece's own render function, called with its own argument order.
                 renderer = case
-                { name == "bells-melody" } { ~renderMelody }
-                { name == "slendro-bars" } { ~renderOmbak }
-                { ~sqPiece.notNil } { ~render };
-                case
-                { renderer.isNil } { finish.(1, "ERROR % set up nothing to render with (did the engine load?)".format(name)) }
-                { renderer === ~render } { renderer.(out, nil, nil, done) }
-                { renderer.(nil, out, done) };
+                { name == "bells-melody" } { ~renderMelody !? { |f| { f.(nil, out, done) } } }
+                { name == "slendro-bars" } { ~renderOmbak !? { |f| { f.(nil, out, done) } } }
+                { name == "bells" } { ~renderBells !? { |f| { f.(out, done) } } }
+                { name == "wind-chime" } { ~renderWind !? { |f| { f.(out, done) } } }
+                { ~sqPiece.notNil } { ~render !? { |f| { f.(out, nil, nil, done) } } };
+                if(renderer.isNil) {
+                    finish.(1, "ERROR % set up nothing to render with (did the engine load?)".format(name));
+                } {
+                    renderer.value;
+                };
             };
         };
+    };
     };
 };
 } { |error|

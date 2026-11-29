@@ -14,6 +14,8 @@
 //
 // History
 //   2026-11-06  Created.
+//   2026-11-28  The true banjo is the default banjo (Greg: "I like both banjo's the true banjo should be default");
+//               ~symphonyBanjo = \banjoSynth brings back the earlier banjo-synth, at the same loudness.
 
 (
 var source = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
@@ -45,6 +47,12 @@ var timed = { |events|
     out
 };
 var chords, parts, banjoTones, roll, timp, flute, banjo, pedal, swellHigh, swellLow;
+// The banjo: the true banjo by default (Greg: "I like both banjo's the true banjo should be default"). To hear
+// the earlier banjo-synth instead, run ~symphonyBanjo = \banjoSynth; before this block. The faders, in dB, set
+// the two to the same loudness in this piece. Measured on the banjo part rendered alone, its RMS while sounding:
+// true banjo -33.9 dBFS at +6 dB, banjo-synth -43.0 dBFS at +2 dB; so the true banjo goes to -3 dB (worked out
+// as -42.9 dBFS, not rendered again). Its plucked attacks still peak higher than the synth's.
+var banjoKind = ~symphonyBanjo ? \banjo, banjoFader = (banjo: -3, banjoSynth: 2);
 
 code.copyRange(start, stop).compile.value;                       // the piece, and with it the engine
 chords = ~countryWaltz[\chords];
@@ -54,6 +62,7 @@ banjoTones = (D: ["D4", "F#4", "A4", "D5"], G: ["D4", "G4", "B4", "D5"], A: ["C#
 banjoTones.do { |t| t.do { |n|
     ~sqInstruments[\banjoSynth][\pieces][n.asSymbol] = (def: \sqBanjoSynth, level: 0.32, args: [\freq, ~countryWaltz[\pitch].(n, ~countryWaltz[\tunings][\ji5])]);
 } };
+~sqBanjoNotes.(banjoTones.values.flatten.asSet.asArray, ~countryWaltz[\pitch], ~countryWaltz[\tunings][\ji5]);   // the true banjo's notes
 // A forward roll: six eighths to the bar, thumb and fingers, leaning on the ONE.
 roll = { |bar|
     var t = banjoTones[chords[bar - 1]].collect(_.asSymbol);
@@ -79,7 +88,7 @@ swellLow = (57..63).collect { |bar| [[(D: "F#4", G: "G4", A: "E4", B: "F#4")[cho
 parts = ~countryWaltz[\parts].collect { |p| [p] ++ (sections[p[\name]] ? []).collect { |s| desk.(p, s[0], s[1]) } }.flatten(1);
 parts = parts ++ [
     (name: \flute, instrument: \flute, pan: 0.5, notes: flute),
-    (name: \banjo, instrument: \banjoSynth, pan: 0.5, fader: 2, notes: banjo),
+    (name: \banjo, instrument: banjoKind, pan: 0.5, fader: banjoFader[banjoKind], notes: banjo),
     (name: \timp, instrument: \timpani, pan: -0.1, fader: 3, notes: timp),
     (name: \organPedal, instrument: \organ, division: \pedal, registration: [[0, [\subbass16, \octave8]]], notes: [[\r, beatOf.(57)]] ++ pedal),
     (name: \organHigh, instrument: \organ, division: \swell, registration: [[0, [\gedackt8, \flute4]]], notes: [[\r, beatOf.(57)]] ++ swellHigh),

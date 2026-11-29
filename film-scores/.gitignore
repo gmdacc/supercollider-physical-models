@@ -1,0 +1,2 @@
+# Renders: each score writes its WAVs and score files into an audio/ folder beside it.
+audio/

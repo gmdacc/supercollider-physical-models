@@ -60,7 +60,7 @@
 //               (Greg: "could we add brilliance?"), and four small cuts to stay near brown.
 
 (
-// The engine sits beside this file (or in the repo's synths folder).
+// The engine sits beside this file.
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "string-engine.scd" }.detect { |path| File.exists(path) };
 

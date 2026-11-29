@@ -30,7 +30,7 @@
 //               (Greg: "could we add brilliance?"), one more cut at 551 Hz, and the master 0.66 for the peaks.
 
 (
-// The engine sits beside this file (or in the repo's synths folder).
+// The engine sits beside this file.
 var engine = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "string-engine.scd" }.detect { |path| File.exists(path) };
 // Tunings: the key's seven degrees in cents above D. Just intonation is the default: on strings,

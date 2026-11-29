@@ -8,6 +8,10 @@ partials, and the organ's pipes are air jets driving bores.
 This repository collects the SuperCollider work from Professor MacDonald's Fall 2026 sound projects,
 cleaned up so you can **listen first, then read the code, then render it yourself**.
 
+**Start with [audition.html](audition.html)**: download or clone the repository, keep the folders together,
+and open `audition.html` in Chrome (double-click it; no internet or web server needed). It lets you hear every
+instrument on its own and shows how each one is built in SuperCollider, with the code.
+
 ## Listen first
 
 The [`renders/`](renders/) folder has every piece as an MP3, rendered from the code in this
@@ -22,15 +26,23 @@ download the whole repository and play them from the `renders/` folder.)
 | The passacaglia on a church organ | [organ-passacaglia.mp3](renders/organ-passacaglia.mp3) · [source](synths/organ-passacaglia.scd) | 3:39 · The same music on organ pipes modelled as air jets driving bores, flue and reed stops. |
 | Drama in the Coop | [country-waltz.mp3](renders/country-waltz.mp3) · [source](synths/country-waltz.scd) | 1:51 · A Hawaiian country waltz that tells a story: the hen (twin fiddles), two roosters, a fight. Pedal steel, ukulele, drums, chickens. |
 | The Coop Symphony | [coop-symphony.mp3](renders/coop-symphony.mp3) · [source](synths/coop-symphony.scd) | 2:05 · Drama in the Coop for full forces, in four movements. |
-| Moonlight on the Coop | [coop-moonlight.mp3](renders/coop-moonlight.mp3) · [source](synths/coop-moonlight.scd) | 1:57 · A night variation: the steel and the ukulele, no drums. |
+| Moonlight on the Coop | [coop-moonlight.mp3](renders/coop-moonlight.mp3) · [source](synths/coop-moonlight.scd) | 2:00 · A night variation: the steel and the ukulele, no drums. |
 | A Life in the Coop | [coop-life.mp3](renders/coop-life.mp3) · [source](synths/coop-life.scd) | 4:21 · The story continues: wedding, chicks, a busy career (dissonant chords *inside* the tuning), the golden years, the end. |
 | Waltz no. 1 | [waltz-1.mp3](renders/waltz-1.mp3) · [source](synths/waltz-1.scd) | 0:57 · A waltz for string quintet, flute and timpani, in ordinary 12-tone equal temperament. |
 | The double bass, then the cello | [double-bass.mp3](renders/double-bass.mp3) · [source](synths/double-bass.scd) | 0:55 · An audition: the same lines on two modelled instruments. |
 | The true banjo, then banjo-synth | [banjo-roll.mp3](renders/banjo-roll.mp3) · [source](synths/banjo-roll.scd) | 0:46 · A modelled banjo (a string on a drum head), then a simpler plucked-string synth. Can you hear what the physics adds? |
 | Ombak, slendro bars | [slendro-bars.mp3](renders/slendro-bars.mp3) · [source](synths/slendro-bars.scd) | 1:40 · Gamelan bars in pairs tuned a few Hz apart, so every note beats. |
+| Bells | [bells.mp3](renders/bells.mp3) · [source](synths/bells.scd) | 0:41 · Church bells built from their exact inharmonic partials (hum, prime, tierce, quint...): a large, a medium and a small bell, a brighter small one, a peal of four, then struck glockenspiel bars. |
+| Wind chime | [wind-chime.mp3](renders/wind-chime.mp3) · [source](synths/wind-chime.scd) | 0:50 · Aluminium tubes struck by a clapper that a random breeze swings around the ring. The wind is seeded, so every render is the same. |
 | Bells melody | [bells-melody.mp3](renders/bells-melody.mp3) · [source](synths/bells-melody.scd) | 0:24 · A melody on struck metal bars (a free bar's partials are 1, 2.76, 5.40... times its pitch), with a chorus and a counter-melody. |
 
-Two more pieces, `synths/bells.scd` and `synths/wind-chime.scd`, play only live: open them in the IDE.
+### More in this repository
+
+- **[film-scores/](film-scores/README.md)**: the scores of three short animated films, every sound synthesized
+  in SuperCollider, as music-only MP3s and the code that renders them.
+- **[canicas-locas/](canicas-locas/README.md)**: the sound bank for a marble game, every marble against every
+  surface, rendered from contact physics (Hertz contact, plate modes, rolling). Start with its listening demo.
+  Its scripts also show the SuperCollider 3.14.1 shutdown crash for real (see [docs/os-lens.md](docs/os-lens.md), section 5).
 
 ## What is inside
 
@@ -41,14 +53,18 @@ synths/         the instruments and pieces (SuperCollider .scd files)
                       instruments the engine loads (they play nothing on their own)
   the rest            the pieces: string quartets, organ, the coop pieces, waltz, auditions,
                       bells, gamelan bars and wind chime
+audition.html   the instrument audition: every instrument alone, and how it is built
 tools/
   render.scd          render one piece to a WAV, offline, with nothing playing
+  solo.scd            render only some parts of a piece (one instrument), the way the audition clips were made
   render_all.py       render every piece and check the audio (length, level, clipping, silence)
-  expected-lengths.json   the verified length of every render, which render_all.py checks against
+  expected-lengths.json   each render's verified length and render time, which render_all.py uses
 docs/
   how-it-works.md     the physics: waveguides, bow friction, bodies, rooms, tunings
   os-lens.md          for COSC-4302: SuperCollider as an operating-systems case study
-renders/        MP3s of every piece that renders offline
+renders/        MP3s of every piece; renders/instruments/ holds the audition's solo clips
+film-scores/    the scores of three short animated films (music only)
+canicas-locas/  the sound bank for a marble game: contact physics, rendered offline
 VERIFY.md       what was checked, on which SuperCollider build, and the results
 LICENSE         MIT
 ```
@@ -69,8 +85,8 @@ temp-file race we hit while preparing this repository.
    Cmd-Return (Ctrl-Enter on Windows and Linux), then run the lines in its "Try it" section one at a
    time. The pieces find the engine beside them, so keep the `synths/` folder together.
 3. To make a WAV file instead of playing live, run the render line from the piece's "Try it" section:
-   `~render.()` in most pieces, `~renderMelody.()` in `bells-melody.scd`, `~renderOmbak.()` in
-   `slendro-bars.scd`. It writes to your Desktop and prints the file's name (named after the piece, so
+   `~render.()` in most pieces, `~renderOrganPassacaglia.()` in `organ-passacaglia.scd`,
+   `~renderMelody.()` in `bells-melody.scd`, `~renderOmbak.()` in `slendro-bars.scd`. It writes to your Desktop and prints the file's name (named after the piece, so
    `country-waltz.scd` writes `hawaiian-country-waltz.wav`). With no Desktop folder, name the file
    yourself: `~render.("~/string-quartet.wav")`, or `~renderMelody.(nil, "~/bells.wav")` for the bar
    pieces. Or render from a terminal, from the repository's top folder, with no sound card involved:
@@ -110,8 +126,11 @@ temp-file race we hit while preparing this repository.
   (`src/*.c`, `include/dmv/*.h`, `demos/*.c`). All belong to the original private project, which also has a synthesizer
   written in C, and are not in this repository. Each comment states the rule it cites, so you can follow the
   code without them; [docs/how-it-works.md](docs/how-it-works.md) explains.
-- sclang keeps the temporary score files and SynthDef folders that renders create, in its temp folder
-  (`Platform.defaultTempDir` tells you where). You can delete them.
+- sclang keeps the temporary files that renders create, in its temp folder (`Platform.defaultTempDir` tells you
+  where): `score_*.osc` files, `sqdefs_*` folders and `temp_oscscore*` files. You can delete those. Delete only
+  those: on Windows that folder is SuperCollider's own settings folder.
+- In the IDE, `~render.()` cannot tell a crashed `scsynth` from a clean one (sclang sees exit status 0 either
+  way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render, use `tools/render.scd`, which can.
 
 ## License
 

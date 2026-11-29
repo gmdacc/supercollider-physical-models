@@ -1,0 +1,247 @@
+{
+  "fps": 24,
+  "frames": 4634,
+  "duration_seconds": 193.08333333333334,
+  "scenes": [
+    {
+      "id": "first-word",
+      "index": 0,
+      "start_frame": 96,
+      "frames": 173,
+      "start_seconds": 4.0,
+      "duration_seconds": 7.208333333333333
+    },
+    {
+      "id": "quiet-breakfast",
+      "index": 1,
+      "start_frame": 269,
+      "frames": 144,
+      "start_seconds": 11.208333333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "tiny-admin",
+      "index": 2,
+      "start_frame": 413,
+      "frames": 144,
+      "start_seconds": 17.208333333333332,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "pancake-tower",
+      "index": 3,
+      "start_frame": 557,
+      "frames": 157,
+      "start_seconds": 23.208333333333332,
+      "duration_seconds": 6.541666666666667
+    },
+    {
+      "id": "orbital-toast",
+      "index": 4,
+      "start_frame": 714,
+      "frames": 144,
+      "start_seconds": 29.75,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "toast-face",
+      "index": 5,
+      "start_frame": 858,
+      "frames": 144,
+      "start_seconds": 35.75,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "spare-hand",
+      "index": 6,
+      "start_frame": 1002,
+      "frames": 150,
+      "start_seconds": 41.75,
+      "duration_seconds": 6.25
+    },
+    {
+      "id": "helpful-mode",
+      "index": 7,
+      "start_frame": 1152,
+      "frames": 144,
+      "start_seconds": 48.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "laundry-lift",
+      "index": 8,
+      "start_frame": 1296,
+      "frames": 144,
+      "start_seconds": 54.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "fitted-sheet",
+      "index": 9,
+      "start_frame": 1440,
+      "frames": 144,
+      "start_seconds": 60.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "teddy-support",
+      "index": 10,
+      "start_frame": 1584,
+      "frames": 144,
+      "start_seconds": 66.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "vacuum-parade",
+      "index": 11,
+      "start_frame": 1728,
+      "frames": 144,
+      "start_seconds": 72.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "higher-ground",
+      "index": 12,
+      "start_frame": 1872,
+      "frames": 144,
+      "start_seconds": 78.0,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "sock-arms",
+      "index": 13,
+      "start_frame": 2016,
+      "frames": 167,
+      "start_seconds": 84.0,
+      "duration_seconds": 6.958333333333333
+    },
+    {
+      "id": "insurance-photo",
+      "index": 14,
+      "start_frame": 2183,
+      "frames": 144,
+      "start_seconds": 90.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "furniture-dance",
+      "index": 15,
+      "start_frame": 2327,
+      "frames": 144,
+      "start_seconds": 96.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "dance-subscription",
+      "index": 16,
+      "start_frame": 2471,
+      "frames": 144,
+      "start_seconds": 102.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "unplugging",
+      "index": 17,
+      "start_frame": 2615,
+      "frames": 144,
+      "start_seconds": 108.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "wireless-panic",
+      "index": 18,
+      "start_frame": 2759,
+      "frames": 144,
+      "start_seconds": 114.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "enthusiastic-participation",
+      "index": 19,
+      "start_frame": 2903,
+      "frames": 144,
+      "start_seconds": 120.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "block-command",
+      "index": 20,
+      "start_frame": 3047,
+      "frames": 144,
+      "start_seconds": 126.95833333333333,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "adult-permissions",
+      "index": 21,
+      "start_frame": 3191,
+      "frames": 144,
+      "start_seconds": 132.95833333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "premium-parenting",
+      "index": 22,
+      "start_frame": 3335,
+      "frames": 144,
+      "start_seconds": 138.95833333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "wooden-rattle",
+      "index": 23,
+      "start_frame": 3479,
+      "frames": 169,
+      "start_seconds": 144.95833333333334,
+      "duration_seconds": 7.041666666666667
+    },
+    {
+      "id": "offline-delight",
+      "index": 24,
+      "start_frame": 3648,
+      "frames": 161,
+      "start_seconds": 152.0,
+      "duration_seconds": 6.708333333333333
+    },
+    {
+      "id": "cardboard-castle",
+      "index": 25,
+      "start_frame": 3809,
+      "frames": 144,
+      "start_seconds": 158.70833333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "floor-picnic",
+      "index": 26,
+      "start_frame": 3953,
+      "frames": 153,
+      "start_seconds": 164.70833333333334,
+      "duration_seconds": 6.375
+    },
+    {
+      "id": "responsible-adults",
+      "index": 27,
+      "start_frame": 4106,
+      "frames": 144,
+      "start_seconds": 171.08333333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "secret-invitation",
+      "index": 28,
+      "start_frame": 4250,
+      "frames": 144,
+      "start_seconds": 177.08333333333334,
+      "duration_seconds": 6.0
+    },
+    {
+      "id": "neighborhood-pairing",
+      "index": 29,
+      "start_frame": 4394,
+      "frames": 144,
+      "start_seconds": 183.08333333333334,
+      "duration_seconds": 6.0
+    }
+  ]
+}

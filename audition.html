@@ -1,0 +1,2820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instrument Audition</title>
+<meta name="description" content="Hear each physically modelled instrument alone, and see how it is built in SuperCollider.">
+<style>
+:root {
+  --body: #e6e1d7; --page: #f7f4ed; --card: #fffdf8; --ink: #192e33; --muted: #46585c; --line: #d3cbbd;
+  --rust: #ad481d; --teal: #183b3d; --code-bg: #f1ece2; --bubble: #fff7e6; --try: #eef5f3; --os: #f3eef6;
+  --fam-bowed: #ad481d; --fam-winds: #2a6b6e; --fam-plucked: #82600b; --fam-percussion: #7a3b69;
+  --fam-bells: #3c5a99; --fam-animals: #4a7336; --fam-rooms: #535f62;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --body: #0d1719; --page: #13221f; --card: #1a2b2c; --ink: #ebe6da; --muted: #b8b2a4; --line: #34494a;
+    --rust: #ec9a6e; --teal: #8fd0cf; --code-bg: #10201f; --bubble: #2a2717; --try: #15302d; --os: #261f2d;
+    --fam-bowed: #ec9a6e; --fam-winds: #7fc4c6; --fam-plucked: #dcb862; --fam-percussion: #d69ccb;
+    --fam-bells: #a3b8ea; --fam-animals: #a2cc8f; --fam-rooms: #b8c2c4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --body: #0d1719; --page: #13221f; --card: #1a2b2c; --ink: #ebe6da; --muted: #b8b2a4; --line: #34494a;
+  --rust: #ec9a6e; --teal: #8fd0cf; --code-bg: #10201f; --bubble: #2a2717; --try: #15302d; --os: #261f2d;
+  --fam-bowed: #ec9a6e; --fam-winds: #7fc4c6; --fam-plucked: #dcb862; --fam-percussion: #d69ccb;
+  --fam-bells: #a3b8ea; --fam-animals: #a2cc8f; --fam-rooms: #b8c2c4;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--body); color: var(--ink); font: 16px/1.55 Arial, "Helvetica Neue", system-ui, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; background: var(--page); min-height: 100vh; padding: 0 16px 48px; }
+@media (min-width: 700px) { .wrap { padding: 0 32px 64px; } }
+h1, h2, h3, h4 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; color: var(--ink); }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 .3rem; }
+h2 { font-size: 1.55rem; margin: 2.4rem 0 .2rem; }
+h3 { font-size: 1.35rem; margin: 0; }
+h4 { font-size: 1.05rem; margin: 1rem 0 .4rem; }
+h5 { font: bold .78rem/1.3 Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 1rem 0 .35rem; }
+a { color: var(--rust); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; border-radius: 4px; }
+code, pre { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: .88em; }
+p code, li code, dd code, dt code, .defs code { background: var(--code-bg); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--card); padding: .5rem .8rem; z-index: 10; }
+header.top { padding-top: 24px; }
+.banner { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+.banner text { font-family: Georgia, serif; }
+.intro { font-size: 1.07rem; max-width: 52rem; }
+.howto { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--teal); border-radius: 10px; padding: .8rem 1rem; max-width: 52rem; }
+.howto strong { color: var(--teal); }
+.note { color: var(--muted); font-size: .93rem; max-width: 52rem; }
+.controls { background: var(--page); padding: .8rem 0 .6rem; border-bottom: 1px solid var(--line); margin-top: 1.2rem; }
+/* Sticky only where there is room for it; on a phone it would cover a third of the screen. */
+@media (min-width: 700px) and (min-height: 600px) { .controls { position: sticky; top: 0; z-index: 5; } .card, .family { scroll-margin-top: 150px; } }
+.controls .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.search { flex: 1 1 220px; min-width: 0; }
+.search input { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: .45rem .9rem; }
+.search input:focus { border-color: var(--teal); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+.chip { font: inherit; font-size: .9rem; cursor: pointer; border: 2px solid var(--chip, var(--teal)); color: var(--ink); background: var(--card); border-radius: 999px; padding: .25rem .75rem; display: inline-flex; align-items: center; gap: .35rem; }
+.chip svg { width: 18px; height: 18px; color: var(--chip, var(--teal)); }
+.chip[aria-pressed="true"] { background: var(--chip, var(--teal)); color: var(--page); }
+.chip[aria-pressed="true"] svg { color: var(--page); }
+#status { font-size: .9rem; color: var(--muted); margin: .45rem 0 0; }
+.fam-head { display: flex; align-items: center; gap: .7rem; border-bottom: 3px solid var(--fam); padding-bottom: .3rem; }
+.fam-head svg { width: 40px; height: 40px; color: var(--fam); flex: none; }
+.fam-head h2 { margin: 0; }
+.fam-desc { color: var(--muted); margin: .3rem 0 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--fam); border-radius: 14px; padding: 1rem; margin: 0 0 1.3rem; }
+@media (min-width: 700px) { .card { padding: 1.2rem 1.4rem; } }
+.card-head { display: flex; gap: 1rem; align-items: flex-start; }
+.badge { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--page); border: 3px solid var(--fam); color: var(--fam); display: grid; place-items: center; }
+.badge svg { width: 52px; height: 52px; }
+.fam-tag { margin: .15rem 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--fam); font-weight: bold; }
+.lede { margin: .35rem 0 0; font-size: 1.04rem; }
+.listen { margin: .9rem 0 0; display: grid; gap: .3rem; }
+.variants { display: flex; flex-wrap: wrap; gap: .4rem; }
+.variant { font: inherit; font-size: .85rem; padding: .3rem .75rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid currentColor; background: transparent; color: inherit; }
+.variant[aria-pressed="true"] { background: #183b3d; color: #fff; border-color: #183b3d; }
+@media (prefers-color-scheme: dark) { .variant[aria-pressed="true"] { background: #e9a46a; color: #14262a; border-color: #e9a46a; } }
+.listen audio { width: 100%; max-width: 520px; }
+.heard { margin: 0; font-size: .92rem; color: var(--muted); }
+.soon { display: inline-block; font-size: .85rem; font-weight: bold; color: var(--page); background: var(--muted); border-radius: 6px; padding: .1rem .5rem; }
+.card-body { display: grid; gap: 1rem; margin-top: .6rem; }
+@media (min-width: 900px) { .card-body { grid-template-columns: minmax(0, 1fr) 270px; align-items: start; } }
+.built { min-width: 0; }
+.built > h4 { display: flex; align-items: center; gap: .45rem; }
+.built > h4 svg { width: 22px; height: 22px; color: var(--fam); }
+.defs { margin: 0; }
+.chain { list-style: none; padding: .7rem .4rem; margin: .7rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem 0; align-items: stretch; background: var(--page); border-radius: 12px; border: 1px dashed var(--line); }
+.chain li { display: flex; align-items: center; }
+.chain li + li::before { content: ""; width: 22px; height: 14px; flex: none; margin: 0 2px; background: var(--fam); clip-path: polygon(0 40%, 60% 40%, 60% 10%, 100% 50%, 60% 90%, 60% 60%, 0 60%); }
+.step { display: grid; justify-items: center; text-align: center; width: 104px; padding: .25rem; }
+.step svg { width: 38px; height: 38px; color: var(--fam); }
+.step b { font-size: .86rem; line-height: 1.2; }
+.step span { font-size: .74rem; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+dl.jobs { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: .3rem .9rem; margin: 0; font-size: .93rem; }
+dl.jobs dt { font-weight: bold; overflow-wrap: anywhere; }
+dl.jobs dt code { font-weight: normal; }
+dl.jobs dd { margin: 0; }
+@media (max-width: 560px) { dl.jobs { grid-template-columns: 1fr; } dl.jobs dd { margin: 0 0 .4rem; } }
+details.code { margin-top: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--page); }
+details.code summary { cursor: pointer; padding: .55rem .8rem; font-weight: bold; color: var(--teal); }
+details.code[open] summary { border-bottom: 1px solid var(--line); }
+details.code figure { margin: 0; padding: .6rem .8rem .8rem; }
+pre.src { margin: 0; overflow-x: auto; background: var(--code-bg); border-radius: 8px; padding: .6rem .7rem; line-height: 1.45; tab-size: 4; }
+pre.src .ln { display: inline-block; min-width: 3.2em; color: var(--muted); user-select: none; -webkit-user-select: none; }
+figcaption { font-size: .88rem; color: var(--muted); margin-top: .45rem; }
+.assumed { font-size: .88rem; color: var(--muted); border-left: 3px solid var(--line); padding-left: .7rem; margin: 1rem 0 0; }
+.side { display: grid; gap: .9rem; align-content: start; min-width: 0; }
+.bubble { position: relative; background: var(--bubble); border: 2px solid var(--fam); border-radius: 22px; padding: .7rem .9rem; margin-bottom: 14px; }
+.bubble::before, .bubble::after { content: ""; position: absolute; background: var(--bubble); border: 2px solid var(--fam); border-radius: 50%; }
+.bubble::before { width: 14px; height: 14px; left: 26px; bottom: -14px; }
+.bubble::after { width: 8px; height: 8px; left: 16px; bottom: -24px; }
+.box { border-radius: 12px; padding: .65rem .8rem; border: 1px solid var(--line); }
+.box h5 { margin: 0 0 .3rem; display: flex; align-items: center; gap: .35rem; }
+.box h5 svg { width: 18px; height: 18px; }
+.box p { margin: .3rem 0 0; font-size: .92rem; }
+.box.try { background: var(--try); }
+.box.try h5 { color: var(--teal); }
+.box.os { background: var(--os); }
+.box.os h5 { color: var(--fam-percussion); }
+.box.try pre { margin: .2rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); padding: .4rem .5rem; border-radius: 6px; font-size: .82rem; }
+.bubble p { margin: 0; font-family: Georgia, serif; font-size: 1.02rem; }
+.bubble .who { font: bold .75rem Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--fam); display: block; margin-bottom: .2rem; }
+.pieces { list-style: none; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.pieces li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; }
+.pieces b { font-family: Georgia, serif; font-size: 1.05rem; }
+.pieces audio { width: 100%; margin-top: .4rem; }
+.pieces .meta { font-size: .88rem; color: var(--muted); }
+footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: .9rem; color: var(--muted); }
+[hidden] { display: none !important; }
+@media print { .controls, audio { display: none; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#families">Skip to the instruments</a>
+<div class="wrap">
+<header class="top">
+  <div id="banner"></div>
+  <h1>The instrument audition</h1>
+  <p class="intro">Almost every instrument here is a physical model: a small simulation of the thing that makes the sound, computed sample by sample in SuperCollider. Hear each one alone, then open its card to see how it is built.</p>
+  <p class="howto"><strong>How to open this page:</strong> download or clone the repository, keep its folders together (this file next to <code>renders/</code> and <code>synths/</code>), and open <code>audition.html</code> in Chrome. A double-click does it. No internet or web server is needed.</p>
+  <p class="note">Each solo clip was rendered offline with <code>tools/solo.scd</code>, which keeps only the named parts of a piece and keeps the piece's room. The clips are levelled for listening, so you cannot compare loudness from card to card: in the pieces these instruments play quieter, and the night sounds much quieter. Links to <code>.scd</code> files open the source; Chrome may download a file instead of showing it.</p>
+</header>
+<div class="controls" role="search">
+  <div class="row">
+    <label class="search"><span class="skip">Search the instruments</span><input id="q" type="search" placeholder="Search: violin, Klank, delay, friction…" autocomplete="off"></label>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Show one family"></div>
+  <p id="status" aria-live="polite"></p>
+</div>
+<main id="families"></main>
+<section aria-labelledby="pieces-h">
+  <h2 id="pieces-h">The pieces</h2>
+  <p class="fam-desc">The full renders in <code>renders/</code>, every instrument together, in its piece's room.</p>
+  <ul class="pieces" id="pieces"></ul>
+</section>
+<footer>
+  <p>Made for the student repository of Professor MacDonald's Fall 2026 sound projects. Each card's facts and code come from the <code>.scd</code> files; where a number is assumed rather than measured, the card says so, as the code's comments do. To make a solo of your own, from the repository's top folder: <code>sclang tools/solo.scd synths/string-quartet.scd vn1,va out.wav</code> (on macOS <code>sclang</code> is in <code>/Applications/SuperCollider.app/Contents/MacOS/</code>).</p>
+</footer>
+</div>
+<script>
+// The data: one entry per instrument. To add one, copy an entry and change its fields.
+const INSTRUMENTS = [
+ {
+  "id": "violin",
+  "name": "Violin",
+  "family": "bowed",
+  "icon": "violin",
+  "line": "A bowed string on a wooden box: friction on a waveguide, then the body's resonances.",
+  "audio": "renders/instruments/violin.mp3",
+  "heard": {
+   "piece": "String quartet no. 3, a passacaglia",
+   "file": "synths/string-quartet-3.scd",
+   "parts": "vn1",
+   "start": 65.1,
+   "length": 20,
+   "extra": "The part plays con sordino (mute: 1), so the mute is on."
+  },
+  "defs": [
+   "\\sqString",
+   "\\sqBody_violin"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "bow",
+    "Bow",
+    "stick-slip friction"
+   ],
+   [
+    "string",
+    "String",
+    "two DelayC lines"
+   ],
+   [
+    "bridge",
+    "Bridge",
+    "~sqMute: SOS filter"
+   ],
+   [
+    "body",
+    "Body",
+    "Klank modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "LocalIn / LocalOut",
+    "carry the waves from one sample to the next: the loop the string and bow make"
+   ],
+   [
+    "DelayC",
+    "the string's two delay lines, bow to nut and bow to bridge, at fractional lengths so the note is in tune"
+   ],
+   [
+    "OnePole",
+    "the bridge's gentle low-pass: high harmonics die faster than low ones"
+   ],
+   [
+    "LFNoise1",
+    "rosin grain: small random wobbles in the grip (grit)"
+   ],
+   [
+    "SinOsc (kr)",
+    "the left hand's vibrato, and the bow arm's 6 Hz pulse on the bow speed"
+   ],
+   [
+    "VarLag",
+    "bow speed, force and contact point glide to each new value over ramp seconds"
+   ],
+   [
+    "SOS",
+    "the mute (~sqMute): a biquad for the bridge's change in response when the mute adds its mass"
+   ],
+   [
+    "Klank",
+    "the body: a bank of resonators at its modes, driven by the force on the bridge"
+   ]
+  ],
+  "params": [
+   [
+    "z: 0.25",
+    "the string's impedance, kg/s"
+   ],
+   [
+    "force: 0.25",
+    "bow force in newtons at 0.1 m/s; it scales with bow speed"
+   ],
+   [
+    "speed",
+    "bow speed in m/s; its sign is the bow direction (down +, up -)"
+   ],
+   [
+    "pos",
+    "where the bow meets the string, as a fraction of its length from the bridge: about 0.05 is sul ponticello, 0.2 sul tasto"
+   ],
+   [
+    "muS: 0.8, muD: 0.3",
+    "rosin: static friction (how hard it grips) and sliding friction"
+   ],
+   [
+    "v0: 0.1",
+    "rosin: how quickly the grip gives way as the hair starts to slide, m/s"
+   ],
+   [
+    "t60Low: 1.8, t60High: 0.25",
+    "seconds the string rings, at the bottom and at 4 kHz"
+   ],
+   [
+    "muteMass: 0.0012",
+    "the mute's mass, kg (1.2 g)"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 525,
+   "end": 534,
+   "text": "        var muSn = muS * (1 + (grit * LFNoise1.ar(3000)));                   // rosin grain\n        var fb = LocalIn.ar(2);\n        var bridgeRefl = OnePole.ar(fb[1], a) * gLow.neg;\n        var nutRefl = fb[0].neg;\n        var big = vb - (bridgeRefl + nutRefl);   // the slip if the bow pressed with no force\n        var mag = big.abs, sgn = big.sign;\n        var stick = mag <= (k * muSn);\n        var bb = v0 - mag + (k * muD);\n        var x = (bb.neg + (bb.squared + (4 * v0 * (mag - (k * muSn)))).max(0).sqrt) / 2;\n        var bowV = (stick * big) + ((1 - stick) * (big - (sgn * x)));",
+   "caption": "The bow: each sample the string sticks to the hair or slips, and the slip is solved exactly (a quadratic)."
+  },
+  "bubble": "Stick, slip, stick, slip, once per period: that is the whole bowed sound.",
+  "tryThis": {
+   "file": "synths/string-quartet.scd",
+   "href": "synths/string-quartet.scd",
+   "line": 163,
+   "text": "~sqInstruments[\\violin][\\force] = 0.05;          // too light: surface sound, the octave flickers",
+   "note": "From the Try-it section of string-quartet.scd. Run it, then play the piece again."
+  },
+  "os": "The bow and the string form a loop that has to be computed one sample at a time, so the string engine's server runs with a block size of 1 (`~sqServer.options.blockSize = 1`). The default is 64. See docs/os-lens.md, section 2.",
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+ },
+ {
+  "id": "viola",
+  "name": "Viola",
+  "family": "bowed",
+  "icon": "violin",
+  "line": "The same string physics as the violin, in a body of its own.",
+  "audio": "renders/instruments/viola.mp3",
+  "heard": {
+   "piece": "String quartet no. 3, a passacaglia",
+   "file": "synths/string-quartet-3.scd",
+   "parts": "va",
+   "start": 21.5,
+   "length": 20,
+   "extra": "The part plays con sordino (mute: 1) and 5 dB down on the desk (fader: -5)."
+  },
+  "defs": [
+   "\\sqString",
+   "\\sqBody_viola"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "bow",
+    "Bow",
+    "stick-slip friction"
+   ],
+   [
+    "string",
+    "String",
+    "two DelayC lines"
+   ],
+   [
+    "bridge",
+    "Bridge",
+    "~sqMute: SOS filter"
+   ],
+   [
+    "body",
+    "Body",
+    "Klank modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "Klank",
+    "the body: its three signature modes, then modes drawn at a plate's density with mixed signs, 164 on the viola (the History, 2026-11-06)"
+   ],
+   [
+    "bodyModes (a function)",
+    "draws those modes at random with a fixed seed, so every run gets the same body"
+   ],
+   [
+    "LocalIn / LocalOut, DelayC, OnePole",
+    "the string, as on the violin card"
+   ],
+   [
+    "SOS",
+    "the mute on the bridge"
+   ]
+  ],
+  "params": [
+   [
+    "[230, 0.14, 1.0]",
+    "the air mode near B-flat: [Hz, seconds to -60 dB, gain]"
+   ],
+   [
+    "[350, ...], [440, ...]",
+    "the main corpus modes near F and A"
+   ],
+   [
+    "plate: 32",
+    "Hz: the closest the drawn modes come, wider where modes overlap"
+   ],
+   [
+    "seed: 77",
+    "which random draw: the one nearest its target envelope"
+   ],
+   [
+    "z: 0.35, force: 0.35",
+    "string impedance (kg/s) and bow force (N at 0.1 m/s)"
+   ],
+   [
+    "bridge: (freq: 2200, q: 2, mass: 0.0014)",
+    "the bridge's rocking resonance (Hz, Q) and its mass at the strings (kg)"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 214,
+   "end": 218,
+   "text": "// Viola: its air mode near B-flat (230) and main corpus modes near F (350) and A (440), a maker's figures,\n// lower than the violin's for its size. The viola is not a scaled violin: its body is too small for its strings.\nvar violaBody = bodyModes.([[230, 0.14, 1.0], [350, 0.10, 0.9], [440, 0.09, 1.0]], 500, 13000, 32,\n    [[500, -10], [800, -12], [1000, -12], [1600, -10.5], [2000, -9], [2500, -9.5], [3150, -11.5], [4000, -14],\n     [5000, -16.5], [6300, -19.5], [8000, -23], [10000, -27], [12500, -31]], 77);",
+   "caption": "The viola's body: its own signature modes, then the statistics for the rest."
+  },
+  "bubble": "The code says it plainly: the viola is not a scaled violin, because its body is too small for its strings.",
+  "tryThis": {
+   "file": "synths/country-waltz.scd",
+   "href": "synths/country-waltz.scd",
+   "line": 567,
+   "text": "~sway.();                                        // the stereo sway off, or on again",
+   "note": "From the Try-it section of country-waltz.scd. ~sway is the engine's, so it works in any string-engine piece: it switches each player's back-and-forth in the stereo field for the next performance or render."
+  },
+  "os": null,
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+ },
+ {
+  "id": "cello",
+  "name": "Cello",
+  "family": "bowed",
+  "icon": "cello",
+  "line": "A heavier string and a bigger, longer-ringing body, played open (no mute).",
+  "audio": "renders/instruments/cello.mp3",
+  "heard": {
+   "piece": "String quartet no. 3, a passacaglia",
+   "file": "synths/string-quartet-3.scd",
+   "parts": "vc",
+   "start": 0.0,
+   "length": 20,
+   "extra": "No mute on this part."
+  },
+  "defs": [
+   "\\sqString",
+   "\\sqBody_cello"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "bow",
+    "Bow",
+    "stick-slip friction"
+   ],
+   [
+    "string",
+    "String",
+    "two DelayC lines"
+   ],
+   [
+    "bridge",
+    "Bridge",
+    "~sqMute: SOS filter"
+   ],
+   [
+    "body",
+    "Body",
+    "Klank modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "LocalIn / LocalOut",
+    "carry the waves from one sample to the next: the loop the string and bow make"
+   ],
+   [
+    "DelayC",
+    "the string's two delay lines, bow to nut and bow to bridge, at fractional lengths so the note is in tune"
+   ],
+   [
+    "OnePole",
+    "the bridge's gentle low-pass: high harmonics die faster than low ones"
+   ],
+   [
+    "atan2",
+    "the bridge filter's phase delay at the note's pitch, so the delays can be shortened by it"
+   ],
+   [
+    "Klank",
+    "the body: the violin's signature modes scaled down, keeping their Qs, then drawn modes, 206 on the cello (the History)"
+   ]
+  ],
+  "params": [
+   [
+    "z: 0.9",
+    "string impedance, kg/s: a heavier string than the violin's 0.25"
+   ],
+   [
+    "force: 0.9",
+    "bow force, N at 0.1 m/s"
+   ],
+   [
+    "t60Low: 3.0, t60High: 0.35",
+    "ring time in seconds at the bottom and at 4 kHz"
+   ],
+   [
+    "gLow",
+    "the loss per round trip, 10 ** (-3 * period / t60Low): -60 dB after t60Low seconds"
+   ],
+   [
+    "d",
+    "the delay, in samples: one period, less 2 (the one sample the feedback adds to each line) and less the filter's delay pd"
+   ],
+   [
+    "p",
+    "the bow's position: it splits d between the bridge side and the neck side"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 513,
+   "end": 524,
+   "text": "        // Losses: -g (1 - a) / (1 - a z^-1) at the bridge, from the two ring times.\n        var period = 1 / f;\n        var gLow = 10 ** (-3 * period / t60Low);\n        var r = (10 ** (-3 * period / t60High)) / gLow;\n        var c = cos(2pi * 4000 * SampleDur.ir);\n        var bq = (2 - (2 * r.squared * c)) / (r.squared - 1);\n        var a = ((bq.neg - (bq.squared - 4).max(0).sqrt) / 2).clip(0, 0.99);\n        var w = 2pi * f * SampleDur.ir;\n        var pd = atan2(a * sin(w), 1 - (a * cos(w))) / w;\n        var d = (SampleRate.ir / f) - 2 - pd;\n        var bridgeLen = (d * p).max(1) * SampleDur.ir;\n        var neckLen = (d * (1 - p)).max(1) * SampleDur.ir;",
+   "caption": "Tuning the waveguide: the bridge's loss filter from two ring times, then the two delay lengths."
+  },
+  "bubble": "Pitch is the time a wave takes to go round the string: shorter delays, higher note.",
+  "tryThis": {
+   "file": "synths/string-quartet.scd",
+   "href": "synths/string-quartet.scd",
+   "line": 165,
+   "text": "~sqInstruments[\\cello][\\vibDepth] = 0.006;       // a wider vibrato",
+   "note": "From the Try-it section of string-quartet.scd: a wider vibrato for the next performance."
+  },
+  "os": "LocalIn hands back what LocalOut wrote one block ago. At a block size of 1 that is exactly one sample, and the code takes that sample off each delay line: `var d = (SampleRate.ir / f) - 2 - pd;` (measured in tune within 4 cents).",
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+ },
+ {
+  "id": "double-bass",
+  "name": "Double bass",
+  "family": "bowed",
+  "icon": "cello",
+  "line": "Four strings in fourths, E1 A1 D2 G2, some 1.06 m long, on a body from Askenfelt's 1982 measurements.",
+  "audio": "renders/instruments/double-bass.mp3",
+  "heard": {
+   "piece": "The double bass, then the cello",
+   "file": "synths/double-bass.scd",
+   "parts": "bass",
+   "start": 0.0,
+   "length": 20,
+   "extra": ""
+  },
+  "defs": [
+   "\\sqString",
+   "\\sqBody_doubleBass"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "bow",
+    "Bow",
+    "stick-slip friction"
+   ],
+   [
+    "string",
+    "String",
+    "two DelayC lines"
+   ],
+   [
+    "bridge",
+    "Bridge",
+    "~sqMute: SOS filter"
+   ],
+   [
+    "body",
+    "Body",
+    "Klank modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "Klank",
+    "the body: the air mode, the peak near 100 Hz, then plate modes drawn at least 9 Hz apart"
+   ],
+   [
+    "LocalIn / LocalOut, DelayC, OnePole",
+    "the same string as the other three, with its own numbers"
+   ]
+  ],
+  "params": [
+   [
+    "[62, 0.53, 1.0]",
+    "the air mode A0 near 62 Hz: [Hz, seconds to -60 dB, gain]"
+   ],
+   [
+    "[98, ...], [104, ...], [112, ...]",
+    "the first top mode T1 with the corpus modes C3 and C4, one prominent peak near 100 Hz"
+   ],
+   [
+    "z: 2.0",
+    "string impedance, kg/s, from a tension of about 270 N over the strings' weights"
+   ],
+   [
+    "force: 2.0",
+    "bow force, N at 0.1 m/s"
+   ],
+   [
+    "t60Low: 4.0, t60High: 0.5",
+    "ring time in seconds at the bottom and at 4 kHz"
+   ],
+   [
+    "bridge: (freq: 800, q: 2, mass: 0.012)",
+    "the bridge's resonance (Hz, Q) and mass (kg)"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 224,
+   "end": 230,
+   "text": "// Double bass: the figures are Askenfelt, \"Eigenmodes and tone quality of the double bass\" (STL-QPSR 23, 1982). The air mode A0 near 62 Hz (65 on a typical bass, 60 on a fine\n// one), the first top mode T1 with the corpus modes C3 and C4 in one prominent peak near 100 Hz, then almost equally high and equally spaced plate modes from 150 to 400 Hz, and\n// the bridge's humps above 400 Hz. Qs are the cello's. The box is small for its notes: below A0 it hardly radiates, so the lowest notes' fundamentals are weak and their\n// harmonics carry the pitch, as he measured. Assumed, not measured (DMV-045): the plate spacing, scaled by area from the cello, and the envelope above 400 Hz.\nvar bassBody = bodyModes.([[62, 0.53, 1.0], [98, 0.47, 0.8], [104, 0.44, 0.9], [112, 0.41, 0.7]], 150, 13000, 9,\n    [[150, -3], [300, -4], [400, -6], [680, -7], [900, -7.5], [1150, -9], [1600, -11], [2000, -14], [2500, -17], [3150, -20], [4000, -23],\n     [5000, -26], [6300, -29], [8000, -32.5], [10000, -36], [12500, -40]], 56);",
+   "caption": "The double bass's body, from Askenfelt, \"Eigenmodes and tone quality of the double bass\" (1982)."
+  },
+  "bubble": "The box is small for its notes: below the air mode it hardly radiates, so the harmonics carry the lowest pitches.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Assumed, not measured: the plate spacing, scaled by area from the cello, and the envelope above 400 Hz; the string's other numbers are scaled from the cello."
+ },
+ {
+  "id": "flute",
+  "name": "Flute",
+  "family": "winds",
+  "icon": "flute",
+  "line": "A jet of breath driving an air column open at both ends.",
+  "audio": "renders/instruments/flute.mp3",
+  "heard": {
+   "piece": "String quartet no. 1, a chorale",
+   "file": "synths/string-quartet.scd",
+   "parts": "fl",
+   "start": 15.6,
+   "length": 20,
+   "extra": "The flute descant."
+  },
+  "defs": [
+   "\\sqFlute"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "breath",
+    "Breath",
+    "pressure in Pa"
+   ],
+   [
+    "jet",
+    "Jet",
+    "Bernoulli speed, delay tau"
+   ],
+   [
+    "edge",
+    "Edge",
+    "tanh splits the jet"
+   ],
+   [
+    "pipe",
+    "Bore",
+    "DelayC, open both ends"
+   ],
+   [
+    "cathedral",
+    "Cathedral",
+    "\\sqCathedral: 8 delay lines"
+   ]
+  ],
+  "ugens": [
+   [
+    "LocalIn / LocalOut",
+    "the round trip in the tube, one sample at a time"
+   ],
+   [
+    "DelayC (two)",
+    "the jet's travel time to the edge (tau), and the bore's length"
+   ],
+   [
+    "tanh",
+    "the edge: the share of the jet that goes into the tube"
+   ],
+   [
+    "WhiteNoise",
+    "breath turbulence in the jet"
+   ],
+   [
+    "OnePole",
+    "the losses to the walls and at the open ends, the same loss filter as the strings"
+   ],
+   [
+    "SinOsc (kr)",
+    "breath vibrato, on the pressure"
+   ],
+   [
+    "LeakDC, HPF",
+    "keep the loop and the output free of a steady offset"
+   ]
+  ],
+  "params": [
+   [
+    "pressure: [400, 600]",
+    "blowing pressure in Pa at dynamic 0, and how much more at 1"
+   ],
+   [
+    "u = sqrt(2p / rho)",
+    "the jet's speed in m/s (Bernoulli), rho 1.204 kg/m³"
+   ],
+   [
+    "lipRatio: 0.9",
+    "the jet's travel time over the edge as a fraction of the period (0.9 speaks the fundamental)"
+   ],
+   [
+    "aim: 0.7",
+    "how far the jet is aimed into the tube, in jet half-widths (sets the even harmonics)"
+   ],
+   [
+    "radius: 0.0095",
+    "the bore's radius, m"
+   ],
+   [
+    "tune: -29",
+    "cents that correct for the jet pulling the pitch sharp (measured)"
+   ],
+   [
+    "noise: 0.8",
+    "breath turbulence, about 38 dB under the tone"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 576,
+   "end": 581,
+   "text": "        var back = LocalIn.ar(1);\n        var temp = LeakDC.ar(OnePole.ar(back, a) * gLow);                   // open at both ends\n        var defl = DelayC.ar(temp, 0.03, tau) * 8;                           // the jet's deflection\n        var flow = u * ((defl - aim).tanh + (noise * 0.6 * WhiteNoise.ar));\n        var boreOut = DelayC.ar(temp + (flow * 0.001), 0.05, boreLen);\n        LocalOut.ar(boreOut);",
+   "caption": "The jet and the bore, closed into a loop."
+  },
+  "bubble": "Blow harder with the lip still and the model jumps to the twelfth, then to the octave, as a real flute does.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Measured on this model: too soft (150-300 Pa) does not speak; the jet crossing in 0.9 of a period speaks the fundamental."
+ },
+ {
+  "id": "organ",
+  "name": "Church organ",
+  "family": "winds",
+  "icon": "organ",
+  "line": "The flute's physics as an organ's flue pipes on a steady wind: one pipe per note and stop.",
+  "audio": "renders/instruments/organ.mp3",
+  "heard": {
+   "piece": "The passacaglia on a church organ",
+   "file": "synths/organ-passacaglia.scd",
+   "parts": "pedal, greatTop, greatDescant, swellTop, swellLow",
+   "start": 65.0,
+   "length": 20,
+   "extra": "All five organ parts, without the timpani. The clip starts at 65 s, not at the first note: the Great draws no stop until beat 72, so the opening is the pedal alone. Here the Great's Principal 8' comes in over the Swell and the Pedal."
+  },
+  "defs": [
+   "\\sqPipe",
+   "\\sqDivision"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "key",
+    "Key",
+    "the pallet opens: Env.asr"
+   ],
+   [
+    "jet",
+    "Jet",
+    "speed from the wind"
+   ],
+   [
+    "edge",
+    "Mouth",
+    "tanh"
+   ],
+   [
+    "pipe",
+    "Pipe",
+    "DelayC, open or stopped"
+   ],
+   [
+    "eq",
+    "Division",
+    "\\sqDivision EQ"
+   ],
+   [
+    "cathedral",
+    "Cathedral",
+    "\\sqCathedral: 8 delay lines"
+   ]
+  ],
+  "ugens": [
+   [
+    "EnvGen (Env.asr)",
+    "the pallet under the key: the wind rises (attack), holds, and falls (release)"
+   ],
+   [
+    "LocalIn / LocalOut",
+    "the pipe's round trip"
+   ],
+   [
+    "DelayC (two)",
+    "the jet across the mouth, and the pipe's length"
+   ],
+   [
+    "LeakDC (in the loop)",
+    "a DC blocker, so the jet's steady flow cannot build up at 0 Hz"
+   ],
+   [
+    "DetectSilence",
+    "frees the pipe once it has died away"
+   ],
+   [
+    "Pan2",
+    "where the pipe stands on its chest"
+   ]
+  ],
+  "params": [
+   [
+    "wind: 800",
+    "the wind, Pa (church organs blow about 700-1000 Pa)"
+   ],
+   [
+    "stopped",
+    "1 for a stopped pipe, closed at the top: an octave lower for its length, odd harmonics only"
+   ],
+   [
+    "lipRatio: 1, drive: 16",
+    "the defaults: the jet crosses the mouth in one period at full wind"
+   ],
+   [
+    "radius",
+    "from ~sqPipeRadius: normal scale is 155.5 mm across at C 8', halving every 16 semitones"
+   ],
+   [
+    "ranks",
+    "the pitches a stop sounds as multiples of the key's (8' 1, 16' 0.5, 4' 2, 2' 4)"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 624,
+   "end": 632,
+   "text": "        var back = LocalIn.ar(1);\n        var dcCut = (fb * 0.1 * (1 - stopped)) + (0.7 * stopped);\n        var temp = LeakDC.ar(OnePole.ar(back, a) * gLow, 1 - (2pi * dcCut * SampleDur.ir)) * (1 - (2 * stopped));\n        var defl = DelayC.ar(temp, 0.06, tau) * drive;\n        var flow = u * ((defl - aim).tanh + (noise * 0.6 * WhiteNoise.ar));\n        var boreOut = DelayC.ar(temp + (flow * 0.001), 0.1, boreLen);\n        LocalOut.ar(boreOut);\n        DetectSilence.ar(boreOut, 1e-5, 0.1, Done.freeSelf);                     // gone once it has died away\n        Out.ar(out, Pan2.ar(LeakDC.ar(boreOut, 0.9995) * level, pan));",
+   "caption": "A flue pipe's loop: open pipes keep the sign on each round trip, stopped ones invert it."
+  },
+  "bubble": "No player shapes these notes: the organ grows by drawing stops, not by blowing harder.",
+  "tryThis": {
+   "file": "synths/organ-passacaglia.scd",
+   "href": "synths/organ-passacaglia.scd",
+   "line": 147,
+   "text": "~ambience.();                                    // the cathedral's people on (off by default), or off again",
+   "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, coughs, sniffs) on, or off again. They are off by default."
+  },
+  "os": "A synth's control-rate inputs are worked out once per block, and with the engine's block size of 1 that is every sample. So a pipe reads everything but its key once, as it starts (`.ir`). With them at control rate, the organ passacaglia's climax rendered at 1.1-1.3 times real time, too little for live play.",
+  "assumed": "The engine also has reed stops (\\sqReedPipe: Cromorne, Clarinette, Dulzian), but this piece's registration draws none of them, so the clip is flue pipes only. Measured: pipes speak D1 to D8 within about 2 cents."
+ },
+ {
+  "id": "pedal-steel",
+  "name": "Pedal steel guitar",
+  "family": "plucked",
+  "icon": "steel",
+  "line": "The engine's own string, picked and never bowed, stopped by a sliding steel bar, through a pickup.",
+  "audio": "renders/instruments/pedal-steel.mp3",
+  "heard": {
+   "piece": "Moonlight on the Coop",
+   "file": "synths/coop-moonlight.scd",
+   "parts": "steel",
+   "start": 0.0,
+   "length": 24,
+   "extra": "The steel sings her tune. This piece draws new random hops each time it loads, so a new render will differ a little."
+  },
+  "defs": [
+   "\\sqString",
+   "\\sqBody_steel"
+  ],
+  "files": [
+   "synths/pedal-steel.scd",
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "pluck",
+    "Pick",
+    "a pulse of string velocity"
+   ],
+   [
+    "string",
+    "String",
+    "slides under the bar"
+   ],
+   [
+    "pickup",
+    "Pickup",
+    "HPF 110 Hz, LPF 4.6 kHz"
+   ],
+   [
+    "amp",
+    "Amplifier",
+    "tanh saturation"
+   ],
+   [
+    "pedal",
+    "Volume pedal",
+    "VarLag"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "HPF, LPF",
+    "the pickup: a low cut and a soft top"
+   ],
+   [
+    "tanh",
+    "a warm amplifier's saturation (drive 6)"
+   ],
+   [
+    "VarLag",
+    "the volume pedal, moving over volRamp seconds"
+   ],
+   [
+    "LocalIn / LocalOut, DelayC",
+    "the string itself, from string-engine.scd; force 0, so no bow touches it"
+   ]
+  ],
+  "params": [
+   [
+    "t60Low: 9, t60High: 1.5",
+    "ring time in seconds: about nine in the low strings, a second and a half high up"
+   ],
+   [
+    "vibRate: 4.2, vibDepth: 0.006",
+    "the bar's slow, wide shake (Hz, fraction of the pitch)"
+   ],
+   [
+    "pluckAmp: 5",
+    "the pick's string velocity, m/s"
+   ],
+   [
+    "drive",
+    "how hard the amplifier is pushed (6)"
+   ],
+   [
+    "vol, volRamp",
+    "the pedal's level and how many seconds it takes to get there"
+   ]
+  ],
+  "code": {
+   "file": "synths/pedal-steel.scd",
+   "href": "synths/pedal-steel.scd",
+   "start": 21,
+   "end": 33,
+   "text": "    SynthDef(\\sqBody_steel, { |in = 0, out = 0, pan = 0, level = 1, mute = 0|\n        var pedal = VarLag.kr(\\vol.kr(0), \\volRamp.kr(0.1), warp: \\sine);\n        var sway = ~mixSway.(\\panRate.ir(4), \\panSwing.ir(0.6), \\panDepth.ir(0));\n        var pickup = LPF.ar(HPF.ar(In.ar(in, 1), 110), 4600);\n        var warm = (pickup * \\drive.ir(6)).tanh + (pickup * 0.4);\n        Out.ar(out, Pan2.ar(LeakDC.ar(warm) * pedal * level, (pan + sway).clip(-1, 1)));\n    })\n];\n\n~sqInstruments[\\steel] = (bar: true, z: 0.3, t60Low: 9, t60High: 1.5, force: 0, muS: 0.8, muD: 0.3, v0: 0.1, grit: 0,\n    vibRate: 4.2, vibDepth: 0.006, bowChange: 0.1, pluckAmp: 5, pluckWidth: 0.0005, level: 0.2,\n    bridge: (freq: 2600, q: 2, mass: 0.001), muteMass: 0.001,\n    sway: (rate: 2.3, swing: 0.56, depth: 0.12), eq: ());",
+   "caption": "The pickup, amplifier and pedal, then the instrument's settings for the engine's string."
+  },
+  "bubble": "A note picked with the pedal shut and swelled in has no attack: that is the steel's cry.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Assumed, not measured: every decay, the pickup's tone, the saturation."
+ },
+ {
+  "id": "ukulele",
+  "name": "Ukulele",
+  "family": "plucked",
+  "icon": "ukulele",
+  "line": "Four nylon strings, each a Karplus-Strong plucked string, strummed into a small box.",
+  "audio": "renders/instruments/ukulele.mp3",
+  "heard": {
+   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "file": "synths/country-waltz.scd",
+   "parts": "uke",
+   "start": 2.8,
+   "length": 20,
+   "extra": ""
+  },
+  "defs": [
+   "\\sqUke"
+  ],
+  "files": [
+   "synths/ukulele.scd"
+  ],
+  "chain": [
+   [
+    "noise",
+    "Noise burst",
+    "LPF on WhiteNoise"
+   ],
+   [
+    "pluck",
+    "Four strings",
+    "Pluck, one per string"
+   ],
+   [
+    "body",
+    "Small box",
+    "Klank, 3 modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "Pluck",
+    "Karplus-Strong: a burst of noise circulating in a delay as long as the period, losing its highs at each pass"
+   ],
+   [
+    "WhiteNoise + LPF",
+    "the burst; a harder strum lets more highs through (1800 + 3000 x vel Hz)"
+   ],
+   [
+    "TDelay",
+    "starts each string a gap later: a strum reaches the strings one after another"
+   ],
+   [
+    "Klank",
+    "a small hollow box at 410, 760 and 1350 Hz"
+   ],
+   [
+    "Line",
+    "frees the synth after 1.8 s"
+   ]
+  ],
+  "params": [
+   [
+    "f1 ... f4",
+    "the four strings' frequencies, Hz, in the piece's own tuning"
+   ],
+   [
+    "gap: 0.011",
+    "seconds between strings, shorter for a harder strum"
+   ],
+   [
+    "up",
+    "1 strums upward, bottom to top"
+   ],
+   [
+    "1 / f",
+    "Pluck's delay time: one period"
+   ],
+   [
+    "1.5, 0.42",
+    "Pluck's decay time (s) and its filter coefficient"
+   ]
+  ],
+  "code": {
+   "file": "synths/ukulele.scd",
+   "href": "synths/ukulele.scd",
+   "start": 16,
+   "end": 28,
+   "text": "    SynthDef(\\sqUke, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.3), vel = \\vel.ir(0.7);\n        var freqs = [\\f1.ir(440), \\f2.ir(294), \\f3.ir(370), \\f4.ir(440)], up = \\up.ir(0), gap = \\gap.ir(0.011) * (1.4 - (0.6 * vel));\n        var strings = freqs.collect { |f, i|\n            var order = (i * (1 - up)) + ((3 - i) * up);                         // up 1 strums the other way\n            var pick = TDelay.ar(Impulse.ar(0), 0.001 + (order * gap));\n            Pluck.ar(LPF.ar(WhiteNoise.ar(vel), 1800 + (3000 * vel)), pick, 0.05, 1 / f, 1.5, 0.42);\n        };\n        var sum = strings.sum;\n        var box = Klank.ar(`[[410, 760, 1350], [0.05, 0.03, 0.015], [0.03, 0.02, 0.012]], sum);\n        Line.kr(0, 0, 1.8, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(LeakDC.ar(sum + box) * level, pan));\n    })",
+   "caption": "The whole ukulele."
+  },
+  "bubble": "Nylon rings briefly and darkly: each pass round the loop loses a little more of the top.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Assumed, not measured: the decay, the darkness, the gap and the box."
+ },
+ {
+  "id": "banjo",
+  "name": "Banjo",
+  "family": "plucked",
+  "icon": "banjo",
+  "line": "A steel string on a bridge standing on a drum head (Woodhouse, Politzer and Mansour 2021). The default banjo; the banjo-synth below is the alternative.",
+  "audio": "renders/instruments/banjo.mp3",
+  "heard": {
+   "piece": "The true banjo, then banjo-synth",
+   "file": "synths/banjo-roll.scd",
+   "parts": "banjo",
+   "start": 0.0,
+   "length": 22.5,
+   "extra": "The first half of the piece."
+  },
+  "variants": [
+   {
+    "label": "True banjo (default)",
+    "audio": "renders/instruments/banjo.mp3"
+   },
+   {
+    "label": "Banjo-synth",
+    "audio": "renders/instruments/banjo-synth.mp3"
+   }
+  ],
+  "defs": [
+   "\\sqBanjo"
+  ],
+  "files": [
+   "synths/banjo.scd"
+  ],
+  "chain": [
+   [
+    "pluck",
+    "Metal pick",
+    "VarSaw shape"
+   ],
+   [
+    "string",
+    "String",
+    "Pluck"
+   ],
+   [
+    "bridge",
+    "Bridge",
+    "the string's slope"
+   ],
+   [
+    "membrane",
+    "Drum head",
+    "Klank modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "VarSaw",
+    "the string at the moment the pick lets go: a triangle peaked near one end"
+   ],
+   [
+    "Pluck",
+    "the vibrating string"
+   ],
+   [
+    "Delay1",
+    "string minus its last sample: the head feels the string's slope at the bridge, not its place"
+   ],
+   [
+    "Klank",
+    "the head's modes, drawn at random (seed 41) at a membrane's density, thinned where they overlap"
+   ],
+   [
+    "BPF on WhiteNoise",
+    "the metal pick's click, around 3400 Hz"
+   ],
+   [
+    "HPF",
+    "a low cut at 150 Hz"
+   ]
+  ],
+  "params": [
+   [
+    "near: 0.11",
+    "where the pick sits, setting the VarSaw's peak, with its comb of missing harmonics"
+   ],
+   [
+    "ring",
+    "0.22 + 46 / f seconds: the head takes the energy fast, the high strings soonest"
+   ],
+   [
+    "q = 22 + (f / 70)",
+    "the head's Q rises with frequency"
+   ],
+   [
+    "shape",
+    "formants [Hz, dB]: a broad peak around 500-800 Hz, hills by 3 kHz and around 3.5 kHz: the twang"
+   ]
+  ],
+  "code": {
+   "file": "synths/banjo.scd",
+   "href": "synths/banjo.scd",
+   "start": 39,
+   "end": 49,
+   "text": "    SynthDef(\\sqBanjo, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.3), vel = \\vel.ir(0.7), f = \\freq.ir(294), near = \\near.ir(0.11);\n        var ring = \\ring.ir(1) * (0.22 + (46 / f));                                            // the head takes the energy fast, the high strings soonest\n        var shape = VarSaw.ar(f, 0, near) * vel;                                               // the string at the moment the pick lets go\n        var string = Pluck.ar(shape, Impulse.ar(0), 0.05, 1 / f, ring, 0.05);\n        var click = BPF.ar(EnvGen.ar(Env.perc(0.0002, 0.0015)) * WhiteNoise.ar, 3400, 0.7) * vel * 0.35;   // the metal pick\n        var force = (string - Delay1.ar(string)) * 5;                                          // the head feels the string's slope at the bridge, not its place\n        var head = Klank.ar(`[modes.collect(_[0]), modes.collect(_[2]), modes.collect(_[1])], force + click);\n        Line.kr(0, 0, ring + 0.5, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(HPF.ar(LeakDC.ar(head), 150) * level, pan));\n    })",
+   "caption": "The true banjo."
+  },
+  "bubble": "A drum head is light: it takes the string's energy fast, so the banjo is loud and short.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Assumed, not measured: the formants' exact heights, the Q curve's numbers, the ring times and the pick position."
+ },
+ {
+  "id": "banjo-synth",
+  "name": "Banjo-synth",
+  "family": "plucked",
+  "icon": "synth",
+  "line": "The alternative to the true banjo: first meant as a banjo, it came out clean and bright, more a synthesizer, and Greg kept it. A piece asks for it by name (\\banjoSynth).",
+  "audio": "renders/instruments/banjo-synth.mp3",
+  "heard": {
+   "piece": "The true banjo, then banjo-synth",
+   "file": "synths/banjo-roll.scd",
+   "parts": "synth",
+   "start": 21.35,
+   "length": 20,
+   "extra": "The second half of the piece."
+  },
+  "defs": [
+   "\\sqBanjoSynth"
+  ],
+  "files": [
+   "synths/ukulele.scd"
+  ],
+  "chain": [
+   [
+    "noise",
+    "Noise burst",
+    "WhiteNoise"
+   ],
+   [
+    "pluck",
+    "String",
+    "Pluck"
+   ],
+   [
+    "body",
+    "\"Head\"",
+    "Klank, 4 fixed modes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "Pluck",
+    "Karplus-Strong on a burst of white noise"
+   ],
+   [
+    "Klank",
+    "four fixed resonances at 340, 780, 1320 and 2150 Hz"
+   ],
+   [
+    "HPF, LeakDC",
+    "a low cut at 160 Hz"
+   ]
+  ],
+  "params": [
+   [
+    "1.1, 0.16",
+    "Pluck's decay time (s) and filter coefficient: brighter and shorter than the ukulele's"
+   ],
+   [
+    "string * 0.6",
+    "the string is heard directly too, not only through the \"head\""
+   ]
+  ],
+  "code": {
+   "file": "synths/ukulele.scd",
+   "href": "synths/ukulele.scd",
+   "start": 36,
+   "end": 42,
+   "text": "    SynthDef(\\sqBanjoSynth, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.3), vel = \\vel.ir(0.7), f = \\freq.ir(440);\n        var string = Pluck.ar(WhiteNoise.ar(vel), Impulse.ar(0), 0.05, 1 / f, 1.1, 0.16);\n        var head = Klank.ar(`[[340, 780, 1320, 2150], [0.05, 0.04, 0.03, 0.02], [0.05, 0.04, 0.03, 0.02]], string);\n        Line.kr(0, 0, 1.3, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(HPF.ar(LeakDC.ar((string * 0.6) + head), 160) * level, pan));\n    })",
+   "caption": "Banjo-synth, in ukulele.scd."
+  },
+  "bubble": "Compare it with the true banjo: can you hear what the drum head adds?",
+  "tryThis": null,
+  "os": null,
+  "assumed": null
+ },
+ {
+  "id": "timpani",
+  "name": "Timpani",
+  "family": "percussion",
+  "icon": "timpani",
+  "line": "A felt mallet on a membrane's modes, over a kettle; a big stroke starts sharp.",
+  "audio": "renders/instruments/timpani.mp3",
+  "heard": {
+   "piece": "String quartet no. 1, a chorale",
+   "file": "synths/string-quartet.scd",
+   "parts": "timpA, timpD",
+   "start": 23.6,
+   "length": 25,
+   "extra": "The two drums, on D and A."
+  },
+  "defs": [
+   "\\sqTimpani"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "mallet",
+    "Mallet",
+    "half-sine force"
+   ],
+   [
+    "membrane",
+    "Head",
+    "DynKlank, 12 modes"
+   ],
+   [
+    "loop",
+    "Tension",
+    "Amplitude, fed back"
+   ],
+   [
+    "cathedral",
+    "Cathedral",
+    "\\sqCathedral: 8 delay lines"
+   ]
+  ],
+  "ugens": [
+   [
+    "EnvGen (Env.sine)",
+    "the mallet: a half-sine force lasting contact seconds"
+   ],
+   [
+    "Latch",
+    "holds the stroke's velocity at the strike"
+   ],
+   [
+    "DynKlank",
+    "one resonator per membrane mode, whose pitch can move while it rings"
+   ],
+   [
+    "Amplitude + LocalIn / LocalOut (kr)",
+    "the head's motion, fed back to its tension: the drum starts sharp and settles"
+   ],
+   [
+    "VarLag",
+    "the pedal: retunes a ringing drum over ramp seconds"
+   ]
+  ],
+  "params": [
+   [
+    "contact",
+    "seconds the mallet touches: soft 0.004, general 0.0025, hard 0.0012, wood 0.0005"
+   ],
+   [
+    "radius: 0.75",
+    "where the mallet lands, as a fraction of the head's radius"
+   ],
+   [
+    "glide: 17",
+    "cents a fortissimo stroke starts sharp (measured: mezzo-forte 4, fortissimo 17)"
+   ],
+   [
+    "overtones: \\tuned",
+    "the (m,1) modes on the harmonic series; \\measured keeps a real kettledrum's"
+   ],
+   [
+    "rollRate: 16, rollGain: 0.32",
+    "strokes a second in a roll, and how much lighter each is"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 674,
+   "end": 686,
+   "text": "    SynthDef(\\sqTimpani, { |out = 0, pan = 0, level = 0.14, freq = 110, ramp = 0, t_strike = 0, vel = 0.5,\n            contact = 0.0025, glide = 17, glideRef = 3.2, damp = 0|\n        var ratios = NamedControl.kr(\\ratios, 1 ! 12), amps = NamedControl.kr(\\amps, 0 ! 12);\n        var t60 = NamedControl.kr(\\t60, 1 ! 12);\n        var motion = LocalIn.kr(1);\n        var tension = 2 ** (glide * (motion / glideRef).squared.min(1.5) / 1200);\n        var f = VarLag.kr(freq, ramp) * tension;\n        var pulse = EnvGen.ar(Env.sine(1), t_strike, timeScale: contact);\n        var force = pulse / (contact * SampleRate.ir * 0.6366) * Latch.kr(vel, t_strike);   // momentum ~ vel\n        var sound = DynKlank.ar(`[ratios, amps, t60], force, f, 0, 1 - (Lag.kr(damp, 0.05) * 0.97));\n        LocalOut.kr(Amplitude.kr(sound, 0.01, 0.3));\n        Out.ar(out, Pan2.ar(~mixEQ.(LeakDC.ar(sound)) * level, pan));\n    }),",
+   "caption": "The whole timpani."
+  },
+  "bubble": "A harder stick touches the head for less time, and a shorter touch reaches higher modes.",
+  "tryThis": null,
+  "os": "The pitch glide is a feedback loop at control rate: Amplitude.kr measures the drum, and LocalOut.kr hands it back to the tension one block later (one sample, at this engine's block size of 1).",
+  "assumed": "Measured (Rossing): the pitch modes at 1.00, 1.50, 1.98, 2.44 and their relative decays. Estimated: the other modes' frequencies, the overall ring time, the radiation weights."
+ },
+ {
+  "id": "drum-kit",
+  "name": "Drum kit",
+  "family": "percussion",
+  "icon": "kit",
+  "line": "Kick, brushes, hi-hat and crash, each a struck thing ringing its own modes.",
+  "audio": "renders/instruments/drum-kit.mp3",
+  "heard": {
+   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "file": "synths/country-waltz.scd",
+   "parts": "kick, hat, crash, hand",
+   "start": 2.8,
+   "length": 20,
+   "extra": "The kick, the brush (the hand part), the open hi-hat and the crash."
+  },
+  "defs": [
+   "\\sqKick",
+   "\\sqSnare",
+   "\\sqHat",
+   "\\sqCrash"
+  ],
+  "files": [
+   "synths/drum-kit.scd"
+  ],
+  "chain": [
+   [
+    "mallet",
+    "Stick or brush",
+    "contact force"
+   ],
+   [
+    "membrane",
+    "Head or plate",
+    "Klank modes"
+   ],
+   [
+    "noise",
+    "Snare wires",
+    "noise x motion"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "EnvGen (Env.sine)",
+    "a stick's contact: a half-sine force, shorter for a harder stroke"
+   ],
+   [
+    "Dust2",
+    "a brush: hundreds of wires landing over about 30 ms, a burst of tiny impulses"
+   ],
+   [
+    "Klank",
+    "the head's membrane modes, the shell's, and a cymbal's plate modes"
+   ],
+   [
+    "Amplitude",
+    "how much the head is moving"
+   ],
+   [
+    "BPF, HPF on WhiteNoise",
+    "the snare wires, which rattle only while the head moves them"
+   ],
+   [
+    "DynKlank",
+    "the kick's head, stretched by a hard stroke"
+   ],
+   [
+    "Line",
+    "frees each stroke's synth when it has rung out"
+   ]
+  ],
+  "params": [
+   [
+    "f0: 172",
+    "the snare head's lowest mode, Hz (the kick's is 54)"
+   ],
+   [
+    "ratios",
+    "a membrane's modes over its lowest: 1, 1.594, 2.136, ..."
+   ],
+   [
+    "brush",
+    "1 swaps the stick for the brush's burst"
+   ],
+   [
+    "hold",
+    "how open the hi-hats are, as a scale on every decay (0.03 closed, 0.45 for openHat)"
+   ]
+  ],
+  "code": {
+   "file": "synths/drum-kit.scd",
+   "href": "synths/drum-kit.scd",
+   "start": 56,
+   "end": 69,
+   "text": "    SynthDef(\\sqSnare, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.2), vel = \\vel.ir(0.7), f0 = \\f0.ir(172);\n        var brush = \\brush.ir(0), wires = \\wires.ir(1);\n        var stick = push.(0.0016 - (0.0009 * vel), vel);\n        var bristles = Dust2.ar(9000) * EnvGen.ar(Env.perc(0.004, 0.032, 1, -3)) * 0.05 * vel;\n        var force = (stick * (1 - brush)) + (bristles * brush);\n        var head = Klank.ar(`[ratios, [1, 0.8, 0.6, 0.5, 0.45, 0.35, 0.3, 0.25],\n            [0.24, 0.17, 0.13, 0.12, 0.1, 0.08, 0.07, 0.06]], force, f0);\n        var moving = Amplitude.ar(head, 0.0006, 0.055);\n        var rattle = BPF.ar(WhiteNoise.ar, 4200, 1.3) + (HPF.ar(WhiteNoise.ar, 6500) * 0.4);\n        var shell = Klank.ar(`[[440, 880, 1320], [0.22, 0.14, 0.08], [0.05, 0.04, 0.03]], force);\n        Line.kr(0, 0, 0.7, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(LeakDC.ar(head + shell + (rattle * moving * wires * 0.9)) * level, pan));\n    }),",
+   "caption": "The snare, which the hand part plays with brushes."
+  },
+  "bubble": "The snare wires rattle only while the head moves them.",
+  "tryThis": null,
+  "os": "Every stroke is its own short-lived synth: a message starts it at its time, and its own Line frees it (doneAction: Done.freeSelf). Many small tasks, created and reaped.",
+  "assumed": "Assumed, not measured: every tuning, decay, level and mode gain, and the plates' statistics. Not modelled: a cymbal's slow energy rise into its highs."
+ },
+ {
+  "id": "marbles",
+  "name": "Marbles",
+  "family": "percussion",
+  "icon": "marbles",
+  "line": "Marbles hitting and rolling on a ramp: Hertz contact between two materials, then the ramp's plate modes.",
+  "audio": "canicas-locas/listen_demo.mp3",
+  "placeholder": false,
+  "heard": {
+   "piece": "The Canicas Locas sound bank",
+   "file": "canicas-locas/src/marble_bank.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The bank's listening demo (1:23): a glass, a steel and a plastic marble on each surface at three speeds, then rolling, then the game's cues and machines. See canicas-locas/README.md."
+  },
+  "defs": [
+   "\\cmImpact",
+   "\\cmRoll"
+  ],
+  "files": [
+   "canicas-locas/src/marble_bank.scd"
+  ],
+  "chain": [
+   [
+    "contact",
+    "Contact",
+    "Hertz: half-sine of length T"
+   ],
+   [
+    "plate",
+    "Ramp plate",
+    "Ringz, 48 modes"
+   ],
+   [
+    "speaker",
+    "WAV files",
+    "rendered offline"
+   ]
+  ],
+  "ugens": [
+   [
+    "EnvGen (Env sine)",
+    "the contact force: a half sine of length T"
+   ],
+   [
+    "Ringz",
+    "one resonator per plate mode, at its frequency and ring time"
+   ],
+   [
+    "DelayN",
+    "in a pile, the neighbours knock on: a few smaller, later clicks"
+   ],
+   [
+    "Slope + HPF",
+    "the click the marble itself radiates while it is pushed"
+   ],
+   [
+    "LeakDC",
+    "removes any steady offset"
+   ]
+  ],
+  "params": [
+   [
+    "T = 2.87 (m^2 / (R E*^2 v))^(1/5)",
+    "contact time, s: glass on steel about 35 µs (a bright click), glass on rubber about 1 ms (a thud)"
+   ],
+   [
+    "J = m v (1 + e)",
+    "the impulse, the area under the force"
+   ],
+   [
+    "0.60 x 0.15 m",
+    "the ramp, a simply supported plate"
+   ],
+   [
+    "t60 = 2.2 / (eta f)",
+    "each mode's ring time, from the material's loss factor eta"
+   ],
+   [
+    "nModes = 48",
+    "the lowest 12 modes kept as they are, then one per step in log frequency up to 18 kHz"
+   ]
+  ],
+  "code": {
+   "file": "canicas-locas/src/marble_bank.scd",
+   "href": "canicas-locas/src/marble_bank.scd",
+   "start": 92,
+   "end": 100,
+   "text": "// Marbles: E (Pa), rho (kg/m^3), nu, bounce (from the game's material list).\nmarbles = (\n    glass:   (e: 70e9,  rho: 2500, nu: 0.22, bounce: 0.60),\n    steel:   (e: 200e9, rho: 7850, nu: 0.29, bounce: 0.80),\n    plastic: (e: 3.2e9, rho: 1180, nu: 0.35, bounce: 0.50)   // acrylic\n);\n\n// Surfaces: what the marble touches (contact) and what rings (plate).\nsurfaces = (",
+   "caption": "An impact (canicas-locas-audio/src/marble_bank.scd)."
+  },
+  "bubble": "A soft pair touches for longer, so it sounds darker.",
+  "tryThis": null,
+  "os": "A batch job: the bank renders every marble and surface pair offline, as raw 192 kHz WAVs, and a second tool levels, loops and converts them for the Godot game. Compute once, play many times.",
+  "assumed": "Assumed, not measured: the ramp's size and thickness; the loss factors; the contact moduli of wood across the grain, of rubber and of felt; rubber and felt as linings; radiation as a simple rise below 1.5 kHz; the click's level; roughness."
+ },
+ {
+  "id": "coop-bell",
+  "name": "Wedding bell",
+  "family": "bells",
+  "icon": "bell",
+  "line": "A church bell for the wedding in the coop: its partials, with the hum and the minor third that make a bell a bell.",
+  "audio": "renders/instruments/coop-bell.mp3",
+  "heard": {
+   "piece": "A Life in the Coop",
+   "file": "synths/coop-life.scd",
+   "parts": "bells",
+   "start": 26.6,
+   "length": 20,
+   "extra": "The wedding bells: D5, A4, F#5 and B4."
+  },
+  "defs": [
+   "\\sqBell"
+  ],
+  "files": [
+   "synths/coop-life.scd"
+  ],
+  "chain": [
+   [
+    "mallet",
+    "Strike",
+    "BrownNoise burst"
+   ],
+   [
+    "partials",
+    "Bell",
+    "Klank, 7 partials"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "EnvGen (Env.perc) x BrownNoise",
+    "the strike: an 8 ms burst of noise"
+   ],
+   [
+    "Klank",
+    "seven resonators at the bell's partials, each with its own ring time"
+   ],
+   [
+    "Line",
+    "frees the bell after 5.5 s"
+   ]
+  ],
+  "params": [
+   [
+    "[0.5, 1, 1.2, 1.5, 2, 2.51, 3.01]",
+    "the partials over the note: the hum (0.5), the prime, the minor third (1.2), ..."
+   ],
+   [
+    "[5, 3.6, 2.6, 2, 1.6, 1.1, 0.8]",
+    "their ring times, s: the hum rings longest"
+   ],
+   [
+    "vel",
+    "how hard it is struck"
+   ]
+  ],
+  "code": {
+   "file": "synths/coop-life.scd",
+   "href": "synths/coop-life.scd",
+   "start": 128,
+   "end": 134,
+   "text": "    SynthDef(\\sqBell, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.05), vel = \\vel.ir(0.7), f = \\freq.ir(587);\n        var strike = EnvGen.ar(Env.perc(0.001, 0.008)) * BrownNoise.ar * vel;\n        var ring = Klank.ar(`[[0.5, 1, 1.2, 1.5, 2, 2.51, 3.01], [0.6, 1, 0.6, 0.3, 0.5, 0.25, 0.15], [5, 3.6, 2.6, 2, 1.6, 1.1, 0.8]], strike, f);\n        Line.kr(0, 0, 5.5, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(LeakDC.ar(ring) * level, pan));\n    })",
+   "caption": "The coop's church bell (coop-life.scd)."
+  },
+  "bubble": "The hum rings an octave under the note, and the minor third above it is what says \"bell\".",
+  "tryThis": null,
+  "os": null,
+  "assumed": null
+ },
+ {
+  "id": "bells",
+  "name": "Bells",
+  "family": "bells",
+  "icon": "bell",
+  "line": "Church bells on exact inharmonic partials: hum, prime, tierce, quint and more, each a sine wave.",
+  "audio": "renders/bells.mp3",
+  "placeholder": false,
+  "heard": {
+   "piece": "Bells",
+   "file": "synths/bells.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The whole demo, rendered with ~renderBells.(): the same strikes as the live ~demo."
+  },
+  "defs": [
+   "\\bell",
+   "\\bar",
+   "\\bellVerb"
+  ],
+  "files": [
+   "synths/bells.scd"
+  ],
+  "chain": [
+   [
+    "partials",
+    "Partials",
+    "one SinOsc each"
+   ],
+   [
+    "chorus",
+    "Warble",
+    "a copy 1 Hz away"
+   ],
+   [
+    "eq",
+    "Desk",
+    "~mixEQ"
+   ],
+   [
+    "hall",
+    "Shared reverb",
+    "\\bellVerb: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "SinOsc",
+    "one per partial (additive synthesis), plus a copy 1 Hz higher so the partial beats slowly"
+   ],
+   [
+    "EnvGen (Env.perc)",
+    "the strike dying away over ring seconds"
+   ],
+   [
+    "Mix.fill",
+    "adds the partials up"
+   ],
+   [
+    "Out to verbBus",
+    "sends part of each strike (verbSend) to one shared FreeVerb2"
+   ]
+  ],
+  "params": [
+   [
+    "bellRatios",
+    "[0.5, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0, 4.0] / 0.5: the partials over the hum"
+   ],
+   [
+    "freq",
+    "the hum, Hz (large 110, medium 220, small 440)"
+   ],
+   [
+    "ring",
+    "seconds the strike takes to die away (5.8, 2.85, 1.45)"
+   ],
+   [
+    "color",
+    "a slope in dB per octave across the partials: 0 white, -3.01 pink, -6.02 brown"
+   ],
+   [
+    "below",
+    "partials at or above 0.45 x the sample rate are muted, so nothing aliases"
+   ]
+  ],
+  "code": {
+   "file": "synths/bells.scd",
+   "href": "synths/bells.scd",
+   "start": 146,
+   "end": 160,
+   "text": "    SynthDef(name, { |out = 0, verbBus = 0, verbSend = 0, freq = 220, amp = 0.2, ring = 3,\n                      color = -3.0103, warble = 0, pan = 0|\n        var env, gains, sig;\n        env = EnvGen.ar(Env.perc(0.002, ring, 1, -6), doneAction: Done.freeSelf);\n        gains = ratios.collect { |r| r ** (color / 6.0206) };\n        sig = Mix.fill(ratios.size, { |i|\n            var f = freq * ratios[i];\n            var below = f < (SampleRate.ir * 0.45);   // mute partials that would alias\n            // Warble: a copy 1 Hz away, so each partial beats slowly like a real bell.\n            (SinOsc.ar(f, 0, gains[i]) + SinOsc.ar(f + 1, 0, gains[i] * 0.35 * warble)) * below\n        });\n        sig = Pan2.ar(~mixEQ.(sig) / gains.sum * amp * env, pan);\n        Out.ar(out, sig);\n        Out.ar(verbBus, sig * verbSend);\n    })",
+   "caption": "One SynthDef per partial family: \\bell and \\bar."
+  },
+  "bubble": "No resonator at all: every partial is its own sine wave, at a bell's exact ratios.",
+  "tryThis": {
+   "file": "synths/bells.scd",
+   "href": "synths/bells.scd",
+   "line": 195,
+   "text": "~ring.(\\large, (freq: 98, ring: 8));     // a bigger, lower bell",
+   "note": "From the Try-it section of bells.scd, after running its setup block in the IDE."
+  },
+  "os": "The SynthDefs are made before the server boots, so ~renderBells can use them: it turns the same strikes as the live ~demo into a Score of time-stamped messages and runs scsynth -N, with nothing sounding.",
+  "assumed": null
+ },
+ {
+  "id": "struck-bars",
+  "name": "Struck bars",
+  "family": "bells",
+  "icon": "bars",
+  "line": "Free metal bars, struck, through a chorus and then a reverb.",
+  "audio": "renders/bells-melody.mp3",
+  "heard": {
+   "piece": "Bells melody",
+   "file": "synths/bells-melody.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The whole piece (renders/bells-melody.mp3), not a solo clip: melody and counter-melody."
+  },
+  "defs": [
+   "\\melodyBar",
+   "\\melodyChorus",
+   "\\melodyVerb"
+  ],
+  "files": [
+   "synths/bells-melody.scd"
+  ],
+  "chain": [
+   [
+    "mallet",
+    "Strike",
+    "Env.perc"
+   ],
+   [
+    "partials",
+    "Bar",
+    "6 SinOsc partials"
+   ],
+   [
+    "chorus",
+    "Chorus",
+    "FreqShift x 3"
+   ],
+   [
+    "hall",
+    "Reverb",
+    "FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "SinOsc",
+    "one per partial of the free-free beam"
+   ],
+   [
+    "FreqShift",
+    "the chorus: three copies shifted up 1.5, 3 and 4.5 Hz, so each beats against every partial"
+   ],
+   [
+    "FreeVerb2",
+    "the reverb after the chorus, fed only above 200 Hz"
+   ],
+   [
+    "EnvGen (Env.perc)",
+    "the strike dying away"
+   ]
+  ],
+  "params": [
+   [
+    "barRatios",
+    "(barRoots / barRoots[0]).squared: 1, 2.76, 5.40, ... (free-free beam)"
+   ],
+   [
+    "ring: 1.45",
+    "seconds to die away"
+   ],
+   [
+    "beat: 3, spread: 1.5",
+    "the chorus copies' shifts, Hz: beat - spread, beat, beat + spread"
+   ],
+   [
+    "mix: 0.5",
+    "the original at sqrt(1 - mix), each copy at sqrt(mix / 3): the energy stays constant"
+   ]
+  ],
+  "code": {
+   "file": "synths/bells-melody.scd",
+   "href": "synths/bells-melody.scd",
+   "start": 264,
+   "end": 272,
+   "text": "    SynthDef(\\melodyBar, { |out = 0, freq = 880, amp = 0.1, ring = 1.45, color = -3.0103, pan = 0|\n        var env = EnvGen.ar(Env.perc(0.002, ring, 1, -6), doneAction: Done.freeSelf);\n        var gains = barRatios.collect { |r| r ** (color / 6.0206) };\n        var sig = Mix.fill(barRatios.size, { |i|\n            var f = freq * barRatios[i];\n            SinOsc.ar(f, 0, gains[i]) * (f < (SampleRate.ir * 0.45))   // mute what would alias\n        });\n        Out.ar(out, Pan2.ar(~mixEQ.(sig) / gains.sum * amp * env, pan));\n    }),",
+   "caption": "One bar."
+  },
+  "bubble": "A bar's partials are 1, 2.76, 5.40... times its pitch: not harmonic, so it rings like metal.",
+  "tryThis": {
+   "file": "synths/bells-melody.scd",
+   "href": "synths/bells-melody.scd",
+   "line": 335,
+   "text": "~melChorus.set(\\beat, 0.8, \\spread, 0.3);         // slow, wide beating",
+   "note": "From the Try-it section of bells-melody.scd, while the melody plays live."
+  },
+  "os": "~renderMelody hands the same timed strikes to scsynth -N as a Score: a batch job with no deadline, about 16 times faster than it plays (VERIFY.md).",
+  "assumed": null
+ },
+ {
+  "id": "gamelan-bars",
+  "name": "Gamelan bars",
+  "family": "bells",
+  "icon": "gamelan",
+  "line": "Every instrument a pair of bars tuned a few Hz apart, so each pair beats: ombak, \"wave\".",
+  "audio": "renders/slendro-bars.mp3",
+  "heard": {
+   "piece": "Ombak, slendro bars",
+   "file": "synths/slendro-bars.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The whole piece (renders/slendro-bars.mp3), not a solo clip."
+  },
+  "defs": [
+   "\\gBar",
+   "\\gVerb"
+  ],
+  "files": [
+   "synths/slendro-bars.scd"
+  ],
+  "chain": [
+   [
+    "mallet",
+    "Strike",
+    "exponential envelopes"
+   ],
+   [
+    "partials",
+    "Two bars",
+    "ombak Hz apart"
+   ],
+   [
+    "eq",
+    "Desk",
+    "~mixEQ"
+   ],
+   [
+    "hall",
+    "Pavilion",
+    "\\gVerb: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "SinOsc",
+    "the partials of each bar, each with a random starting phase"
+   ],
+   [
+    "EnvGen (Env ..., \\exp)",
+    "each partial dies on its own, higher modes faster"
+   ],
+   [
+    "Pan2 (two)",
+    "the two bars of a pair, panned a little apart"
+   ],
+   [
+    "EnvGen (Env.asr) on gate",
+    "the player's hand: gate 0 damps the bar over 60 ms"
+   ]
+  ],
+  "params": [
+   [
+    "ombak",
+    "Hz between the pair's fundamentals (balungan 4.5, peking 6.0, gong 1.5)"
+   ],
+   [
+    "t60 = ring * (q ** -0.8)",
+    "each partial's decay: higher modes die faster"
+   ],
+   [
+    "ring",
+    "seconds the fundamental rings (balungan 3.5, gong 12)"
+   ],
+   [
+    "color",
+    "dB per octave across the partials"
+   ],
+   [
+    "damp: 0.06",
+    "seconds the hand takes to stop a bar"
+   ]
+  ],
+  "code": {
+   "file": "synths/slendro-bars.scd",
+   "href": "synths/slendro-bars.scd",
+   "start": 253,
+   "end": 263,
+   "text": "        var gains = barRatios.collect { |q| q ** (color / 6.0206) };\n        var t60 = barRatios.collect { |q| ring * (q ** -0.8) };\n        var bar = { |f|\n            Mix.fill(barRatios.size, { |n|\n                var fn = f * barRatios[n];\n                SinOsc.ar(fn, Rand(0, 2pi), gains[n])\n                    * EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp))\n                    * (fn < (SampleRate.ir * 0.45))              // mute what would alias\n            })\n        };\n        var pair = ~mixEQ.(Pan2.ar(bar.(freq), pan - spread) + Pan2.ar(bar.(freq + ombak), pan + spread));",
+   "caption": "A pair of bars."
+  },
+  "bubble": "Two bars a few hertz apart beat against each other, and the higher partials beat faster, in proportion.",
+  "tryThis": {
+   "file": "synths/slendro-bars.scd",
+   "href": "synths/slendro-bars.scd",
+   "line": 302,
+   "text": "~beating = 0; ~ombak.();                 // the pairs in unison: no shimmer, for comparison",
+   "note": "From the Try-it section of slendro-bars.scd: the same piece with no shimmer."
+  },
+  "os": null,
+  "assumed": "Assumed: decay ~ frequency^-0.8. The slendro is idealised: five equal 240-cent steps by default; real gamelan sets are each tuned their own way."
+ },
+ {
+  "id": "wind-chime",
+  "name": "Wind chime",
+  "family": "bells",
+  "icon": "chime",
+  "line": "Aluminium tubes hung in a ring, struck by a clapper that a random wind swings about.",
+  "audio": "renders/wind-chime.mp3",
+  "placeholder": false,
+  "heard": {
+   "piece": "Wind chime",
+   "file": "synths/wind-chime.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "40 seconds of breeze and the ring-out, rendered with ~renderWind.() from a fixed seed, so every render is the same."
+  },
+  "defs": [
+   "\\chimeTube",
+   "\\chimeVerb"
+  ],
+  "files": [
+   "synths/wind-chime.scd"
+  ],
+  "chain": [
+   [
+    "wind",
+    "Wind",
+    "a Routine in sclang"
+   ],
+   [
+    "mallet",
+    "Clapper",
+    "half-sine contact"
+   ],
+   [
+    "partials",
+    "Tube",
+    "6 modes, 2 sines each"
+   ],
+   [
+    "hall",
+    "Air",
+    "\\chimeVerb"
+   ]
+  ],
+  "ugens": [
+   [
+    "SinOsc (two per mode)",
+    "a tube is never perfectly round: its two bending planes ring a hair apart, so the mode shimmers"
+   ],
+   [
+    "EnvGen (Env ..., \\exp)",
+    "each mode decays on its own; mode 0 rings longest and frees the synth"
+   ],
+   [
+    "HPF on WhiteNoise",
+    "the contact itself: a few milliseconds of bright noise"
+   ],
+   [
+    "NamedControl (amps, t60)",
+    "each mode's level and decay, worked out in the language for this strike"
+   ]
+  ],
+  "params": [
+   [
+    "amps",
+    "each mode's shape where the clapper meets the tube, times a half-sine pulse's spectrum at its frequency"
+   ],
+   [
+    "tc",
+    "contact time: 1.5 ms soft to 0.3 ms hard (vel.linexp(0, 1, 0.0015, 0.0003))"
+   ],
+   [
+    "split",
+    "0.0003 to 0.0012: how far out of round each tube is"
+   ],
+   [
+    "~chimeLow: 293.66",
+    "the longest tube, D4, Hz"
+   ],
+   [
+    "speed",
+    "the wind, an Ornstein-Uhlenbeck process updated every 50 ms; strikes come at a rate ~ speed²"
+   ]
+  ],
+  "code": {
+   "file": "synths/wind-chime.scd",
+   "href": "synths/wind-chime.scd",
+   "start": 248,
+   "end": 259,
+   "text": "        var sig = Mix.fill(6, { |n|\n            var f = freq * modeRatios[n];\n            // Exponential decay: down 60 dB after t60 seconds. Mode 0 rings longest; it ends the synth.\n            var env = EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp),\n                doneAction: if(n == 0, Done.freeSelf, Done.none));\n            var below = (f * (1 + split)) < (SampleRate.ir * 0.45);   // mute what would alias\n            (SinOsc.ar(f * (1 - split), Rand(0, 2pi)) + SinOsc.ar(f * (1 + split), Rand(0, 2pi)))\n                * 0.5 * amps[n] * env * below\n        });\n        // The contact itself: a few milliseconds of bright noise, louder for harder strikes.\n        var hit = HPF.ar(WhiteNoise.ar, 3000) * EnvGen.ar(Env.perc(0.0002, 0.004)) * click;\n        Out.ar(out, Pan2.ar(~mixEQ.(sig + hit) * amp, pan));",
+   "caption": "One tube's modes and the contact click."
+  },
+  "bubble": "Where the clapper lands matters: a strike near one of a mode's nodes leaves that mode quiet.",
+  "tryThis": {
+   "file": "synths/wind-chime.scd",
+   "href": "synths/wind-chime.scd",
+   "line": 296,
+   "text": "~wind.(\\gusty);                         // gusts that set the whole ring going",
+   "note": "From the Try-it section of wind-chime.scd, after running its setup block in the IDE."
+  },
+  "os": "Live, the wind runs in the language, not the server: a Routine wakes every 50 ms and decides whether to strike, and each strike is sent with s.makeBundle(s.latency + delay, ...), a time-stamped message, so the server plays it on time even if the language wakes a little late. ~renderWind steps the same wind in virtual time instead of waiting, and seeds both random generators (~windSeed in the language, RandSeed.ir in the server), so the same seed always makes the same file.",
+  "assumed": "Assumed, not modelled or measured: how fast the modes die (decay time ~ frequency^-0.8, the fundamental ringing ~9 s at D4), the click of the contact, and the size of the split."
+ },
+ {
+  "id": "chickens",
+  "name": "Chickens",
+  "family": "animals",
+  "icon": "chicken",
+  "line": "A syrinx buzzing at a gliding pitch, shaped by a short throat: two resonances and a little breath.",
+  "audio": "renders/instruments/chickens.mp3",
+  "heard": {
+   "piece": "Drama in the Coop, a Hawaiian country waltz",
+   "file": "synths/country-waltz.scd",
+   "parts": "hen, hen2, rooster, rival, lastWord, coos, feathers",
+   "start": 0.0,
+   "length": 20,
+   "extra": "The hens, the two roosters, the coos and the feathers."
+  },
+  "defs": [
+   "\\sqCluck",
+   "\\sqFlap"
+  ],
+  "files": [
+   "synths/chickens.scd"
+  ],
+  "chain": [
+   [
+    "noise",
+    "Syrinx",
+    "Pulse buzz + breath"
+   ],
+   [
+    "throat",
+    "Throat",
+    "two BPF resonances"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "Pulse",
+    "the syrinx's buzz at the call's pitch"
+   ],
+   [
+    "PinkNoise",
+    "a little breath in the buzz"
+   ],
+   [
+    "EnvGen (kr)",
+    "the pitch glide over the call (rise)"
+   ],
+   [
+    "LFNoise1",
+    "a 2% wobble on the pitch"
+   ],
+   [
+    "LFPulse",
+    "a contented bird's purr: a 14.5 Hz flutter"
+   ],
+   [
+    "BPF (two)",
+    "the throat's two resonances, f1 and f2"
+   ],
+   [
+    "HPF",
+    "a low cut at 300 Hz"
+   ]
+  ],
+  "params": [
+   [
+    "f0",
+    "the buzz's pitch, Hz (cluck 560, coo 330, bawk 640)"
+   ],
+   [
+    "rise",
+    "how far the pitch glides over the call, as a ratio (bawk 1.6: the long rising squawk)"
+   ],
+   [
+    "dur",
+    "the call's length, s"
+   ],
+   [
+    "f1, f2",
+    "the throat's resonances, Hz"
+   ],
+   [
+    "purr",
+    "1 for the contented flutter"
+   ]
+  ],
+  "code": {
+   "file": "synths/chickens.scd",
+   "href": "synths/chickens.scd",
+   "start": 20,
+   "end": 29,
+   "text": "    SynthDef(\\sqCluck, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.3), vel = \\vel.ir(0.7);\n        var f0 = \\f0.ir(560), rise = \\rise.ir(1), dur = \\dur.ir(0.08), f1 = \\f1.ir(1150), f2 = \\f2.ir(2500);\n        var env = EnvGen.ar(Env([0, 1, 0.7, 0], [0.004, dur, dur * 0.5], [2, -1, -4]), doneAction: Done.freeSelf);\n        var pitch = f0 * EnvGen.kr(Env([1, rise], [dur * 1.2], \\sin)) * (1 + (0.02 * LFNoise1.kr(60)));\n        var purr = 1 - (\\purr.ir(0) * 0.8 * LFPulse.kr(14.5, 0, 0.45));              // a contented bird's flutter\n        var buzz = ((Pulse.ar(pitch, 0.32) * 0.8) + (PinkNoise.ar * 0.12)) * purr;\n        var throat = BPF.ar(buzz, f1, 0.22) + (BPF.ar(buzz, f2, 0.18) * 0.7);\n        Out.ar(out, Pan2.ar(HPF.ar(throat, 300) * env * vel * level, pan));\n    }),",
+   "caption": "A cluck, a bok, a bawk, a coo or a crow: one SynthDef, different settings."
+  },
+  "bubble": "A contented bird is low and soft, and its pitch rises with stress.",
+  "tryThis": null,
+  "os": null,
+  "assumed": "Assumed, not measured: every pitch, formant and decay."
+ },
+ {
+  "id": "night-sounds",
+  "name": "Night sounds",
+  "family": "animals",
+  "icon": "night",
+  "line": "Surf, crickets and coquí frogs on the porch. Unlike the instruments, these are simple synthesis, not physics.",
+  "audio": "renders/instruments/night-sounds.mp3",
+  "heard": {
+   "piece": "A Life in the Coop",
+   "file": "synths/coop-life.scd",
+   "parts": "surf, coqui, crickets",
+   "start": 35.6,
+   "length": 20,
+   "extra": "The SynthDefs live in coop-moonlight.scd; coop-life.scd runs that file's setup block. Very quiet in the piece: this clip is turned up about 30 dB."
+  },
+  "defs": [
+   "\\sqSurf",
+   "\\sqCricket",
+   "\\sqCoqui"
+  ],
+  "files": [
+   "synths/coop-moonlight.scd"
+  ],
+  "chain": [
+   [
+    "noise",
+    "Sources",
+    "noise and sines"
+   ],
+   [
+    "eq",
+    "Shapes",
+    "filters and envelopes"
+   ],
+   [
+    "hall",
+    "Small hall",
+    "\\sqRoom: FreeVerb2"
+   ]
+  ],
+  "ugens": [
+   [
+    "PinkNoise + LPF",
+    "the surf: the cut-off rises as each wave swells"
+   ],
+   [
+    "SinOsc x LFPulse",
+    "a cricket: a 4600 Hz tone chopped 34 times a second"
+   ],
+   [
+    "SinOsc + EnvGen",
+    "a coquí: a tone that jumps from 1150 Hz to about 2150 Hz, low then high"
+   ],
+   [
+    "Env.linen",
+    "the cricket's short chirp envelope"
+   ]
+  ],
+  "params": [
+   [
+    "freq: 4600",
+    "the cricket's pitch, Hz"
+   ],
+   [
+    "34",
+    "the cricket's pulses a second"
+   ],
+   [
+    "[1150, 1150, 2150, 2050]",
+    "the coquí's pitch path, Hz"
+   ],
+   [
+    "dur: 9",
+    "seconds a wave of surf lasts"
+   ]
+  ],
+  "code": {
+   "file": "synths/coop-moonlight.scd",
+   "href": "synths/coop-moonlight.scd",
+   "start": 68,
+   "end": 78,
+   "text": "    SynthDef(\\sqCricket, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.02), vel = \\vel.ir(0.7), f = \\freq.ir(4600);\n        var env = EnvGen.kr(Env.linen(0.005, 0.11, 0.02), doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(SinOsc.ar(f) * LFPulse.kr(34, 0, 0.5).lag(0.002) * env * vel * level, pan));\n    }),\n    SynthDef(\\sqCoqui, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.02), vel = \\vel.ir(0.7);\n        var pitch = EnvGen.kr(Env([1150, 1150, 2150, 2050], [0.1, 0.02, 0.2]));\n        var env = EnvGen.kr(Env([0, 1, 0.3, 1, 0], [0.01, 0.1, 0.03, 0.2], -2), doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(SinOsc.ar(pitch) * env * vel * level, pan));\n    })",
+   "caption": "A cricket and a coquí (coop-moonlight.scd)."
+  },
+  "bubble": "Two notes, low then high: the coquí sings its own name, co-kee.",
+  "tryThis": null,
+  "os": null,
+  "assumed": null
+ },
+ {
+  "id": "cathedral",
+  "name": "The cathedral",
+  "family": "rooms",
+  "icon": "cathedral",
+  "line": "A stone cathedral as a feedback delay network: eight delay lines feeding back through a mixing matrix.",
+  "audio": "renders/string-quartet.mp3",
+  "heard": {
+   "piece": "String quartet no. 1, a chorale",
+   "file": "synths/string-quartet.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The whole piece (renders/string-quartet.mp3): the chorale, the flute and the timpani in the cathedral."
+  },
+  "defs": [
+   "\\sqCathedral"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "speaker",
+    "Instruments",
+    "every part's bus"
+   ],
+   [
+    "eq",
+    "Early",
+    "pre-delay, 6 reflections"
+   ],
+   [
+    "loop",
+    "8 delay lines",
+    "Hadamard matrix"
+   ],
+   [
+    "speaker",
+    "Out",
+    "EQ, limiter"
+   ]
+  ],
+  "ugens": [
+   [
+    "LocalIn / LocalOut (8 channels)",
+    "the eight lines' feedback, through the Hadamard matrix"
+   ],
+   [
+    "DelayC",
+    "the eight lines, 67 to 151 ms long times size"
+   ],
+   [
+    "OnePole",
+    "each line's loss: the same loss filter as the strings, so highs die sooner"
+   ],
+   [
+    "LFNoise2",
+    "a slow drift on each line's length, against ringing"
+   ],
+   [
+    "DelayN",
+    "the pre-delay and the sparse early reflections"
+   ],
+   [
+    "Limiter",
+    "the guard at -1 dBFS, which should never act"
+   ]
+  ],
+  "params": [
+   [
+    "rt60Low: 7, rt60High: 2.8",
+    "seconds the space rings, in the middle of the range and at 4 kHz (measured 6.8 and 2.9)"
+   ],
+   [
+    "predelay: 0.045",
+    "seconds before the room answers"
+   ],
+   [
+    "size",
+    "scales every delay"
+   ],
+   [
+    "lowCut: 180",
+    "the room hears only what is above this, Hz"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 720,
+   "end": 732,
+   "text": "        var back = hadamard.(LocalIn.ar(8));\n        var c4k = cos(2pi * 4000 * SampleDur.ir);\n        var lines = lens.collect { |len, i|\n            var g = 10 ** (-3 * len / rt60Low);\n            var r = (10 ** (-3 * len / rt60High)) / g;\n            var bq = (2 - (2 * r.squared * c4k)) / (r.squared - 1);\n            var a = ((bq.neg - (bq.squared - 4).max(0).sqrt) / 2).clip(0, 0.99);\n            var wander = LFNoise2.kr(0.07 + (0.031 * i)) * 0.0003;   // a slow drift, against ringing\n            var x = back[i] + (feed * [1, -1].wrapAt(i) * 0.3);\n            OnePole.ar(DelayC.ar(x, 0.5, len - SampleDur.ir + wander), a) * g\n        };\n        var late = [lines[0, 2..].sum, lines[1, 3..].sum] * 0.35;\n        LocalOut.ar(lines);",
+   "caption": "The eight lines of the cathedral."
+  },
+  "bubble": "Sabine's equation gives about 7 s for a stone nave of some 30,000 cubic metres; the code rings it that long.",
+  "tryThis": null,
+  "os": "Eight lines feed one another through LocalIn and LocalOut, which add one block of delay. The code takes that block, one sample, off each line: `len - SampleDur.ir + wander`.",
+  "assumed": "Assumed: the size of the nave behind Sabine's estimate. Measured: 6.8 s and 2.9 s."
+ },
+ {
+  "id": "hall",
+  "name": "The small hall",
+  "family": "rooms",
+  "icon": "hall",
+  "line": "A small hall: SuperCollider's FreeVerb2, then the master's equalisers and a guard limiter.",
+  "audio": "renders/string-quartet-2.mp3",
+  "heard": {
+   "piece": "String quartet no. 2, slendro toccata",
+   "file": "synths/string-quartet-2.scd",
+   "parts": "",
+   "start": null,
+   "length": null,
+   "extra": "The whole piece (renders/string-quartet-2.mp3). Most of the solo clips on this page were heard in this room too."
+  },
+  "defs": [
+   "\\sqRoom"
+  ],
+  "files": [
+   "synths/string-engine.scd"
+  ],
+  "chain": [
+   [
+    "speaker",
+    "Instruments",
+    "every part's bus"
+   ],
+   [
+    "hall",
+    "FreeVerb2",
+    "above lowCut"
+   ],
+   [
+    "eq",
+    "Master EQ",
+    "mix.scd"
+   ],
+   [
+    "speaker",
+    "Out",
+    "limiter at -1 dBFS"
+   ]
+  ],
+  "ugens": [
+   [
+    "FreeVerb2",
+    "the reverberation, fed only above lowCut"
+   ],
+   [
+    "HPF",
+    "the low cut before the reverb"
+   ],
+   [
+    "~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp",
+    "the master's equalisers and compressor, from mix.scd"
+   ],
+   [
+    "Limiter",
+    "the guard at -1 dBFS; it looks 10 ms ahead"
+   ]
+  ],
+  "params": [
+   [
+    "mix: 0.25",
+    "how much of the reverb is heard"
+   ],
+   [
+    "room: 0.8, damp: 0.4",
+    "FreeVerb2's size and how fast its highs die"
+   ],
+   [
+    "master: 0.5",
+    "the output gain, which each piece sets"
+   ],
+   [
+    "lowCut: 180",
+    "Hz: the room hears only what is above this"
+   ]
+  ],
+  "code": {
+   "file": "synths/string-engine.scd",
+   "href": "synths/string-engine.scd",
+   "start": 688,
+   "end": 697,
+   "text": "    SynthDef(\\sqRoom, { |in = 0, out = 0, mix = 0.25, room = 0.8, damp = 0.4, master = 0.5, lowCut = 180, wetIn = 22|\n        var sig = In.ar(in, 2);\n        // The room hears only above lowCut; wetIn feeds it alone (a far sound's reverberation).\n        var wet = FreeVerb2.ar(*HPF.ar(sig + In.ar(wetIn, 2), lowCut) ++ [1, room, damp]);\n        // Dry and wet as FreeVerb2 mixes them (it is linear in mix: checked, bit for bit). Then master,\n        // then the guard: a limiter at -1 dBFS (it looks 10 ms ahead, so the sound is 20 ms late).\n        // The master's equalisers and compressor (mix.scd: ~mixEQ3, ~mixCuts, ~mixEQ8, ~mixComp), then\n        // master, then the guard.\n        Out.ar(out, Limiter.ar(~mixComp.(~mixEQ8.(~mixCuts.(~mixEQ3.((sig * (1 - mix)) + (wet * mix))))) * master, -1.dbamp, 0.01));\n    }),",
+   "caption": "The small hall."
+  },
+  "bubble": "Of the fifteen solo clips on this page, all rendered through the string engine, only the flute, the timpani and the organ are heard in the cathedral; the other twelve are in this hall.",
+  "tryThis": null,
+  "os": "The limiter looks 10 ms ahead, so the sound comes out 20 ms late: buffering to see the future costs latency.",
+  "assumed": null
+ }
+];
+const FAMILIES = [
+ [
+  "bowed",
+  "Bowed strings",
+  "Friction on a waveguide, then a wooden body."
+ ],
+ [
+  "winds",
+  "Winds and organ",
+  "A jet of air driving a bore."
+ ],
+ [
+  "plucked",
+  "Plucked",
+  "A string let go: Karplus-Strong, or the engine's own waveguide."
+ ],
+ [
+  "percussion",
+  "Percussion",
+  "A short contact force ringing a membrane or a plate."
+ ],
+ [
+  "bells",
+  "Bells, bars and chimes",
+  "Metal ringing at inharmonic partials."
+ ],
+ [
+  "animals",
+  "Animals and the night",
+  "The coop, and the porch after dark."
+ ],
+ [
+  "rooms",
+  "Rooms",
+  "Where every instrument is heard."
+ ]
+];
+const PIECES = [
+ [
+  "String quartet no. 1, a chorale",
+  "string-quartet",
+  "1:18"
+ ],
+ [
+  "String quartet no. 2, slendro toccata",
+  "string-quartet-2",
+  "0:42"
+ ],
+ [
+  "String quartet no. 3, a passacaglia",
+  "string-quartet-3",
+  "3:29"
+ ],
+ [
+  "The passacaglia on a church organ",
+  "organ-passacaglia",
+  "3:39"
+ ],
+ [
+  "Drama in the Coop",
+  "country-waltz",
+  "1:51"
+ ],
+ [
+  "The Coop Symphony",
+  "coop-symphony",
+  "2:05"
+ ],
+ [
+  "Moonlight on the Coop",
+  "coop-moonlight",
+  "2:00"
+ ],
+ [
+  "A Life in the Coop",
+  "coop-life",
+  "4:21"
+ ],
+ [
+  "Waltz no. 1",
+  "waltz-1",
+  "0:57"
+ ],
+ [
+  "The double bass, then the cello",
+  "double-bass",
+  "0:55"
+ ],
+ [
+  "The true banjo, then banjo-synth",
+  "banjo-roll",
+  "0:46"
+ ],
+ [
+  "Ombak, slendro bars",
+  "slendro-bars",
+  "1:40"
+ ],
+ [
+  "Bells",
+  "bells",
+  "0:41"
+ ],
+ [
+  "Wind chime",
+  "wind-chime",
+  "0:50"
+ ],
+ [
+  "Bells melody",
+  "bells-melody",
+  "0:24"
+ ]
+];
+
+// Icons: simple strokes on a 48 x 48 grid, drawn in the family's colour (currentColor).
+const ICONS = {
+  violin: '<path d="M24 3v13M21 3h6"/><path d="M19 16c-4 0-6 3-6 6 0 2 1.5 3 1.5 3S12 27 12 31c0 6 5 10 12 10s12-4 12-10c0-4-2.5-6-2.5-6s1.5-1 1.5-3c0-3-2-6-6-6z"/><path d="M20 26c-1 2 0 4 0 5M28 26c1 2 0 4 0 5M21 36h6M24 16v20"/>',
+  cello: '<path d="M24 2v12"/><path d="M19 14c-5 0-7 3-7 6 0 2 2 3.5 2 3.5S11 26 11 31c0 6 6 10 13 10s13-4 13-10c0-5-3-7.5-3-7.5s2-1.5 2-3.5c0-3-2-6-7-6z"/><path d="M24 41v6M24 14v22M19 26c-1 2 0 4 0 5M29 26c1 2 0 4 0 5"/>',
+  flute: '<path d="M4 31 42 17M6 36 44 22M4 31l2 5M42 17l2 5"/><circle cx="10.7" cy="31.4" r="1.6"/><circle cx="22.1" cy="27.2" r="1.3"/><circle cx="27" cy="25.4" r="1.3"/><circle cx="32" cy="23.6" r="1.3"/>',
+  organ: '<rect x="6" y="22" width="5" height="18" rx="1"/><rect x="13" y="14" width="5" height="26" rx="1"/><rect x="20" y="6" width="5" height="34" rx="1"/><rect x="27" y="10" width="5" height="30" rx="1"/><rect x="34" y="18" width="5" height="22" rx="1"/><path d="M3 43h42M7.5 35l1 -2 1 2M14.5 35l1-2 1 2M21.5 35l1-2 1 2M28.5 35l1-2 1 2M35.5 35l1-2 1 2"/>',
+  steel: '<rect x="4" y="18" width="40" height="12" rx="4"/><path d="M8 22h32M8 26h32"/><rect x="26" y="14" width="5" height="20" rx="2.5"/>',
+  ukulele: '<path d="M24 4v14"/><rect x="21" y="2" width="6" height="5" rx="1"/><path d="M19 18c-4 0-6 3-6 5.5S15 27 15 27s-4 2-4 6.5C11 39 17 43 24 43s13-4 13-9.5c0-4.5-4-6.5-4-6.5s2-1 2-3.5-2-5.5-6-5.5z"/><circle cx="24" cy="29" r="3.5"/><path d="M20 37h8"/>',
+  banjo: '<circle cx="21" cy="30" r="13"/><circle cx="21" cy="30" r="8.5"/><path d="M30 20 42 5M39 3l5 4M18 33h6"/>',
+  synth: '<rect x="5" y="10" width="38" height="28" rx="5"/><path d="M10 26c3-10 5-10 8 0s5 10 8 0 5-10 8 0 4 6 4 6"/>',
+  timpani: '<ellipse cx="24" cy="17" rx="17" ry="5"/><path d="M7 17c0 12 7 19 17 19s17-7 17-19M13 32l-4 12M35 32l4 12M24 36v8"/><path d="M33 4 27 11"/><circle cx="35" cy="3.5" r="2.2"/>',
+  kit: '<circle cx="19" cy="31" r="12"/><circle cx="19" cy="31" r="4.5"/><ellipse cx="38" cy="11" rx="8" ry="2"/><path d="M38 13v29M33 43h10"/>',
+  marbles: '<path d="M4 41 44 25"/><circle cx="13" cy="32.5" r="4.5"/><circle cx="25" cy="28" r="4"/><circle cx="35.5" cy="24" r="3.4"/>',
+  bell: '<path d="M24 5c-8 0-11 7-11 15v9l-5 6h32l-5-6v-9c0-8-3-15-11-15zM24 2v3"/><circle cx="24" cy="39" r="3"/>',
+  bars: '<rect x="7" y="9" width="5" height="30" rx="1.5"/><rect x="15" y="11" width="5" height="26" rx="1.5"/><rect x="23" y="13" width="5" height="22" rx="1.5"/><rect x="31" y="15" width="5" height="18" rx="1.5"/><path d="M4 18h36M4 30h36M40 45l4-12"/><circle cx="44.5" cy="31" r="2.2"/>',
+  gamelan: '<path d="M16 6h30M18 6v40M44 6v40M31 6v9"/><circle cx="31" cy="26" r="11"/><circle cx="31" cy="26" r="3.5"/><path d="M2 36h12M2 42h12"/>',
+  chime: '<path d="M7 5h34M12 5v5M20 5v5M28 5v5M36 5v5M24 5v29"/><rect x="10" y="10" width="4" height="26" rx="2"/><rect x="18" y="10" width="4" height="20" rx="2"/><rect x="26" y="10" width="4" height="30" rx="2"/><rect x="34" y="10" width="4" height="16" rx="2"/><circle cx="24" cy="36" r="2"/><path d="M24 38v3"/><rect x="21" y="41" width="6" height="5" rx="1"/>',
+  chicken: '<path d="M10 28c0-7 7-12 15-12h5c0-6 3-9 6-9s5 2 5 5v8c0 9-7 16-16 16-8 0-15-2-15-8z"/><path d="M10 28 4 18l8 4M33 7l1-3 2 2 1-3 2 3M41 12l4 2-4 1M22 36v8M28 36v8M19 44h5M25 44h5"/><circle cx="36" cy="11.5" r="1"/>',
+  night: '<path d="M30 6a12 12 0 1 0 10 18 10 10 0 0 1-10-18z"/><path d="M4 39c4-4 8-4 12 0s8 4 12 0 8-4 12 0 4 2 4 2M10 9v5M7.5 11.5h5"/>',
+  cathedral: '<path d="M8 44V22L24 6l16 16v22M5 44h38"/><circle cx="24" cy="20" r="4"/><path d="M19 44V33a5 5 0 0 1 10 0v11"/>',
+  hall: '<path d="M4 44h40M6 44V18h36v26M4 18 24 6l20 12M14 44V27M24 44V27M34 44V27"/>',
+  bow: '<path d="M4 34 44 14M6 38 44 19M4 34l2 4M44 14v5"/>',
+  string: '<circle cx="5" cy="24" r="2.5"/><circle cx="43" cy="24" r="2.5"/><path d="M8 24c5-10 9-10 16 0s11 10 16 0"/>',
+  bridge: '<path d="M6 38h36M12 38l3-22h18l3 22M20 38v-8h8v8"/>',
+  body: '<path d="M4 40h40M6 40c3 0 4-26 7-26s4 26 7 26 3-14 5-14 3 14 5 14 2-20 5-20 3 20 7 20"/>',
+  breath: '<path d="M4 18c8-4 16 4 26 0M4 26c10-4 18 4 30 0M4 34c8-4 16 4 24 0M38 20l6 6-6 6"/>',
+  jet: '<path d="M4 20h18M4 28h18M22 20c6 0 10 2 16 4-6 2-10 4-16 4"/>',
+  edge: '<path d="M22 44 36 4M4 20c8 0 14 2 22 6M4 30c8 0 14-2 22-6"/>',
+  pipe: '<rect x="16" y="4" width="16" height="40" rx="2"/><path d="M16 34l8-6 8 6"/>',
+  key: '<rect x="6" y="18" width="36" height="13" rx="2"/><path d="M18 18v13M30 18v13M24 6v8M20 10l4 4 4-4"/>',
+  mallet: '<path d="M8 41 29 20"/><circle cx="33" cy="15" r="7"/>',
+  membrane: '<ellipse cx="24" cy="24" rx="20" ry="8"/><ellipse cx="24" cy="24" rx="11" ry="4"/><ellipse cx="24" cy="24" rx="3" ry="1"/>',
+  loop: '<path d="M36 16a14 14 0 1 0 2 14M38 7v9h-9"/>',
+  pluck: '<path d="M4 33h40M18 6h14l-7 20z"/>',
+  pickup: '<rect x="6" y="18" width="36" height="12" rx="6"/><circle cx="15" cy="24" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="33" cy="24" r="2"/>',
+  amp: '<path d="M11 8v32l27-16zM4 24h7M38 24h6"/>',
+  pedal: '<path d="M6 40h36M10 40 36 27"/><circle cx="10" cy="40" r="2.5"/>',
+  noise: '<path d="M4 26l4-8 3 14 4-18 3 20 4-16 3 10 4-12 3 16 4-10 3 8 4-6 3 4"/>',
+  partials: '<path d="M4 12c4-6 8-6 12 0s8 6 12 0 8-6 12 0M4 24c3-4 5-4 8 0s5 4 8 0 5-4 8 0 5 4 8 0M4 36c2-3 3-3 5 0s3 3 5 0 3-3 5 0 3 3 5 0 3-3 5 0 3 3 5 0"/>',
+  chorus: '<path d="M4 21c5-10 10-10 15 0s10 10 15 0 7-8 10-6"/><path d="M4 29c5-10 10-10 15 0s10 10 15 0 7-8 10-6" stroke-dasharray="3 3"/>',
+  eq: '<path d="M12 6v36M24 6v36M36 6v36"/><rect x="8" y="12" width="8" height="5" rx="1"/><rect x="20" y="26" width="8" height="5" rx="1"/><rect x="32" y="18" width="8" height="5" rx="1"/>',
+  contact: '<circle cx="20" cy="17" r="10"/><path d="M4 28h40M30 34l4 4M10 34l-4 4M20 32v6"/>',
+  plate: '<path d="M4 34 14 16h30L34 34z"/><path d="M12 25h26" stroke-dasharray="3 3"/>',
+  throat: '<path d="M4 20h6c4 0 4-8 10-8s6 8 10 8h14M4 28h6c4 0 4 8 10 8s6-8 10-8h14"/>',
+  wind: '<path d="M4 16h26a5 5 0 1 0-5-5M4 26h34a5 5 0 1 1-5 5M4 36h18"/>',
+  speaker: '<path d="M6 18h8l10-10v32L14 30H6z"/><path d="M30 16c4 4 4 12 0 16M36 10c8 8 8 20 0 28"/>',
+  idea: '<path d="M24 5a12 12 0 0 0-7 22c2 1.5 3 3.5 3 6h8c0-2.5 1-4.5 3-6A12 12 0 0 0 24 5zM20 38h8M21 43h6"/>',
+  tryit: '<path d="M10 8v32l28-16z"/>',
+  chip: '<rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 4v8M24 4v8M30 4v8M18 36v8M24 36v8M30 36v8M4 18h8M4 24h8M4 30h8M36 18h8M36 24h8M36 30h8"/>',
+  gear: '<circle cx="24" cy="24" r="7"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M10 38l5-5M33 15l5-5"/>'
+};
+const FAMILY_ICON = { bowed: 'violin', winds: 'organ', plucked: 'banjo', percussion: 'timpani', bells: 'bell', animals: 'chicken', rooms: 'cathedral' };
+
+function svg(name, label, decorative) {
+  const span = document.createElement('span');
+  span.style.display = 'contents';
+  span.innerHTML = '<svg viewBox="0 0 48 48" ' + (decorative ? 'aria-hidden="true" focusable="false"' : 'role="img"') + '><title></title>' +
+    '<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.speaker) + '</g></svg>';
+  const s = span.firstChild;
+  s.querySelector('title').textContent = label;
+  if (!decorative) s.setAttribute('aria-label', label);
+  return s;
+}
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k !== null && k !== undefined) e.append(k);
+  return e;
+}
+// Plain text with `code` spans, built as text nodes (never as HTML).
+function rich(tag, text, attrs) {
+  const e = el(tag, attrs);
+  String(text).split('`').forEach((part, i) => { if (part) e.append(i % 2 ? el('code', { text: part }) : document.createTextNode(part)); });
+  return e;
+}
+const famName = id => (FAMILIES.find(f => f[0] === id) || [id, id])[1];
+const fmt = x => (Math.round(x * 10) / 10).toFixed(1);
+
+function card(it) {
+  const fam = 'var(--fam-' + it.family + ')';
+  const c = el('article', { class: 'card', id: it.id, 'data-family': it.family, 'aria-labelledby': it.id + '-h' });
+  c.style.setProperty('--fam', fam);
+  const badge = el('div', { class: 'badge' }, svg(it.icon, it.name + ' icon'));
+  c.append(el('div', { class: 'card-head' }, badge,
+    el('div', {}, el('h3', { id: it.id + '-h', text: it.name }), el('p', { class: 'fam-tag', text: famName(it.family) }), rich('p', it.line, { class: 'lede' }))));
+  // Listening
+  const listen = el('div', { class: 'listen' });
+  const audio = el('audio', { controls: '', preload: 'none', src: it.audio, 'aria-label': 'Play ' + it.name });
+  // Some cards have more than one version to hear: the first is the default, the buttons switch the clip.
+  if (it.variants) {
+    const bar = el('div', { class: 'variants', role: 'group', 'aria-label': 'Which version of the ' + it.name.toLowerCase() });
+    it.variants.forEach((v, i) => {
+      const b = el('button', { type: 'button', class: 'variant', 'aria-pressed': i === 0 ? 'true' : 'false', text: v.label });
+      b.addEventListener('click', () => {
+        audio.pause(); audio.src = v.audio; audio.setAttribute('aria-label', 'Play ' + v.label);
+        bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      });
+      bar.append(b);
+    });
+    listen.append(bar);
+  }
+  listen.append(audio);
+  if (it.placeholder) listen.append(el('p', { class: 'heard' }, el('span', { class: 'soon', text: 'Clip coming soon' }), document.createTextNode(' It will be ' + it.audio + '.')));
+  audio.addEventListener('error', () => {
+    if (!listen.querySelector('.missing')) listen.append(el('p', { class: 'heard missing', text: 'This clip is not in the folder yet (' + it.audio + ').' }));
+  });
+  const h = it.heard;
+  const hp = el('p', { class: 'heard' });
+  hp.append(document.createTextNode('Heard in '));
+  hp.append(h.file ? el('a', { href: h.file, text: h.piece }) : el('span', { text: h.piece }));
+  if (h.parts) hp.append(document.createTextNode(' · part' + (h.parts.includes(',') ? 's ' : ' ') + h.parts));
+  if (h.start !== null && h.start !== undefined) hp.append(document.createTextNode(' · from ' + fmt(h.start) + ' s of the piece, ' + fmt(h.length) + ' s long.'));
+  else hp.append(document.createTextNode('.'));
+  if (h.extra) hp.append(document.createTextNode(' ' + h.extra));
+  listen.append(hp);
+  c.append(listen);
+  // How it is built
+  const built = el('section', { class: 'built', 'aria-label': 'How the ' + it.name + ' is built' });
+  built.append(el('h4', {}, svg('gear', '', true), document.createTextNode('How it is built in SuperCollider')));
+  const defs = el('p', { class: 'defs' });
+  defs.append(document.createTextNode(it.defs.length > 1 ? 'SynthDefs ' : 'SynthDef '));
+  it.defs.forEach((d, i) => { if (i) defs.append(document.createTextNode(', ')); defs.append(el('code', { text: d })); });
+  defs.append(document.createTextNode(', in '));
+  it.files.forEach((f, i) => {
+    if (i) defs.append(document.createTextNode(' and '));
+    defs.append(f.startsWith('synths/') ? el('a', { href: f, text: f }) : el('code', { text: f }));
+  });
+  defs.append(document.createTextNode('.'));
+  built.append(defs);
+  const chain = el('ol', { class: 'chain', 'aria-label': 'Signal chain, in order' });
+  it.chain.forEach(([icon, label, sub]) => chain.append(el('li', {}, el('div', { class: 'step' }, svg(icon, '', true), el('b', { text: label }), el('span', { text: sub })))));
+  built.append(chain);
+  const jobs = (title, rows) => {
+    const dl = el('dl', { class: 'jobs' });
+    rows.forEach(([k, v]) => { dl.append(el('dt', {}, el('code', { text: k }))); dl.append(rich('dd', v)); });
+    return [el('h5', { text: title }), dl];
+  };
+  built.append(...jobs('UGens and helpers, and their jobs', it.ugens));
+  built.append(...jobs('Key parameters', it.params));
+  const x = it.code;
+  const det = el('details', { class: 'code' });
+  det.append(el('summary', { text: 'Show the code: ' + x.file + ', lines ' + x.start + '–' + x.end }));
+  const pre = el('pre', { class: 'src', tabindex: '0', 'aria-label': 'Code from ' + x.file + ', lines ' + x.start + ' to ' + x.end });
+  const code = el('code', { 'data-file': x.file, 'data-start': x.start, 'data-end': x.end });
+  x.text.split('\n').forEach((ln, i) => {
+    code.append(el('span', { class: 'ln', 'aria-hidden': 'true', text: String(x.start + i) }));
+    code.append(document.createTextNode(ln + '\n'));
+  });
+  pre.append(code);
+  const cap = el('figcaption', {});
+  cap.append(document.createTextNode(x.caption + ' '));
+  if (x.href) cap.append(el('a', { href: x.href, text: 'Open ' + x.file })); else cap.append(el('span', { text: '(The file is not in this repository.)' }));
+  det.append(el('figure', {}, pre, cap));
+  built.append(det);
+  if (it.assumed) built.append(rich('p', it.assumed, { class: 'assumed' }));
+  // The side boxes
+  const side = el('aside', { class: 'side', 'aria-label': 'Notes on the ' + it.name });
+  side.append(el('div', { class: 'bubble' }, el('p', {}, el('span', { class: 'who', text: 'The big idea' }), document.createTextNode(it.bubble))));
+  if (it.tryThis) {
+    const t = it.tryThis;
+    const box = el('div', { class: 'box try' }, el('h5', {}, svg('tryit', '', true), document.createTextNode('Try this')),
+      el('pre', {}, el('code', { 'data-file': t.file, 'data-line': t.line, text: t.text })));
+    const p = el('p', {});
+    p.append(el('a', { href: t.href, text: t.file + ', line ' + t.line }), document.createTextNode('. ' + t.note));
+    box.append(p);
+    side.append(box);
+  }
+  if (it.os) side.append(el('div', { class: 'box os' }, el('h5', {}, svg('chip', '', true), document.createTextNode('OS corner')), rich('p', it.os)));
+  c.append(el('div', { class: 'card-body' }, built, side));
+  c.dataset.search = [it.name, it.line, famName(it.family), it.defs.join(' '), it.ugens.flat().join(' '), it.params.flat().join(' '), it.bubble, it.heard.piece].join(' ').toLowerCase();
+  return c;
+}
+
+function banner() {
+  const figures = [['violin', 'bowed'], ['flute', 'winds'], ['banjo', 'plucked'], ['timpani', 'percussion'], ['bell', 'bells'], ['chicken', 'animals'], ['cathedral', 'rooms']];
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  s.setAttribute('viewBox', '0 0 960 150'); s.setAttribute('class', 'banner'); s.setAttribute('role', 'img');
+  const t = document.createElementNS(ns, 'title'); t.textContent = 'Seven instrument families on a sound wave: violin, flute, banjo, timpani, bell, chicken and cathedral'; s.append(t);
+  let inner = '<rect x="2" y="2" width="956" height="146" rx="18" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>' +
+    '<path d="M20 112 C 80 70, 120 150, 180 112 S 280 70, 340 112 S 440 150, 500 112 S 600 70, 660 112 S 760 150, 820 112 S 900 80, 940 100" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>';
+  figures.forEach(([icon, fam], i) => {
+    const cx = 75 + i * 135, cy = 62;
+    inner += '<g style="color: var(--fam-' + fam + ')"><circle cx="' + cx + '" cy="' + cy + '" r="44" fill="var(--page)" stroke="currentColor" stroke-width="3"/>' +
+      '<g transform="translate(' + (cx - 28) + ' ' + (cy - 28) + ') scale(1.1667)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + ICONS[icon] + '</g></g>';
+  });
+  s.insertAdjacentHTML('beforeend', inner);
+  return s;
+}
+
+function build() {
+  document.getElementById('banner').append(banner());
+  const main = document.getElementById('families');
+  FAMILIES.forEach(([id, name, desc]) => {
+    const items = INSTRUMENTS.filter(it => it.family === id);
+    if (!items.length) return;
+    const sec = el('section', { class: 'family', 'data-family': id, 'aria-labelledby': 'fam-' + id });
+    sec.style.setProperty('--fam', 'var(--fam-' + id + ')');
+    sec.append(el('div', { class: 'fam-head' }, svg(FAMILY_ICON[id], '', true), el('h2', { id: 'fam-' + id, text: name })));
+    sec.append(el('p', { class: 'fam-desc', text: desc }));
+    items.forEach(it => sec.append(card(it)));
+    main.append(sec);
+  });
+  const chips = document.getElementById('chips');
+  [['all', 'All families']].concat(FAMILIES.map(f => [f[0], f[1]])).forEach(([id, name]) => {
+    const b = el('button', { type: 'button', class: 'chip', 'data-family': id, 'aria-pressed': id === 'all' ? 'true' : 'false' });
+    if (id !== 'all') { b.style.setProperty('--chip', 'var(--fam-' + id + ')'); b.append(svg(FAMILY_ICON[id], '', true)); }
+    b.append(document.createTextNode(name));
+    b.addEventListener('click', () => { chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); apply(); });
+    chips.append(b);
+  });
+  document.getElementById('q').addEventListener('input', apply);
+  const list = document.getElementById('pieces');
+  PIECES.forEach(([title, file, len]) => {
+    const li = el('li', {}, el('b', { text: title }));
+    const meta = el('div', { class: 'meta' });
+    meta.append(document.createTextNode(len + ' · '), el('a', { href: 'renders/' + file + '.mp3', text: 'renders/' + file + '.mp3' }),
+      document.createTextNode(' · '), el('a', { href: 'synths/' + file + '.scd', text: 'source' }));
+    li.append(meta, el('audio', { controls: '', preload: 'none', src: 'renders/' + file + '.mp3', 'aria-label': 'Play ' + title }));
+    list.append(li);
+  });
+  apply();
+}
+function apply() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const fam = document.querySelector('.chip[aria-pressed="true"]').dataset.family;
+  let shown = 0;
+  document.querySelectorAll('section.family').forEach(sec => {
+    let any = false;
+    sec.querySelectorAll('.card').forEach(c => {
+      const ok = (fam === 'all' || c.dataset.family === fam) && (!q || q.split(/\s+/).every(w => c.dataset.search.includes(w)));
+      c.hidden = !ok; if (ok) { any = true; shown++; }
+    });
+    sec.hidden = !any;
+  });
+  document.getElementById('status').textContent = 'Showing ' + shown + ' of ' + INSTRUMENTS.length + ' instruments.';
+}
+// One clip at a time: starting a player pauses every other.
+document.addEventListener('play', e => { document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }); }, true);
+build();
+</script>
+</body>
+</html>

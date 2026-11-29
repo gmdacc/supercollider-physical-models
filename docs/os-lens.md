@@ -77,7 +77,8 @@ to miss, so the job runs as fast as the CPU allows. That can be faster than real
 the output is the same either way. This is the difference between an interactive real-time workload
 and a batch job.
 
-Every piece here builds its event list once (`~quartetScore`) and hands it to one of two
+Every piece built on the engine makes its event list once (`~quartetScore`; the bar pieces have their own
+event lists) and hands it to one of two
 "schedulers": the live `Routine` that waits and sends bundles, or `~render`, which writes the whole
 list into a `Score` and runs `scsynth -N` as a **child process** (`Score.recordNRT`). The language
 waits for the child to exit and then runs a callback with the child's exit status. `tools/render.scd`
@@ -89,8 +90,8 @@ catch, in section 5.
 A general-purpose allocator can take a lock or page in memory, and either can blow an 11 ms
 deadline. So `scsynth` allocates one pool up front and gives real-time memory (delay lines, reverb
 buffers) out of it with its own allocator, never calling `malloc` from the audio thread. The pool's
-size is fixed at boot: `~sqServer.options.memSize = 2 ** 16` asks for 64 MB, because the cathedral's
-long delay lines need it. The default is 8 MB. A running server keeps the pool it booted with, which
+size is fixed at boot: `~sqServer.options.memSize = 2 ** 16` asks for 64 MB, because the delay lines
+of the cathedral's people (the coughs, steps and shuffles of `~ambience`) need it. The default is 8 MB. A running server keeps the pool it booted with, which
 is why `~quartet` reboots the server if you change `memSize` (read the code just above `~quartet`).
 
 ## 5. Shared libraries and teardown order: a real use-after-unmap crash
@@ -133,8 +134,9 @@ Either way the process takes **SIGSEGV**, signal 11. A shell reports that as exi
 the driver stop. It went into SuperCollider's `develop` branch in
 [pull request #7360](https://github.com/supercollider/supercollider/pull/7360) (commit `5076833`,
 February 2026) and will ship in 3.15. A request to backport it to 3.14
-([#7837](https://github.com/supercollider/supercollider/issues/7837)) was declined: the project does not
-backport fixes to older minor versions.
+([#7837](https://github.com/supercollider/supercollider/issues/7837)) was closed: the maintainer
+explained that the project generally does not backport fixes to older minor versions, with 3.15 close.
+The fix's own commit on the pull request's branch is `d183d9c`.
 
 Lessons that carry over to any system:
 
@@ -150,13 +152,23 @@ Lessons that carry over to any system:
   sclang's `unixCmd`, which `Score.recordNRT` uses, passes its callback only `WEXITSTATUS`, which for a
   process killed by a signal is 0. A segfaulting `scsynth` would look like a clean exit. So
   `tools/render.scd` runs `scsynth` under a one-line shell, `sh -c '"$0" "$@"; exit $?'`. The shell
-  sees the signal, turns it into the ordinary status 128 + 11 = 139, and exits with that. Read the top of
-  `tools/render.scd`.
+  sees the signal, turns it into the ordinary status 128 + 11 = 139, and exits with that. The `; exit $?`
+  matters: a shell given a single command may simply `exec` it, replacing itself, and then the signal is
+  lost again. Windows has no signals: there a crash arrives as a large negative NTSTATUS code, such as
+  -1073741819 for an access violation. Read the top of `tools/render.scd`.
 
-**What it means for this repository.** The offline renders never hit the bug: every score here ends
+**We caught it for real.** The marble sound bank in [canicas-locas/](../canicas-locas/README.md) renders 292
+short scores, one `scsynth -N` process each. Its original scripts let each score end with its synth still
+running. On stock 3.14.1, **229 of the 292 renders crashed at exit** (228 with SIGSEGV and one with SIGBUS,
+status 138): every one whose synth contains `DelayN`, a unit generator with a destructor, and none of the
+others. The WAVs were complete, because non-real-time mode closes the file before the cleanup, and the
+original scripts ignored the exit status, so nobody noticed. The repository's copy frees each score's synth
+at its last moment (`/g_freeAll`) and checks the status, and now all 292 exit 0.
+
+**What it means for the string pieces.** The offline renders never hit the bug: every score here ends
 by freeing all its nodes 10 ms before the end (`[\g_freeAll, 0]` in `~quartetScore`, in
 `synths/string-engine.scd`), so by the time `scsynth` cleans up there is no synth left whose
-destructor could be called. A defensive habit turned out to work around a bug nobody knew about
+destructor could be called. A defensive habit turned out to work around a bug we did not know about
 when it was written. (In this offline mode the WAV is also closed before the cleanup, so even a crash
 there would leave complete audio.) Live play is different. If you quit the server (`s.quit`, or closing
 the IDE) while a piece is still sounding, 3.14.1 can crash on the way out. It is harmless, since the
@@ -194,6 +206,107 @@ Lessons:
 - **Uniqueness has a scope.** A counter is unique per process, a process id per machine (while the
   process lives), and a random 128-bit id practically everywhere. Ask which scope your code needs.
 - **Intermittent and load-dependent means concurrency.** It passed serially and failed in parallel.
+
+## 7. Spooling: renders as overnight batch jobs
+
+**Spooling** is the old answer to a slow, shared device. A printer prints one document at a time, much
+more slowly than programs can produce them. So instead of making each program wait, the OS takes the
+whole job at once, writes it to disk in a *spool* (the name is usually expanded as Simultaneous
+Peripheral Operations On-Line), and a separate process, the **spooler**, feeds the queue to the printer
+one job at a time. The program that printed is free immediately. The same idea runs batch systems: jobs
+are submitted to a queue, and a scheduler runs them on the machines available, often overnight, when
+nobody is waiting at a keyboard. Build farms, print servers (CUPS on macOS and Linux), `cron` and `at`, and
+the batch schedulers of supercomputers (Slurm, for example) are all spoolers.
+
+`tools/render_all.py` is a small spooler. Each piece is a **job**: a whole render, submitted at once,
+that runs to completion with no one interacting with it. `--jobs N` is the number of workers (one CPU
+core each, like one printer each). There is a per-job time limit, a job log (`out/<piece>.log` and
+`results.json`), and Ctrl-C cancels the queue and stops the jobs that are running.
+
+**The order of the queue matters.** With several workers, the total time for the whole batch (the
+*makespan*) depends on which jobs start first. Run the long renders last and, near the end, three
+workers sit idle while one grinds through `coop-life`. A **priority queue** fixes that: give each job a
+priority and always start the job with the best one. Which priority depends on what you want:
+
+| Goal | Priority | Classic name |
+|---|---|---|
+| The whole batch done as soon as possible (overnight) | longest job first | LPT, longest processing time |
+| Each job's result as soon as possible, on average | shortest job first | SJF, shortest job first |
+| Urgent jobs ahead of routine ones | an explicit priority per job | priority scheduling |
+
+Both LPT and SJF need to *know* how long a job will take. A spooler usually estimates it from history:
+`tools/expected-lengths.json` records each piece's measured render time, and
+`render_all.py --order longest` (or `shortest`) uses it as the priority.
+
+Measured on this repository: all 22 files, `--jobs 4`, on an Apple M4 MacBook Air (4 performance and 6
+efficiency cores, no fan), four runs in a row:
+
+| Run | Order | The machine | Whole batch (makespan) | Sum of the 22 job times |
+|---|---|---|---:|---:|
+| 1 | alphabetical | warm, after an hour of other renders | 312 s | 1094 s |
+| 2 | longest first | straight after run 1 | 362 s | 1414 s |
+| 3 | longest first | after 8 minutes idle | 215 s | 838 s |
+| 4 | alphabetical | after 8 minutes idle | 221 s | 746 s |
+
+(Between runs 2 and 3 one piece changed instrument, so compare runs within a pair, 1 with 2 and 3 with 4.)
+
+What it shows:
+
+- **Measure under controlled conditions.** Runs 1 and 2 alone say longest-first is *worse*. But in run 2 every heavy
+  job took 12 to 69% longer than the same job in run 1, whatever its place in the queue: the laptop was hotter. With an idle
+  cool-down before each run and the order of the runs swapped (a crossover), longest-first came out ahead. We did not
+  log temperatures, so heat is our best explanation, not a measurement.
+- **The theory's gain was small here, and the arithmetic says why.** No batch can finish sooner than its longest job,
+  or than the total work divided by the workers: here max(193 s, 746 s / 4 = 187 s). Alphabetical order already
+  starts `coop-life`, the longest job, sixth, within seconds, so it was close to that bound anyway. Ordering pays off
+  when a long job would otherwise start late.
+- **Real processors are not the theory's identical, independent machines.** Longest-first made the jobs themselves
+  slower (838 s of job time against 746 s), most likely because it ran the four heaviest renders side by side, where
+  they share caches, memory bandwidth and one cooling budget. And this chip has two kinds of core: a job's time
+  depends on where the OS places it.
+
+### The same concerns as CPU scheduling, and where they differ
+
+A spooler schedules jobs onto printers or machines; the OS scheduler schedules processes and threads
+onto CPU cores. The questions are the same, and so are many of the answers:
+
+| | Batch spool (render_all, a print queue) | OS CPU scheduler | Real-time audio thread (scsynth) |
+|---|---|---|---|
+| Unit of work | A whole job, known when submitted | A slice of a process or thread's run | One block of samples per callback |
+| Preemption | Usually none: a job runs to completion | Yes: time slices, a timer interrupt | None: each block must finish in time |
+| What it optimizes | Throughput and makespan | Responsiveness and fairness, then throughput | Never missing a deadline |
+| Knowing the run time | Estimated from history (SJF, LPT) | Unknown; guessed from behaviour (multilevel feedback queues) | Fixed and small, by design |
+| Starvation | A low-priority job may never run; fix with *aging* (raise priority as it waits) | The same, and the same fix | Not allowed |
+| A late result means | A slower morning | Sluggishness | An audible click (an xrun) |
+| Failure handling | Retry, time limit, log | Signals, kill | Nothing to retry: the moment has passed |
+
+Contrasts worth noticing:
+
+- **Overnight changes the objective.** At night nobody waits on any single job, so a spooler should
+  minimize the makespan (LPT) and keep every worker busy. During the day the same queue should favour
+  short jobs (SJF), because a person is waiting for each result. An OS faces the same split between
+  batch and interactive work. That is why schedulers give interactive processes a boost, and why the
+  audio thread runs at real-time priority, above everything else.
+- **Preemption costs.** The OS can interrupt a process and resume it later, because it saves the
+  registers and the memory stays put. A render cannot be paused halfway and resumed tomorrow: stopping it
+  throws away the work. A batch job that must survive interruption needs *checkpoints*, so it can resume
+  from the last one.
+- **Priority inversion exists in both.** A high-priority job that needs a resource held by a
+  low-priority one waits behind it. In a spool it is a shared lock or license. In the OS it is a mutex,
+  and the real-time audio thread avoids locks for exactly this reason (section 4).
+- **More workers is not always faster.** Each render is one single-threaded `scsynth`. Past the number of
+  cores, extra workers only compete for the same CPUs, and past the memory, they make the machine swap.
+  Admission control (how many jobs to run at once) is the spooler's version of the OS's degree of
+  multiprogramming.
+
+**Opportunities in this repository:**
+
+- Add *aging* to `--order shortest`, so a long render submitted early is not passed forever by short ones.
+- Persist the queue to disk (a real spool) so a crash or a reboot does not lose the night's work, and
+  skip jobs whose output is already complete.
+- Re-estimate the run times from each night's `results.json` instead of the fixed file.
+- Schedule the heavy, slower-than-real-time pieces (`coop-symphony`, `coop-life`) for the night and the
+  quick ones for the day.
 
 ## Try it
 

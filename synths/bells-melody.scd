@@ -45,7 +45,7 @@
 //               (string-engine.scd has the story); done gets scsynth's exit status. The audio is unchanged.
 
 (
-// The mixing desk's equaliser (mix.scd), beside this file or in the repo's synths folder.
+// The mixing desk's equaliser (mix.scd), beside this file.
 var mixFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "mix.scd" }.detect { |path| File.exists(path) };
 var barRoots = [4.730041, 7.853205, 10.995608, 14.137165, 17.278760, 20.420352];

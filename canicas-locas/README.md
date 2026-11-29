@@ -1,0 +1,204 @@
+# Canicas Locas: a marble sound bank
+
+Every sound a marble makes in *Canicas Locas* ("crazy marbles"), a game in development about a
+marble factory: three kinds of marble hitting and rolling on six surfaces, a few designed cues, and
+the factory's machines. None of it is recorded. Each sound is computed from contact and vibration
+physics in SuperCollider, offline, one file at a time, then levelled and looped in Python for the
+game. The game plays the finished WAV files; it never runs SuperCollider.
+
+## Listen first
+
+[listen_demo.mp3](listen_demo.mp3) runs 1:23. The times are approximate.
+
+| From | What | Listen for |
+|---|---|---|
+| 0:00 | A glass marble hitting steel, glass, wood, rubber, felt and a pile of marbles, each at 0.3, 1 and 3 m/s | A bright click on the hard surfaces, a dull thud on rubber and felt |
+| 0:12 | The same with a steel marble | Heavier and louder |
+| 0:25 | The same with a plastic marble | Softer and darker than glass |
+| 0:37 | A glass marble rolling on four ramps | The swell once per turn of a marble that is not quite round |
+| 0:46 | The grade tones, the perfect chime, a crack and a bubble | Designed sounds, not physics |
+| 0:54 | The machines: the furnace at three heats, the rollers at three speeds, the line running with the shear cutting twice a second, and a jam grinding to a stop | |
+
+The demo was put together from the finished bank files, placed one after another. The script that
+did that was not kept, so it is not here, and a fresh render will not match the demo exactly (see
+[Same code, slightly different sound](#same-code-slightly-different-sound)).
+
+## What is here
+
+| Path | What |
+|---|---|
+| `src/marble_bank.scd` | The model and the render. Every constant is in it, with what is physics and what is assumed. |
+| `src/factory_bank.scd` | The machines: the furnace (gas burners, blower), the shear, the rollers, the jam's grind and stop. |
+| `tools/finish.py` | Levels, trims, loops and resamples the marble renders to 48 kHz 16-bit mono, and writes `out/bank.json`. |
+| `tools/finish_factory.py` | Levels and loops the machines, and adds them to `bank.json` under `machine`. |
+| `tools/analyze.py` | Peak, spectral centre and length of every raw render; flags any NaN. |
+| `listen_demo.mp3` | The demo above. |
+
+Building it makes three more folders, which are not kept in the repository: `raw/` (the marble
+renders, 192 kHz float, about 370 MB), `raw_factory/` (the machines, about 85 MB) and `out/` (the
+bank itself, about 35 MB).
+
+## The bank
+
+`out/` holds 292 WAV files and `bank.json`, the index the game reads:
+
+- **216 impacts**, keys `<marble>_<surface>_impact`. Marbles: `glass`, `steel`, `plastic` (acrylic).
+  Surfaces: `glass`, `steel`, `wood`, `rubber`, `felt`, and `pile`, a marble landing in a bin of
+  glass marbles. Each key has 3 speed layers (0.3, 1 and 3 m/s) of 4 variants, one for each of 4
+  strike points on the ramp.
+- **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`), each 3 seamless loops at 0.15,
+  0.5 and 1.5 m/s.
+- **15 cues.** The game grades each marble by how close it is to 16 mm across: `grade_tone_1..5`
+  play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch, then `grade_perfect` and
+  `grade_perfect_fifth`. Also `crack_1..4` and `bubble_1..4`.
+- **16 machine sounds**, in the table under [Machines](#machines).
+
+## The physics, and what is only a choice
+
+Real, from textbook contact and plate theory:
+
+- **Hertz contact.** Both materials set how long the marble touches the surface:
+
+  ```
+  1/E* = (1 - nu1^2)/E1 + (1 - nu2^2)/E2        contact time T = 2.87 (m^2 / (R E*^2 v))^(1/5)
+  ```
+
+  For a 16 mm glass marble at 1 m/s that is about 50 µs on steel (a bright click), 0.2 ms on wood,
+  1.7 ms on rubber and 3.6 ms on felt (a thud). A longer touch cannot shake the high frequencies,
+  so soft pairs sound dark. Contact time grows with the marble's size, so small marbles are brighter.
+- **Plate modes.** The ramp is a simply supported plate, 0.60 x 0.15 m. It rings at its own
+  frequencies, `f_mn = (pi/2) sqrt(D/(rho h)) ((m/Lx)^2 + (n/Ly)^2)`, each mode dying at a rate set
+  by the material's internal loss. Steel and glass ring for a second, wood knocks, and rubber and
+  felt linings kill the ring.
+- **Strike point.** Where the marble lands decides which modes it excites. That is what makes the
+  four variants in each layer differ.
+- **Rolling.** Roughness under the contact drives the same modes, and the sound swells once per turn
+  of a marble that is not quite round: 20 Hz at 1 m/s for a 16 mm marble (`v / (pi d)`).
+
+Assumed, not measured: the ramp's size and thickness; the loss factors; the contact stiffness of
+wood across the grain, of rubber and of felt; rubber and felt as linings over steel and wood; the
+radiation curve; the click's level; the roughness; the pile's level. A plate has hundreds of modes,
+and the model keeps 48: the lowest 12 exactly, then one per step in frequency up to 18 kHz, each
+standing in for its neighbours.
+
+Designed, not physics: the grade tones (a glass shell's partials, tuned in just intonation on D,
+with a 6 Hz beat on the perfect chime), the crack and the bubble, the level compression below, and
+the game's pitch shift by marble size. A marble's size barely changes the ramp's ring; the shift just
+makes size audible. The marble's own ring is ultrasonic (about 180 kHz for 16 mm glass), so it is
+not in the bank.
+
+## Machines
+
+| Key | Files | Use in the game |
+|---|---|---|
+| `furnace` | `furnace_heat1..3`, 18 s loops | Burner flow 0.75, 1.0 and 1.3: crossfade by furnace temperature, with a pitch_scale of 0.95 to 1.05 on top |
+| `rollers` | `rollers_v1..3`, 7 s loops | Roller speed 0.5, 1.0 and 1.6: crossfade by speed |
+| `shear` | `shear_1..8` | One per cut, chosen at random, so a mistimed shear is heard |
+| `jam_grind`, `jam_stop` | A 5 s loop and a 2.6 s one-shot | Grind while jammed, then the stop when the line halts |
+
+Real, in simple form: the burner roar as turbulent combustion noise (louder and a little higher
+with more gas); motors humming at 120 Hz, twice the 60 Hz mains frequency of Mexico, where the
+factory is; the blower's blade-pass tone; the shear blades as free-free steel bars, which ring at
+1 : 2.756 : 5.404 : 8.933; stick-slip friction in the grind. Assumed: every frequency and rate
+(the burner's peak, a 1750 rpm blower with 8 blades, the 880 Hz bar, the 110 Hz cam) and the mix.
+
+## Levels
+
+The physics spans about 90 dB between steel on glass and a marble on felt, more than a game can
+use. `finish.py` keeps 40 % of each dB gap between pairs and between speed layers, puts the loudest
+hit at -3 dBFS, and lifts any pair whose 1 m/s hit would peak under -32 dBFS (felt, rubber, pile)
+to that floor. Rolling sits 24 dB under the matching impact. In the game, volume between layers
+follows v^0.48: Hertz gives v^1.2, times the 0.4.
+
+## Build it yourself
+
+You need **SuperCollider 3.14.1** (<https://supercollider.github.io/downloads>; nothing else, no
+quarks or plugins) and **Python 3.9 or newer** with numpy, scipy and soundfile:
+`python3 -m pip install numpy scipy soundfile`. Only macOS was tested. The original bank was
+rendered with SuperCollider 3.13 on Linux.
+
+From the `canicas-locas` folder, in a terminal:
+
+```bash
+sclang src/marble_bank.scd
+python3 tools/finish.py raw out
+sclang src/factory_bank.scd
+python3 tools/finish_factory.py raw_factory out
+```
+
+1. `marble_bank.scd` renders 276 files into `raw/`. It took about 40 s on an Apple M4.
+2. `finish.py` makes the bank in `out/` and writes `out/bank.json`.
+3. `factory_bank.scd` renders the 16 machine files into `raw_factory/`, in a few seconds.
+4. `finish_factory.py` levels the machines and adds them to `bank.json`. Run it after `finish.py`.
+
+On macOS `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`. On Windows type
+`py` for `python3`, and in PowerShell run `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" src\marble_bank.scd`
+(not tested). With [uv](https://docs.astral.sh/uv/) you need not install anything for Python:
+
+```bash
+uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
+```
+
+`python3 tools/analyze.py raw` prints the peak, brightness and length of every raw render. The raw
+files keep the physics' own scale, so peaks far above 0 dB are expected there; `finish.py` levels them.
+
+Run the `.scd` files from a terminal, not the IDE: they quit `sclang` when they finish. Nothing plays
+and no sound card is used. Each script prints `DONE` and exits with status 0, or exits with 1 after
+printing `SCSYNTH_EXIT n` (a render failed), `TIMEOUT` or `ERROR`. The watchdog allows 600 s; on a slow
+computer, set the environment variable `SC_RENDER_TIMEOUT` to more seconds.
+
+## Same code, slightly different sound
+
+Run the build twice and compare. The 180 impacts that are not `pile` come out bit for bit the same,
+because the random choices that shape them (the strike points, which plate modes stand in for their
+neighbours) are made in `sclang` from a fixed seed (`thisThread.randSeed`). Everything with noise in it
+differs a little on every run: the rolls, the pile, the grade tones and bubbles (a short noise burst
+strikes the bell), the cracks and the machines. The noise comes from unit generators such as
+`WhiteNoise`, `Dust` and `Rand` running inside `scsynth`, whose random generator is not seeded. (The
+`thisThread.randSeed` before each crack seeds `sclang`, not `scsynth`, so it changes nothing.) The
+levels still agree: on 2026-11-28 a fresh build matched the original bank's file names and
+`bank.json`, RMS levels agreed within about 2 dB (the pile hits, whose knocks fall at random, within
+4 dB), and the 180 impacts matched the original's waveforms
+closely (correlation 0.93 to 1.0) though not exactly, having been rendered on a different SuperCollider
+version and operating system. To make
+the noise repeatable, look up the `RandSeed` unit generator.
+
+## For the operating systems class
+
+- **One process per sound.** Each of the 292 files is its own `scsynth` process in non-real-time
+  mode: `sclang` writes a binary score, starts `scsynth`, and its Routine waits (`cond.hang`) until
+  the child exits, then starts the next. It is a sequential job queue.
+- **A name race, avoided.** Each score file is named with the process id. Left to itself,
+  `Score.recordNRT` names it `temp_oscscore<n>`, the same name in every `sclang` process, and renders
+  run side by side would overwrite each other's scores. See section 6 of [os-lens.md](../docs/os-lens.md).
+- **A crash at exit, found here.** As first written, each score left its synth running at the end.
+  On stock 3.14.1, which unloads its plugins before it frees the synths still using them, 229 of the
+  292 renders crashed as `scsynth` shut down: 228 with a segmentation fault (status 139) and one with
+  a bus error (138). They are exactly the synths that hold a `DelayN`, a unit generator whose
+  destructor lives in a plugin. The audio was already complete on disk, and nothing noticed: the
+  scripts did not check the exit status, and `sclang`'s callback sees only `WEXITSTATUS`, which is 0
+  for a process killed by a signal. The fix frees every synth at the end of each score, which
+  silences only the last 64-sample block (a third of a millisecond); every earlier sample is unchanged.
+  The scripts now also run `scsynth` under a one-line shell that turns a crash into an ordinary exit
+  status (139), so a crash is reported instead of passing silently. See section 5 of
+  [os-lens.md](../docs/os-lens.md).
+- **Try it.** In a copy of `src/marble_bank.scd`, delete the line `[dur, ['/g_freeAll', 0]],` and run
+  it with SuperCollider 3.14.1. On macOS the first render crashes at exit, and the script stops with
+  `SCSYNTH_EXIT 139` and exit status 1. Put the line back and every render exits cleanly.
+- **One way out.** `sclang`'s `exit` does not stop the code that called it, so a later `exit` could
+  replace the status of an earlier one. Each script sends every exit through one function that keeps
+  only the first, and a watchdog makes sure it always ends.
+- **The game's player** (not in this repository) shares a fixed pool of 12 voices (24 on desktop)
+  among all the hits. When every voice is busy, a new hit takes the quietest voice if it is louder than
+  that voice, and is dropped otherwise; two hits on the same key within 30 ms merge into one louder
+  hit. It is a resource allocator with an eviction policy, like page replacement. Its draft has never
+  been run inside the game, so it is described here instead of included.
+
+## Notes
+
+- The sound keys and the list of materials come from the game's design, which is not in this
+  repository. The design has not named a key for marble on marble yet; `pile` is a proposal.
+- As elsewhere in this repository, the comments quote Professor MacDonald's directions ("Greg: ...").
+  Each file's History lists what changed for this repository on 2026-11-28.
+- A render stopped by the watchdog can leave one score file in `sclang`'s temp folder
+  (`Platform.defaultTempDir` tells you where). You can delete it.

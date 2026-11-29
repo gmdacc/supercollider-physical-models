@@ -153,7 +153,7 @@
 //               instead of printing "rendered". The audio is unchanged.
 
 (
-// The mixing desk's equaliser (mix.scd), beside this file or in the repo's synths folder.
+// The mixing desk's equaliser (mix.scd), beside this file.
 var mixFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "mix.scd" }.detect { |path| File.exists(path) };
 // The drum kit (drum-kit.scd), the same way.

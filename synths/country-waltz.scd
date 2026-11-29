@@ -563,5 +563,5 @@ if(engine.isNil) { "string-engine.scd not found beside this file".error } { engi
 ~quartet.();                                     // the waltz, live, in just intonation
 ~quartet.(\edo12);                               // in equal temperament
 ~stopQuartet.();
-~render.();                                      // to ~/Desktop/country-waltz.wav instead
+~render.();                                      // to ~/Desktop/hawaiian-country-waltz.wav instead
 ~sway.();                                        // the stereo sway off, or on again

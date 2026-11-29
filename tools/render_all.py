@@ -6,6 +6,7 @@ Usage, from the repository's top folder:
     python3 tools/render_all.py                     # every piece in synths/, WAVs into out/
     python3 tools/render_all.py string-quartet bells-melody --jobs 2
     python3 tools/render_all.py --list              # what each file is, without rendering
+    python3 tools/render_all.py --order longest     # start the longest renders first
 
 For each piece it runs tools/render.scd in sclang (so nothing plays and no sound card is used),
 then reads the WAV back and measures it: length, peak and RMS level, clipped samples, how much of
@@ -17,13 +18,18 @@ Level checks need numpy. Without it you still get the renders and their lengths:
 On Windows use py instead of python3:  py tools\render_all.py
 
 A full run writes about 380 MB of WAVs to out/ and takes 10 to 20 minutes with --jobs 2. sclang keeps
-its temporary score files and SynthDef folders (in Platform.defaultTempDir); you can delete them.
+its temporary files in Platform.defaultTempDir: score_*.osc, sqdefs_* folders and temp_oscscore*. Delete only
+those (on Windows that folder is SuperCollider's own settings folder).
 
 Finding sclang: set SCLANG to its path, or it is looked for in the usual places
 (macOS: /Applications/SuperCollider.app/Contents/MacOS/sclang; Windows: C:\\Program Files\\SuperCollider-*;
 Linux: sclang on your PATH).
 
-Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang).
+Exit status: 0 every piece passed; 1 something failed; 2 setup problem (Python too old, no sclang);
+130 stopped with Ctrl-C (the results so far are still written).
+
+Crashes: on macOS and Linux a scsynth that crashes is reported as exit 139 (128 + signal 11). On Windows a
+crash arrives as a large negative number (an NTSTATUS code such as -1073741819, an access violation).
 
 History
   2026-11-28  Created for the student repository (Claude, for Greg).
@@ -33,6 +39,10 @@ History
   2026-11-28  After a second review: Ctrl-C stops every render and writes the results so far; --out may be
               relative to wherever you run it; the newest Windows install is found by version number; the
               total time is printed.
+  2026-11-28  After a third review: any "ERROR:" line in a run's log fails it (a library that failed to load
+              had passed); a render starting during Ctrl-C is stopped too; exit 130 and Windows crash codes
+              are documented.
+  2026-11-28  --order longest|shortest: jobs start from a priority queue keyed on their last render time.
 """
 
 import sys
@@ -44,6 +54,7 @@ if sys.version_info < (3, 9):
 import argparse
 import concurrent.futures
 import glob
+import heapq
 import json
 import math
 import os
@@ -72,7 +83,6 @@ EXPECTED = REPO / "tools" / "expected-lengths.json"
 KINDS = {
     "string-engine": "library", "mix": "library", "drum-kit": "library", "banjo": "library",
     "chickens": "library", "pedal-steel": "library", "ukulele": "library",
-    "bells": "live", "wind-chime": "live",
 }
 
 # The sclang processes now running, so Ctrl-C can stop them (and their scsynth) at once.
@@ -209,6 +219,22 @@ def verdict(m, expected=None):
     return problems
 
 
+def queue_order(names, expected, order):
+    """The order the workers start the jobs in, popped from a priority queue (a heap).
+
+    "name" keeps alphabetical order, first come first served. "longest" starts the jobs that took longest
+    last time first (LPT: it shortens the whole batch, because no long job is left for the end while the
+    other workers sit idle). "shortest" starts the quickest first (SJF: results arrive sooner on average).
+    A job with no recorded time counts as 0 s. Ties keep alphabetical order. See docs/os-lens.md, section 7.
+    """
+    if order == "name":
+        return list(names)
+    sign = -1 if order == "longest" else 1           # heapq pops the smallest, so negate for longest-first
+    heap = [(sign * expected.get(n, {}).get("render_seconds", 0.0), i, n) for i, n in enumerate(names)]
+    heapq.heapify(heap)
+    return [heapq.heappop(heap)[2] for _ in range(len(heap))]
+
+
 def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     piece = SYNTHS / f"{name}.scd"
     out = out_dir / f"{name}.wav"
@@ -223,6 +249,8 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
                             text=True, errors="replace", start_new_session=(os.name == "posix"))
     with RUNNING_LOCK:
         RUNNING.add(proc)
+    if STOPPING.is_set():                         # Ctrl-C arrived while this one was starting
+        stop_tree(proc)
     try:
         log, _ = proc.communicate(timeout=timeout + 30)
         code = proc.returncode
@@ -242,6 +270,8 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     status_lines = [l for l in log.splitlines()
                     if l.startswith(("DONE", "LIVE-ONLY", "LIBRARY", "ERROR", "TIMEOUT", "SCSYNTH_EXIT"))]
     status = status_lines[-1] if status_lines else "no status line (see the log)"
+    # sclang prints "ERROR:" for any error, including one inside the engine or a library while loading.
+    errors = [l for l in log.splitlines() if l.startswith("ERROR:")]
     scsynth = 0 if status.startswith("DONE") else (int(status.split()[1]) if status.startswith("SCSYNTH_EXIT") else None)
     result = {"piece": name, "kind": KINDS.get(name, "render"), "sclang_exit": code, "scsynth_exit": scsynth,
               "status": status, "wall_seconds": round(time.time() - t0, 1)}
@@ -255,11 +285,13 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
         elif status.startswith("TIMEOUT") or code is None:
             result["problems"] = [f"timed out ({status})"]
         elif scsynth not in (0, None):
-            result["problems"] = [f"scsynth exited with {scsynth} (139 is a segmentation fault)"]
+            result["problems"] = [f"scsynth exited with {scsynth} (139, or a large negative number on Windows, is a crash)"]
         else:
             result["problems"] = ["did not render"]
     else:
         result["problems"] = [] if code == 0 else ["did not compile or load"]
+    if errors and not any(p.startswith(("scsynth exited", "timed out")) for p in result["problems"]):
+        result["problems"].append(f"{len(errors)} error(s) in the log, first: {errors[0][:120]}")
     result["passed"] = not result["problems"]
     return result
 
@@ -271,6 +303,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=2, help="renders at once (each uses one CPU core)")
     ap.add_argument("--timeout", type=int, default=1800, help="seconds allowed per piece")
     ap.add_argument("--lang-config", help="an sclang_conf.yaml to use instead of your own")
+    ap.add_argument("--order", choices=["name", "longest", "shortest"], default="name",
+                    help="which jobs start first: name (alphabetical), longest or shortest render time")
     ap.add_argument("--list", action="store_true", help="list the files and what they are, then stop")
     args = ap.parse_args()
 
@@ -291,7 +325,9 @@ def main():
     expected = json.loads(EXPECTED.read_text())["pieces"] if EXPECTED.exists() else {}
     results, interrupted, t0 = [], False, time.time()
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs))
-    futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n for n in names}
+    # The pool starts jobs in the order they are submitted, so submitting in priority order is the spool.
+    futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n
+               for n in queue_order(names, expected, args.order)}
     try:
         for f in concurrent.futures.as_completed(futures):
             r = f.result()

@@ -69,7 +69,7 @@
 //               wooden plates or sticks banging and flipping into each other.").
 
 (
-// The passacaglia's file, beside this one or in the repo's synths folder. Only its ( ... ) block is
+// The passacaglia's file, beside this one. Only its ( ... ) block is
 // run (it loads the engine and defines ~passacaglia), not its "Try it" lines.
 var source = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
     .select(_.notNil).collect { |dir| dir +/+ "string-quartet-3.scd" }.detect { |path| File.exists(path) };
@@ -134,7 +134,7 @@ parts = [
         eq3: (eqLowFreq: 200, eqLowGain: 4, eqHighFreq: 2500, eqHighGain: -8))));
 ~sqPiece = ~organPassacaglia;
 // ~renderOrganPassacaglia.() writes it to ~/Desktop/organ-passacaglia.wav, faster than real time,
-// whatever piece was loaded last; ~renderOrganPassacaglia.(\slendro) to organ-passacaglia-slendro.wav;
+// even if another piece was loaded since; ~renderOrganPassacaglia.(\slendro) to organ-passacaglia-slendro.wav;
 // ~renderOrganPassacaglia.(nil, "~/mine.wav") names the file itself. The cathedral's people are left out
 // of renders; ~renderOrganPassacaglia.(ambience: true) puts them in (organ-passacaglia-people.wav).
 ~renderOrganPassacaglia = { |tuning, path, ambience = false| ~render.(path, ~organPassacaglia, tuning, nil, ambience) };

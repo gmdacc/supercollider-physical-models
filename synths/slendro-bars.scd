@@ -4,7 +4,9 @@
 // a faster part that doubles it (peking), two players who interlock (kotekan), and low bars
 // that mark the cycle where a gamelan has gongs. Every instrument is a pair of bars tuned a
 // few Hz apart, so each pair beats: the shimmer gamelans call ombak ("wave"). The beat
-// rate is set in Hz, so it is about the same high and low, as in Balinese tuning practice.
+// rate is set in Hz, so an instrument beats at the same rate on its high and low notes, as in
+// Balinese tuning practice; from instrument to instrument it rises with register, from 1.5 Hz on
+// the gong to 6 Hz on the high bars.
 //
 // To use it in the SuperCollider IDE:
 //   1. Click anywhere inside the big ( ... ) block below and press Cmd-Return.
@@ -47,6 +49,7 @@
 //               can wait for it, and its score file carries the process id, so renders can run side by side
 //               (string-engine.scd has the story); done gets scsynth's exit status. The audio is unchanged.
 //   2026-11-28  The header gives the length the render measures (1:40), not "about a minute and a half".
+//   2026-11-29  The header's beat-rate sentence: the same within an instrument, rising with register across them.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

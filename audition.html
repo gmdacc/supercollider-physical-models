@@ -2045,8 +2045,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/slendro-bars.scd",
    "href": "synths/slendro-bars.scd",
-   "start": 252,
-   "end": 268,
+   "start": 255,
+   "end": 271,
    "text": "    SynthDef(\\gBar, { |out = 0, freq = 440, ombak = 5, amp = 0.1, ring = 3, color = -3,\n                      pan = 0, spread = 0.15, gate = 1, damp = 0.06|\n        var gains = barRatios.collect { |q| q ** (color / 6.0206) };\n        var t60 = barRatios.collect { |q| ring * (q ** -0.8) };\n        var bar = { |f|\n            Mix.fill(barRatios.size, { |n|\n                var fn = f * barRatios[n];\n                SinOsc.ar(fn, Rand(0, 2pi), gains[n])\n                    * EnvGen.ar(Env([0.0001, 1, 0.001], [0.0005, t60[n]], \\exp))\n                    * (fn < (SampleRate.ir * 0.45))              // mute what would alias\n            })\n        };\n        var pair = ~mixEQ.(Pan2.ar(bar.(freq), pan - spread) + Pan2.ar(bar.(freq + ombak), pan + spread));\n        var hand = EnvGen.kr(Env.asr(0, 1, damp), gate, doneAction: Done.freeSelf);\n        Line.kr(0, 0, ring, doneAction: Done.freeSelf);          // gone once the fundamental is\n        Out.ar(out, pair / gains.sum * 0.5 * amp * hand);\n    }),",
    "caption": "A pair of bars."
   },
@@ -2054,7 +2054,7 @@ const INSTRUMENTS = [
   "tryThis": {
    "file": "synths/slendro-bars.scd",
    "href": "synths/slendro-bars.scd",
-   "line": 303,
+   "line": 306,
    "text": "~beating = 0; ~ombak.();                 // the pairs in unison: no shimmer, for comparison",
    "note": "From the Try-it section of slendro-bars.scd: the same piece with no shimmer."
   },

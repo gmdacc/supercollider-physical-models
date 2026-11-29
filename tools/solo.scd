@@ -21,7 +21,7 @@
 // tempo, its tuning, its master gain and above all its room, because the room is how the instrument is heard.
 // A solo is quieter than the whole piece, since the master gain was set for everyone playing together.
 // The notes keep their times, with one exception: the engine starts a piece's ritard (its slowing at the end)
-// from the last beat of its longest part, so if the parts you keep stop early, their last few beats slow
+// counting back from the end of its longest part, so if the parts you keep stop early, their last few beats slow
 // sooner than they do in the whole piece.
 //
 // Only pieces built on the string engine have parts to choose from (they set ~sqPiece). bells-melody.scd,
@@ -51,6 +51,7 @@
 //   2026-11-28  A missing piece file is reported as not found; the header gives the default output name.
 //   2026-11-28  Without its arguments it prints only its usage. The usage example quotes its list of parts,
 //               which PowerShell would otherwise split at the comma.
+//   2026-11-29  The ritard note: the engine counts the ritard back from the end of the longest part.
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });

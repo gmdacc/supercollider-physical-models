@@ -62,7 +62,7 @@ sets, keeps the bow from being perfectly steady, as no human bow is. Open `strin
 | Gamelan bars | `slendro-bars.scd` | Pairs of bars tuned a few Hz apart, so they beat (*ombak*) |
 | Wind chime | `wind-chime.scd` | Free-free tubes, struck by a clapper that a random wind (an Ornstein–Uhlenbeck process) swings |
 
-`mix.scd` is the mixing desk: an equaliser for most instruments (its header lists those without one), after the physics and before the pan.
+`mix.scd` is the mixing desk: an equaliser for most instruments (its header lists those without one), after the physics and before the pan (the gamelan bars: after their pan).
 
 ## Tunings
 

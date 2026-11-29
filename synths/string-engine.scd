@@ -197,7 +197,7 @@ var chickenFile = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]
 // instrument by, are listed: A0 (air), then the corpus modes around B1. Above them a wooden box has far more
 // modes than anyone could list, and no two instruments agree on them, so they are drawn at random, the same
 // draw every time (seed), and only their statistics are set. What each statistic does:
-//   plate     Hz between modes, on average: each mode is moved up to 40% of that either way. A plate's modes are about evenly dense at all frequencies, n = (A / 2) sqrt(rho h / D),
+//   plate     Hz between modes, on average: each mode is moved up to 40% of its spacing either way. A plate's modes are about evenly dense at all frequencies, n = (A / 2) sqrt(rho h / D),
 //             and near the bridge hill a violin's plates have about the density of flat ones (Woodhouse 2005). Spruce
 //             over maple comes to a mode every 42 Hz or so on the violin; the viola's and cello's are scaled by area.
 //   q         30. Woodhouse's model uses 50, typical published values run 30-50; the lower end rings less.

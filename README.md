@@ -20,7 +20,7 @@ download the whole repository and play them from the `renders/` folder.)
 
 | Piece | File | What to listen for |
 |---|---|---|
-| String quartet no. 1, a chorale | [string-quartet.mp3](renders/string-quartet.mp3) · [source](synths/string-quartet.scd) | 1:18 · Just intonation, so almost every chord rings without beating. Muted violins, a flute descant, timpani, a cathedral. |
+| String quartet no. 1, a chorale | [string-quartet.mp3](renders/string-quartet.mp3) · [source](synths/string-quartet.scd) | 1:18 · Just intonation, so almost every chord rings without beating. Muted violins and viola, a flute descant, timpani, a cathedral. |
 | String quartet no. 2, slendro toccata | [string-quartet-2.mp3](renders/string-quartet-2.mp3) · [source](synths/string-quartet-2.scd) | 0:42 · Spiccato, tremolo near the bridge, a cello glissando, col legno, a canon, in the Javanese slendro scale. |
 | String quartet no. 3, a passacaglia | [string-quartet-3.mp3](renders/string-quartet-3.mp3) · [source](synths/string-quartet-3.scd) | 3:29 · Variations over a repeating bass line, in the Japanese hirajoshi scale. |
 | The passacaglia on a church organ | [organ-passacaglia.mp3](renders/organ-passacaglia.mp3) · [source](synths/organ-passacaglia.scd) | 3:39 · The same music on organ pipes modelled as air jets driving bores (flue stops). |

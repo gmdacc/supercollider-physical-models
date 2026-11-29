@@ -96,7 +96,7 @@ A general-purpose allocator can take a lock or page in memory, and either can bl
 deadline. So `scsynth` allocates one pool up front and gives real-time memory (delay lines, reverb
 buffers) out of it with its own allocator, never calling `malloc` from the audio thread. The pool's
 size is fixed at boot: `~sqServer.options.memSize = 2 ** 16` asks for 64 MB, because the delay lines
-of the cathedral's people (the coughs, steps and shuffles of `~ambience`) need it. The default is 8 MB. A running server keeps the pool it booted with, which
+of the cathedral's people (the steps, shuffles, coughs, sniffs and claps of `~ambience`) need it. The default is 8 MB. A running server keeps the pool it booted with, which
 is why `~quartet` reboots the server if you change `memSize` (read the code just above `~quartet`).
 
 ## 5. Shared libraries and teardown order: a real use-after-unmap crash

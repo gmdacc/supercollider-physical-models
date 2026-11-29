@@ -34,7 +34,8 @@
 // quadratic), so nothing is iterated. Stick-slip hysteresis is not modelled: the string sticks
 // whenever it can.
 //
-// The bowed expression, as physical quantities you can set per instrument or per note:
+// The bowed expression, as physical quantities you can set per instrument or per note (all but bowRate
+// and bowPulse, which are fixed):
 //   speed      bow speed in m/s; its sign is the bow direction (down +, up -)
 //   force      bow force on the string in newtons: "pressure"
 //   pos        where the bow meets the string, as a fraction of its length from the bridge:
@@ -168,6 +169,7 @@
 //               as 0 unless tools/render.scd or tools/solo.scd runs scsynth under its shell (or a film score has
 //               set that up earlier in the IDE session), and plate is the spacing only where modes are sparse
 //               (above that, overlap sets it). The sound is unchanged.
+//   2026-11-29  The bowed-expression list says bowRate and bowPulse are fixed, as the code has them.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.

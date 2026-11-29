@@ -29,8 +29,9 @@ Because the bow and string form a loop that must close **every sample**, the eng
 server with a block size of 1. [os-lens.md](os-lens.md) explains why that matters.
 
 **The body** is a bank of resonant modes (`Klank`): the instrument's signature resonances, then many
-more at the density a wooden plate would have, with mixed signs. Its parameters are rounded from
-typical published measurements of violins, violas, cellos and (for the double bass) Askenfelt 1982.
+more at the density a wooden plate would have, with mixed signs. Its signature modes are the violin's
+rounded from published measurements, the viola's from a maker's figures, the cello's scaled down
+from the violin's, and the double bass's from Askenfelt 1982.
 
 **The room** is one of two, and each piece chooses. The stone cathedral (string quartet no. 1 and the organ
 passacaglia) is a feedback delay network: eight delay lines feeding back into each other through a mixing
@@ -40,8 +41,9 @@ like a room, but it is not a model of one.
 
 **The bowed expression** is set in physical units, per instrument or per note: bow `speed` (m/s),
 `force` (N), contact `pos` (fraction of the string length from the bridge), rosin (`muS`, `muD`,
-`v0`, `grit`), vibrato, and a small 6 Hz pulse on the bow arm, because no human bows perfectly
-steadily. Open a quartet piece and look at its "Try it" section for lines that change them.
+`v0`, `grit`) and vibrato. A small 6 Hz pulse on the bow arm, the same for every string, keeps the
+bow from being perfectly steady, as no human bow is. Open `string-quartet.scd` and look at its
+"Try it" section for lines that change them.
 
 ## The other instruments
 

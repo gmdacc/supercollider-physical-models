@@ -29,7 +29,8 @@
 // "; exit $?" matters: a shell given a single command may simply exec it, replacing itself, and the
 // signal would be lost again. Windows has no signals; a crash there arrives as a large negative number
 // (an NTSTATUS code). Rendering from the IDE with ~render.() does not use this script, so there a crash
-// still reads as 0 and the render says "rendered".
+// still reads as 0 and the render says "rendered" (unless a film score has already wrapped scsynth
+// earlier in that IDE session; see film-scores/README.md).
 //
 // History
 //   2026-11-28  Created for the student repository (Claude, for Greg).
@@ -45,6 +46,7 @@
 //               carries our process id): sclang exiting leaves its child running.
 //   2026-11-28  Only the first finish counts: after a timeout, the stopped render must not print DONE.
 //   2026-11-28  With no arguments it prints only its usage, not "piece not found: nil".
+//   2026-11-29  The note on IDE renders mentions that a film score run earlier may have wrapped scsynth.
 
 (
 var exiting = false, argv = thisProcess.argv, timeout = (if(("SC_RENDER_TIMEOUT".getenv ? "").asFloat > 0) { "SC_RENDER_TIMEOUT".getenv.asFloat } { 1800 });

@@ -1,5 +1,6 @@
 // Mix: the equaliser every piece here shares, one per instrument, like a mixing desk's channel strip
-// (the kit, the steel, the ukulele, the banjos and the chickens have none; the organ, ~mixEQ3 alone).
+// (the kit, the steel, the ukulele, the banjos, the chickens, the coop bell and the night sounds have
+// none; the organ, ~mixEQ3 alone).
 //
 // It works on an instrument's finished sound, after the physical model and before the pan
 // (slendro-bars.scd applies it to each panned pair): it shapes how the instrument sits beside the
@@ -40,6 +41,7 @@
 //               the spectrum").
 //   2026-11-29  Comments checked line by line against the code and corrected where they disagreed
 //               (which instruments have a strip, its order, the biquads a band). The sound is unchanged.
+//   2026-11-29  The list of instruments with no strip names the coop bell and the night sounds too.
 
 (
 ~mixEQ = { |sig|

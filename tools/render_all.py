@@ -11,9 +11,9 @@ Usage, from the repository's top folder:
 For each piece it runs tools/render.scd in sclang (so nothing plays and no sound card is used),
 then reads the WAV back and measures it: length, peak and RMS level, clipped samples, how much of
 it is silence, and whether any sample is NaN or infinite. A piece passes when it rendered and the
-audio is plausible: some sound, no clipping, no NaN, not mostly silence.
+audio is plausible: the expected length, a finished header, some sound, no clipping, no NaN, not mostly silence.
 
-Level checks need numpy. Without it you still get the renders and their lengths:
+Level checks need numpy. Without it you still get the renders, and their lengths and headers are checked:
     uv run --with numpy tools/render_all.py
 On Windows use py instead of python3:  py tools\render_all.py
 

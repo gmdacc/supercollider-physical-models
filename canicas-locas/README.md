@@ -48,12 +48,12 @@ bank itself, about 35 MB).
   variants are four strike points. The pile has no ramp: its four variants are rendered with the same
   settings and differ only in when and how loudly the neighbouring marbles knock, which `scsynth` picks
   at random (`Rand`) on every render.
-- **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`), each 3 seamless loops at 0.15,
-  0.5 and 1.5 m/s.
+- **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`): 15 keys, each with 3 seamless loops at
+  0.15, 0.5 and 1.5 m/s.
 - **15 cues.** The game grades each marble by how close it is to 16 mm across: `grade_tone_1..5`
   play for a miss of 1.0, 0.75, 0.5, 0.25 and 0 mm, rising in pitch. `grade_perfect` (the same D6 as
-  `grade_tone_5`, but pulsed: a copy 6 Hz higher makes it beat) and `grade_perfect_fifth` (the A6 a just fifth
-  above it) are for a perfect marble; when
+  `grade_tone_5`, but beating against a slightly detuned copy) and `grade_perfect_fifth` (the A6 a just fifth
+  above it, beating the same way) are for a perfect marble; when
   the game plays them is up to its design, which is not in this repository. Also `crack_1..4` and `bubble_1..4`.
 - **16 machine sounds**, in the table under [Machines](#machines).
 
@@ -135,7 +135,7 @@ v^1.2, and 0.48 is that times the same 0.4.
 
 You need **SuperCollider 3.14.1** (<https://supercollider.github.io/downloads>; nothing else, no
 quarks or plugins) and **Python 3.9 or newer** with numpy, scipy and soundfile. The simplest way to get
-those is [uv](https://docs.astral.sh/uv/), which fetches them for each run; the lines below use it. uv itself
+those is [uv](https://docs.astral.sh/uv/), which fetches them the first time and reuses them after; the lines below use it. uv itself
 is one install (on macOS with [Homebrew](https://brew.sh), `brew install uv`; otherwise the installer on uv's
 site). If your Python already has the three packages, `python3 tools/finish.py raw out`
 does the same as the uv line. (Installing them with `python3 -m pip install numpy scipy soundfile` fails
@@ -174,7 +174,7 @@ there; `finish.py` levels them.
 
 Run the `.scd` files from a terminal, not the IDE: they quit `sclang` when they finish. Nothing plays
 and no sound card is used. Each script prints `RENDERING` when it starts (after `sclang`'s own start-up lines), prints nothing more while it
-works (under a minute for the marble bank on an Apple M4), then prints `DONE` and exits with status 0, or exits with 1
+works (under a minute for the marble bank on an Apple M4), then prints `DONE` (and `sclang`'s own `cleaning up OSC`) and exits with status 0, or exits with 1
 after printing `SCSYNTH_EXIT n` (a render failed; 139 is a crash), `TIMEOUT` or `ERROR`. The watchdog
 allows 600 s; on a slow computer, set the environment variable `SC_RENDER_TIMEOUT` to more seconds, as
 `SC_RENDER_TIMEOUT=1200 sclang src/marble_bank.scd` in bash, or with `$env:SC_RENDER_TIMEOUT = "1200"` in

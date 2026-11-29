@@ -77,7 +77,7 @@ piece = argv[0] !? { |path| File.realpath(path) };
 wanted = argv[1] !? { |list| list.split($,).reject(_.isEmpty).collect(_.asSymbol) };
 if(piece.isNil or: { wanted.isNil or: { wanted.isEmpty } }) {
     finish.(2, if(argv[0].notNil and: { piece.isNil }) { "piece not found: %".format(argv[0]) } {
-        "usage: sclang tools/solo.scd synths/<piece>.scd part1,part2 [out.wav]" });
+        "usage: sclang tools/solo.scd synths/<piece>.scd 'part1,part2' [out.wav]" });
 } {
     name = piece.basename.splitext[0];
     out = (argv[2] ? (name ++ "-" ++ argv[1].replace(",", "-") ++ ".wav")).standardizePath;

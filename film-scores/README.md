@@ -242,7 +242,7 @@ will not hear.
   time-stamped OSC commands.
 - **SynthDef**: a synth's recipe, a graph of UGens, sent to the server once and then played as many synths.
 - **bus, stem**: a channel that synths write into and the mix reads from (`music_mix.py` calls each one a stem). In the films each kind of sound (atmosphere,
-  music, effects, system tones) has its own stereo bus; the clips have three (drone, weather, machines and chimes).
+  music, effects, system tones) has its own stereo bus; the clips have three: the drone, the weather, and the machines with the chimes.
 
 ## Credits and licence
 

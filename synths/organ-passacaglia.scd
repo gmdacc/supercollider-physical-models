@@ -67,6 +67,8 @@
 //               master 0.41 (the loudest performances peak near -6 dBFS).
 //   2026-11-05  Wooden claps among the people (Greg: "wooden-claps might be interesting to add.", "hard
 //               wooden plates or sticks banging and flipping into each other.").
+//   2026-11-28  A note for the student repository: master is 0.3 in the piece below, not the 0.41 of the
+//               2026-11-05 entry above; the final renders peak at -6.8 and -6.2 dBFS (VERIFY.md).
 
 (
 // The passacaglia's file, beside this one. Only its ( ... ) block is

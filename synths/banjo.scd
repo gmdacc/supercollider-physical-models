@@ -4,7 +4,7 @@
 // The acoustics are Woodhouse, Politzer and Mansour, "Acoustics of the banjo", Acta Acustica 5 (2021). A banjo is a steel string on a bridge standing on a drum head:
 //   The head    a membrane, not a plate: its modes crowd together as frequency rises, about 50 Hz apart at 1 kHz and 10 Hz at 5 kHz, where a guitar top's stay about 60 Hz.
 //               A bare banjo head weighs 18 g against a guitar top's 200 g. Its material damping is very low, and its Q rises with frequency.
-//   Formants    the bridge's mass (1.5 g) and stiffness shape those modes: a broad peak around 500-800 Hz, a second hill by 3 kHz and a third around 3.5 kHz. This is the twang.
+//   Formants    the bridge's mass (1.5 g) and stiffness shape those modes: a broad peak around 500-800 Hz, a dip near 2.4 kHz and a second peak around 3.5 kHz. This is the twang.
 //   The bark    the head's admittance is far higher than a guitar's, so the string gives up its energy fast, and far more of it becomes sound: loud and short.
 //   The pluck   metal picks near the bridge. The string starts as a triangle peaked close to one end, which is the shape loaded into the delay line (VarSaw), so pluck
 //               position is modelled, with its comb of missing harmonics.
@@ -16,6 +16,7 @@
 //
 // History
 //   2026-11-07  Created.
+//   2026-11-28  The Formants comment describes the table below (a dip near 2.4 kHz, a peak around 3.5 kHz).
 
 (
 var modes = {

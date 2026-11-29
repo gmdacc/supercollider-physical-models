@@ -7,13 +7,14 @@
 //   Quiet      bars 42-48                 she coos, and the steel comes to her note
 //   Together   bars 49-65                 the two of them to the end, and the last chord rings
 //
-// The night is modelled here and used by no other piece: surf (pink noise whose brightness rises and falls with a wave), crickets (a tone of about 4.6 kHz in
+// The night is modelled here, and A Life in the Coop uses it too (coop-life.scd runs this file's setup block): surf (pink noise whose brightness rises and falls with a wave), crickets (a tone of about 4.6 kHz in
 // bursts of pulses) and the coqui, the small frog heard in Hawaii, named for its two notes, a low "ko" and a high "kee". All of their numbers are assumed.
 //
 // A load draws new hops, as the parent does, so a hop can leave a breath at the end of a phrase.
 //
 // History
 //   2026-11-07  Created.
+//   2026-11-28  The night's comment says coop-life.scd uses it too.
 
 (
 var source = [thisProcess.nowExecutingPath !? { |p| p.dirname }, nil]

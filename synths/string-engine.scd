@@ -159,7 +159,7 @@
 //   2026-11-28  The header: the feedback delay network is the cathedral only (the hall is FreeVerb2), and
 //               more pieces than the three quartets load this file. Comments: plate is the average spacing of
 //               the drawn modes, and the cathedral's Sabine volume is not ~sqNave's.
-//   2026-11-28  The headroom comment no longer claims a -6 dBFS peak: the final renders peak at -4 to -12 dBFS.
+//   2026-11-28  The headroom comments no longer claim a -6 dBFS peak, which the final renders do not show.
 
 (
 // The mixing desk's equaliser (mix.scd), beside this file.
@@ -836,7 +836,7 @@ if(banjoFile.isNil) { "banjo.scd not found beside string-engine.scd".error } { b
 //   title, file      its name, and the file name for renders
 //   bpm, ritard      the tempo; ritard: (beats: 7.5, to: 40) slows the last beats, or nil
 //   room             \cathedral or \hall
-//   master           the output gain, set so the loudest performance peaks near -6 dBFS (~sqMaster if not)
+//   master           the output gain, chosen to leave several dB of headroom (~sqMaster if not)
 //   verbCut          Hz: the room hears only what is above this (~sqVerbCut if not)
 //   roomSet          the room's own settings, e.g. (wet: 1.4, rt60Low: 10) for the cathedral
 //   masterEQ         the master's equaliser (mix.scd): (eq3: (eqLowGain: -2), cuts: [[Hz, dB, Q], ...])

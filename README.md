@@ -130,7 +130,7 @@ conventions but were not run; if something fails there, the error message is wor
    ```
 
    Or with any Python 3.9 or newer (on Windows type `py` instead of `python3`). The `python3` that comes with
-   Xcode's Command Line Tools on macOS has no numpy, so with it the tool checks lengths only:
+   Xcode's Command Line Tools on macOS has no numpy, so with it the tool skips the level checks:
 
    ```bash
    python3 tools/render_all.py --jobs 2

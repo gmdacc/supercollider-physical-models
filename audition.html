@@ -194,7 +194,7 @@ footer { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1re
 </section>
 </main>
 <footer>
-  <p>Made for the student repository of Professor MacDonald's Fall 2026 sound projects. Each card's facts and code come from the <code>.scd</code> files; where the code's comments say a number is assumed rather than measured, the card says so too. To make a solo of your own, from the repository's top folder: <code>sclang tools/solo.scd synths/string-quartet.scd 'vn1,va' out.wav</code> (quote the list of parts: PowerShell would split it at the comma) (on macOS <code>sclang</code> is in <code>/Applications/SuperCollider.app/Contents/MacOS/</code>).</p>
+  <p>Made for the student repository of Professor MacDonald's Fall 2026 sound projects. Each card's facts and code come from the <code>.scd</code> files; where the code's comments say a number is assumed rather than measured, the card says so too. To make a solo of your own, from the repository's top folder: <code>sclang tools/solo.scd synths/string-quartet.scd 'vn1,va' out.wav</code> (quote the list of parts, since PowerShell would split it at the comma; on macOS <code>sclang</code> is in <code>/Applications/SuperCollider.app/Contents/MacOS/</code>).</p>
 </footer>
 </div>
 <script>
@@ -589,7 +589,7 @@ const INSTRUMENTS = [
    "parts": "bass",
    "start": 0.0,
    "length": 20,
-   "extra": "",
+   "extra": "Plucked here (pizzicato), as the piece opens; the bow comes in at about 24 s, on the four open strings, in the full-length render.",
    "cmd": "sclang tools/solo.scd synths/double-bass.scd bass double-bass.wav"
   },
   "defs": [
@@ -918,7 +918,7 @@ const INSTRUMENTS = [
   "tryThis": {
    "file": "synths/organ-passacaglia.scd",
    "href": "synths/organ-passacaglia.scd",
-   "line": 147,
+   "line": 149,
    "text": "~ambience.();                                    // the cathedral's people on (off by default), or off again",
    "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, coughs, sniffs) on, or off again. They are off by default."
   },
@@ -941,7 +941,7 @@ const INSTRUMENTS = [
    "parts": "steel",
    "start": 0.0,
    "length": 24,
-   "extra": "The steel sings her tune. This piece draws new random hops each time it loads, so a new render will differ a little.",
+   "extra": "The steel alone. This piece draws new random hops each time it loads, so a new render will differ a little.",
    "cmd": "sclang tools/solo.scd synths/coop-moonlight.scd steel pedal-steel.wav"
   },
   "defs": [
@@ -1259,14 +1259,14 @@ const INSTRUMENTS = [
    ],
    [
     "formant table (shape in the modes block, not the pick's shape shown below)",
-    "formants [Hz, dB]: a broad peak around 500-800 Hz, hills by 3 kHz and around 3.5 kHz: the twang"
+    "formants [Hz, dB]: a broad peak around 500-800 Hz, a dip near 2.4 kHz and a second peak around 3.5 kHz: the twang"
    ]
   ],
   "code": {
    "file": "synths/banjo.scd",
    "href": "synths/banjo.scd",
-   "start": 39,
-   "end": 49,
+   "start": 40,
+   "end": 50,
    "text": "    SynthDef(\\sqBanjo, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.3), vel = \\vel.ir(0.7), f = \\freq.ir(294), near = \\near.ir(0.11);\n        var ring = \\ring.ir(1) * (0.22 + (46 / f));                                            // the head takes the energy fast, the high strings soonest\n        var shape = VarSaw.ar(f, 0, near) * vel;                                               // the string at the moment the pick lets go\n        var string = Pluck.ar(shape, Impulse.ar(0), 0.05, 1 / f, ring, 0.05);\n        var click = BPF.ar(EnvGen.ar(Env.perc(0.0002, 0.0015)) * WhiteNoise.ar, 3400, 0.7) * vel * 0.35;   // the metal pick\n        var force = (string - Delay1.ar(string)) * 5;                                          // the head feels the string's slope at the bridge, not its place\n        var head = Klank.ar(`[modes.collect(_[0]), modes.collect(_[2]), modes.collect(_[1])], force + click);\n        Line.kr(0, 0, ring + 0.5, doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(HPF.ar(LeakDC.ar(head), 150) * level, pan));\n    })",
    "caption": "The true banjo."
   },
@@ -1650,7 +1650,7 @@ const INSTRUMENTS = [
    ],
    [
     "nModes = 48",
-    "the lowest 12 modes kept as they are, then one per step in log frequency up to 18 kHz"
+    "where a plate has more (steel and glass; wood has 38, all kept): the lowest 12 as they are, then one per step in log frequency up to 18 kHz"
    ]
   ],
   "code": {
@@ -1709,7 +1709,7 @@ const INSTRUMENTS = [
   "ugens": [
    [
     "EnvGen (Env.perc) x BrownNoise",
-    "the strike: an 8 ms burst of noise"
+    "the strike: a burst of noise under 10 ms long"
    ],
    [
     "Klank",
@@ -2185,7 +2185,7 @@ const INSTRUMENTS = [
    "parts": "hen, hen2, rooster, rival, lastWord, coos, feathers",
    "start": 0.0,
    "length": 20,
-   "extra": "The hens, the two roosters, the coos and the feathers.",
+   "extra": "The hens, the old rooster, the coos and the feathers; the rival rooster comes later, in the full-length render.",
    "cmd": "sclang tools/solo.scd synths/country-waltz.scd 'hen,hen2,rooster,rival,lastWord,coos,feathers' chickens.wav"
   },
   "defs": [
@@ -2362,8 +2362,8 @@ const INSTRUMENTS = [
   "code": {
    "file": "synths/coop-moonlight.scd",
    "href": "synths/coop-moonlight.scd",
-   "start": 68,
-   "end": 78,
+   "start": 69,
+   "end": 79,
    "text": "    SynthDef(\\sqCricket, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.02), vel = \\vel.ir(0.7), f = \\freq.ir(4600);\n        var env = EnvGen.kr(Env.linen(0.005, 0.11, 0.02), doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(SinOsc.ar(f) * LFPulse.kr(34, 0, 0.5).lag(0.002) * env * vel * level, pan));\n    }),\n    SynthDef(\\sqCoqui, {\n        var out = \\out.ir(0), pan = \\pan.ir(0), level = \\level.ir(0.02), vel = \\vel.ir(0.7);\n        var pitch = EnvGen.kr(Env([1150, 1150, 2150, 2050], [0.1, 0.02, 0.2]));\n        var env = EnvGen.kr(Env([0, 1, 0.3, 1, 0], [0.01, 0.1, 0.03, 0.2], -2), doneAction: Done.freeSelf);\n        Out.ar(out, Pan2.ar(SinOsc.ar(pitch) * env * vel * level, pan));\n    })",
    "caption": "A cricket and a coquí (coop-moonlight.scd)."
   },
@@ -2453,7 +2453,7 @@ const INSTRUMENTS = [
    ],
    [
     "size",
-    "scales every delay"
+    "scales the eight lines and the early reflections"
    ],
    [
     "lowCut: 180",

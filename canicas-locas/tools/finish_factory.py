@@ -3,17 +3,45 @@
 python3 tools/finish_factory.py raw_factory out
 
 Run it after tools/finish.py, which writes out/bank.json; this adds the machines to it.
-Needs Python 3.9 or newer with numpy, scipy and soundfile (python3 -m pip install numpy scipy soundfile),
-or, with uv: uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
+Run it from the canicas-locas folder; on Windows type py for python3. It needs Python 3.9 or newer
+with numpy, scipy and soundfile. With uv, which fetches them for this run, nothing else needs installing:
+uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
+Exit status: 0 done; 1 out/bank.json or a machine render is missing (it says which step to run first);
+2 a setup problem (the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
 History
   2026-11-24  Created for Canicas Locas.
   2026-11-28  Requirements note added for the student repository (Claude, for Greg); the code is unchanged.
+  2026-11-28  After a review: it checks the Python version and its imports before anything else, and
+              prints the uv line and exits 2 if one is missing; it prints its usage and exits 2 without
+              two arguments; and before it writes anything it checks that bank.json and all 16 machine
+              renders are there, and says which step to run first if not (exit 1). The levelling is unchanged.
 """
-import sys, os, json, numpy as np, soundfile as sf
-from scipy.signal import resample_poly
+import sys, os, json
+
+UV = "uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out"
+if sys.version_info < (3, 9):
+    print("finish_factory.py needs Python 3.9 or newer. With uv, from the canicas-locas folder:")
+    print("    " + UV.replace("uv run ", "uv run --python 3.12 ", 1))
+    sys.exit(2)
+try:
+    import numpy as np
+    import soundfile as sf
+    from scipy.signal import resample_poly
+except (ImportError, OSError) as error:
+    print(f"finish_factory.py needs numpy, scipy and soundfile, and could not load them ({error}).")
+    print("With uv, which fetches them for this run, from the canicas-locas folder:")
+    print("    " + UV)
+    sys.exit(2)
+if len(sys.argv) != 3:
+    print("usage: python3 tools/finish_factory.py raw_factory out   (from the canicas-locas folder; on Windows, py for python3)")
+    sys.exit(2)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
+if not os.path.isfile(os.path.join(OUT, "bank.json")):
+    print(f"{os.path.join(OUT, 'bank.json')} is missing. This adds the machines to the bank that tools/finish.py")
+    print("writes, so run that first:  python3 tools/finish.py raw out")
+    sys.exit(1)
 SR_IN, SR_OUT = 192000, 48000
 # (name, kind, target dB, loop head s, loop body s, crossfade s). Loops by RMS, one-shots by peak.
 # Assumed mix: the furnace sits under the marble hits, the rollers under the furnace.
@@ -38,6 +66,11 @@ def loop(x, head, body, xf):
     out[:k] = seg[:k] * np.sin(t) + seg[n - k:] * np.cos(t)
     y = resample_poly(np.tile(out, 3), 1, SR_IN // SR_OUT)
     return y[len(y) // 3: 2 * len(y) // 3]
+
+missing = [p[0] for p in PLAN if not os.path.isfile(os.path.join(RAW, p[0] + ".wav"))]
+if missing:
+    print(f"{len(missing)} machine renders missing from {RAW} ({', '.join(missing)}): render them first with  sclang src/factory_bank.scd")
+    sys.exit(1)
 
 machine = {}
 for name, kind, target, head, body, xf in PLAN:

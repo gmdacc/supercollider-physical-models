@@ -8,9 +8,10 @@ pictures and the voices are not (see [What is not here, and why](#what-is-not-he
 
 ## Listen first
 
-Each MP3 is a whole score mixed to stereo: music, atmosphere, sound effects and the smart home's
-little system tones, without the dialogue. The scores were written around spoken lines, so you will
-hear some quiet stretches where someone was talking.
+Each MP3 is a whole score mixed to stereo, without the dialogue: for the two films, music, atmosphere,
+sound effects and the smart home's little system tones; for the clips, the drone, the weather, and the
+machines and chimes. The two films' scores were written around spoken lines, so you will hear some quiet
+stretches where someone was talking.
 
 | Film | Listen | Source | What it is |
 |---|---|---|---|
@@ -35,14 +36,20 @@ The two films share six SynthDefs, written at the top of
 | `ugSoftNoise` | effects | A short burst of filtered noise. Its length and cutoff make it cloth, a footstep, cardboard or a camera click. |
 | `ugTone` | system tones | The smart home's notifications: a pure sine glide with a quiet octave above. |
 
-The bells and plucks use five notes 240 cents apart, which divide the octave into five equal steps, a
-scale close to the Javanese slendro of [slendro-bars.scd](../synths/slendro-bars.scd). The bells start on D4,
-293.66 Hz.
+The bell motifs use five notes 240 cents apart, which divide the octave into five equal steps, a
+scale close to the Javanese slendro of [slendro-bars.scd](../synths/slendro-bars.scd). It starts on D4,
+293.66 Hz, and some motif notes drop an octave. A few bells step outside it: episode two opens on D4, A4,
+D5 and F4 (its D5, 586.33 Hz, is about 3 cents flat), and both films end on D4 followed by a bell 3 %
+sharp of it, about half a semitone. The plucks use notes of their own: D2 (73.4 Hz), the scale's root two
+octaves down, with its just fifth (A2, about 110 Hz) and its just major third (F♯2, about 91.7 Hz), and in
+two scenes of episode two the octave D3 (146.8 Hz) as well.
 
 The clips have their own four synths in [atmospheres.scd](horror-and-comedy-clips/atmospheres.scd):
 `p3Drone` (sines and low-passed sawtooths with a slow swell), `p3Weather` (wind from pink noise swept by a slow
 random filter, rain hiss, and raindrops from random impulses), `p3Scan` (a falling, wobbling tone and a noise
-sweep that pans across the picture, through a small reverb), and `p3Chime`, the same struck bar as `ugBell`.
+sweep that pans across the picture, through a small reverb), and `p3Chime`, the same struck bar as `ugBell`
+with three small differences: each mode's two sines are 0.08 % apart instead of 0.1 %, it is high-passed at
+160 Hz instead of 120 Hz, and its last 0.25 s fades out instead of the last 0.2 s.
 
 ### The buses
 
@@ -63,8 +70,9 @@ There is no tempo and no bar line. Every event is placed in seconds against the 
 frames per second.
 
 - **The Unplanned Upgrade** is 1474 frames, 61.4 seconds. After a 14-second opening (the city, then the baby),
-  each scene is one 121-frame (5.04 s) animation, so the score computes the scene starts as `(337 + 121 * i) / 24` and places a
-  bell-and-pluck phrase in each.
+  each scene is one 121-frame (5.04 s) animation, so the score computes the scene starts as `(337 + 121 * i) / 24`.
+  It places a bell-and-pluck phrase in each of the first seven scenes; the last two get a quiet bedtime
+  cadence of bells and the closing bells.
 - **Baby Has Admin Rights** is 4634 frames, 3:13. Its timing source is the edit:
   [scene-timing.json](baby-has-admin-rights/scene-timing.json) gives each of the 30 scenes' start and length,
   and each scene was cut long enough for its line of dialogue. [make_score.py](baby-has-admin-rights/make_score.py)
@@ -79,47 +87,80 @@ Each script builds a `Score`, a list of time-stamped OSC commands, and calls `re
 commands to a binary score file and runs `scsynth -N` as a child process, which computes the audio as fast
 as the CPU allows (about a second per film on a recent Mac), writes the WAV and exits. When scsynth exits,
 `recordNRT` calls the script's action with scsynth's exit status, and the script exits with 0 if that status
-was 0 and 1 if not. There is a catch: sclang passes on only an ordinary exit status, so a scsynth killed by a
-signal (a segmentation fault, say) still reads as 0 here. [../docs/os-lens.md](../docs/os-lens.md) explains
-that, and why the score file's name contains the process id; [../tools/render.scd](../tools/render.scd) shows
-the one-line shell wrapper that turns a crash into status 139. Run under that wrapper, all four renders
-here exited 0.
+was 0 and 1 if not. sclang passes on only an ordinary exit status, and a process killed by a signal (a
+segmentation fault, say) has none, so on macOS and Linux each script runs scsynth under a one-line shell,
+`sh -c '"$0" "$@"; exit $?'`, which turns death by signal n into status 128 + n: a crash reads as 139, not 0.
+[../docs/os-lens.md](../docs/os-lens.md) explains that, and why the score file's name contains the process
+id. Run this way, all four renders here exit 0.
+
+Each script also sends every exit through one function that keeps only the first exit status, because
+sclang's `exit` does not stop the code after it, and a later exit would replace an earlier one. Its work runs
+inside a `try`, and so does the action that runs when scsynth exits, so an error (a folder it cannot write,
+say) prints `ERROR` and exits 1 at once. A watchdog ends anything else: after 900 s it prints `TIMEOUT` and
+exits 1.
 
 Every noise source follows a `RandSeed` in its synth, and every synth that uses noise has a `\seed` argument, so
-a render repeats sample for sample. On SuperCollider 3.14.1, the renders made for this repository match the
-films' original renders exactly.
+a render repeats sample for sample. The WAV files themselves still differ by a few bytes from one render to
+the next, because the float WAV holds a `PEAK` chunk with the time it was written: compare the samples, not
+the files' hashes. On SuperCollider 3.14.1, the renders made for this repository match the films' original
+renders sample for sample.
 
 ## Render it yourself
 
-You need SuperCollider 3.14.1, as for the rest of the repository (see the [main README](../README.md)),
-Python 3.9 or newer with numpy, and [ffmpeg](https://ffmpeg.org) with its MP3 encoder (libmp3lame, included
-in the usual builds; on macOS, `brew install ffmpeg`). On macOS `sclang` is at
-`/Applications/SuperCollider.app/Contents/MacOS/sclang`.
+You need:
+
+- **SuperCollider 3.14.1**, as for the rest of the repository (see the [main README](../README.md)). On macOS
+  `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`; on Windows it is
+  `C:\Program Files\SuperCollider-3.14.1\sclang.exe`.
+- **Python 3.9 or newer with numpy**, for `music_mix.py`. The simplest way is
+  [uv](https://docs.astral.sh/uv/), which fetches numpy for each run, so nothing else needs installing:
+  `uv run --with numpy python music_mix.py the-unplanned-upgrade`. If your Python already has numpy,
+  `python3 music_mix.py the-unplanned-upgrade` does the same; on Windows type `py` for `python3`. (Installing
+  numpy with `python3 -m pip install numpy` fails on Homebrew's and Debian's Python with
+  "externally-managed-environment", which is why uv comes first here.) `make_score.py` needs nothing beyond
+  Python itself.
+- **[ffmpeg](https://ffmpeg.org)** with its MP3 encoder (libmp3lame, included in the usual builds): on macOS
+  `brew install ffmpeg`; on Windows `winget install ffmpeg` (not tested); on Linux your distribution's
+  package, for example `sudo apt install ffmpeg` on Debian or Ubuntu.
+
+In a terminal, from the repository's top folder:
 
 ```bash
 cd film-scores/the-unplanned-upgrade
-sclang score.scd                        # writes audio/the-unplanned-upgrade-eight-channel.wav
-cd ..
-python3 music_mix.py the-unplanned-upgrade
-
-cd baby-has-admin-rights
-python3 make_score.py                   # optional: rewrites score.scd from the generator
 sclang score.scd
 cd ..
-python3 music_mix.py baby-has-admin-rights
+uv run --with numpy python music_mix.py the-unplanned-upgrade
+
+cd baby-has-admin-rights
+python3 make_score.py
+sclang score.scd
+cd ..
+uv run --with numpy python music_mix.py baby-has-admin-rights
 
 cd horror-and-comedy-clips
-sclang atmospheres.scd                  # renders the horror cut, then the comedy cut
+sclang atmospheres.scd
 cd ..
-python3 music_mix.py horror-clips
-python3 music_mix.py comedy-clip
+uv run --with numpy python music_mix.py horror-clips
+uv run --with numpy python music_mix.py comedy-clip
 ```
 
-Nothing plays and no sound card is used. Each `sclang` run prints `DONE` and exits by itself: status 0 when
-scsynth reported success, 1 when it exited with an error (see [Rendering offline](#rendering-offline) for the
-one kind of failure it cannot see). You can also open a score in the IDE and run its `( ... )` block: it
-should render the same way and leave the interpreter running, though only the terminal route was tested.
-These scripts were tested on macOS only; on Windows, use the `sclang.exe` path from the main README.
+The first `sclang` writes `audio/the-unplanned-upgrade-eight-channel.wav`. `python3 make_score.py` is
+optional: it rewrites `score.scd` from the generator, so you need it only after you edit `make_score.py`.
+`atmospheres.scd` renders the horror cut, then the comedy cut. In PowerShell on Windows the same lines work
+with `py` for `python3` and the full path to sclang, for example
+`& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" score.scd` (not tested).
+
+Nothing plays and no sound card is used. Each `sclang` run prints `RENDERING` when it starts and `DONE` when
+it is finished, and exits by itself: status 0 when scsynth reported success, 1 when it did not (it prints
+`SCSYNTH_EXIT n`; 139 is a crash), when the script stopped on an error (`ERROR`), or when the watchdog ran
+out (`TIMEOUT`). The watchdog allows 900 s, far more than these renders need; on a slow computer, set the
+environment variable `SC_RENDER_TIMEOUT` to more seconds, as `SC_RENDER_TIMEOUT=1800 sclang score.scd` in
+bash, or with `$env:SC_RENDER_TIMEOUT = "1800"` in PowerShell before you run sclang. If sclang shows only the
+Welcome banner and nothing else, the file did not parse: press Ctrl-C and look for the syntax error.
+
+You can also open a score in the IDE and run its `( ... )` block: it should render the same way and leave
+the interpreter running (there is no watchdog there), though only the terminal route was tested. These
+scripts were tested on macOS only.
 
 Everything a render makes goes into an `audio/` folder beside the script, which git ignores: the WAV (16 MB
 for a clip, 94 MB for The Unplanned Upgrade, 297 MB for episode two), the score file `<name>_<process id>_<n>.osc`,
@@ -127,14 +168,16 @@ and the music mix. Delete `audio/` when you are done.
 
 ### How music_mix.py makes the stereo mix
 
-[music_mix.py](music_mix.py) does what the films' own mixer did to the score, minus the dialogue:
+[music_mix.py](music_mix.py) does what the films' own mixer (their `mix_audio.py`, not included in this
+repository) did to the score, minus the dialogue:
 
 1. It cuts the render to the picture's exact length. A render runs a few samples long, because scsynth works
    in blocks of 64 samples.
 2. It sets each bus's level. In the films, each bus aims at a target: the RMS level of its sounding samples
    goes to, for example, -32 dBFS for the music, unless that would put its peak above a ceiling (-16 dBFS for
    the music), and then the peak decides. The clips use fixed gains instead.
-3. For the two films, it fades the first and last few milliseconds, so the file starts and ends without a click.
+3. For the two films, it fades in over the first 5 ms, and out over the last 20 ms (The Unplanned Upgrade)
+   or 50 ms (episode two), so the file starts and ends without a click.
 4. It adds the buses, and sets one gain for the whole mix so that it measures -18 LUFS (a standard loudness
    measure, computed by ffmpeg), or stops at a true peak of -1.5 dBTP if that comes first.
 5. It writes a float WAV and encodes it as an MP3 with
@@ -143,7 +186,7 @@ and the music mix. Delete `audio/` when you are done.
 In the films, every bus also dipped by about half whenever someone spoke ("ducking"). There is nothing to
 duck under here, so the music-only mix leaves that out.
 
-To hear one bus alone, name it: `python3 music_mix.py the-unplanned-upgrade --stems music` writes
+To hear one bus alone, name it: `uv run --with numpy python music_mix.py the-unplanned-upgrade --stems music` writes
 `the-unplanned-upgrade-only-music.mp3`. The stems are `atmosphere`, `music`, `effects` and `system-tones` for
 the films, and `drone`, `weather` and `machines-and-chimes` for the clips.
 

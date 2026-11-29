@@ -69,8 +69,9 @@ Each score was rendered from the repository with plain `sclang <score>.scd` in i
 | `horror-and-comedy-clips/atmospheres.scd`, horror | 6 | 0:15 | 0 | identical samples |
 | `horror-and-comedy-clips/atmospheres.scd`, comedy | 6 | 0:14 | 0 | identical samples |
 
-The scores are seeded (`RandSeed` in every noise synth), so a render repeats exactly. These scripts check `scsynth`'s
-exit status but do not use the signal-reporting shell; their README says what that means.
+The scores are seeded (`RandSeed` in every noise synth), so a render repeats sample for sample. Like the marble scripts,
+these run `scsynth` under the signal-reporting shell, so a crash reads as 139; a fake `scsynth` that kills itself with
+SIGSEGV was used to check it, and a forced error exits 1 at once instead of waiting for the watchdog.
 
 ## Marble sound bank (`canicas-locas/`)
 
@@ -84,8 +85,8 @@ the bank's original demo; no script for it survives, so it cannot be rebuilt exa
 
 ## The audition's solo clips (`renders/instruments/`)
 
-Each clip was rendered with `tools/solo.scd` (only the named parts, in the piece's own room; every `scsynth` exited 0),
-cut to 20-25 s starting just before the instrument first sounds, faded out over 1.5 s, and raised to about -20 dBFS
+The first fifteen clips were rendered with `tools/solo.scd` (only the named parts, in the piece's own room; every `scsynth` exited 0); the last four are cut from the pieces' own renders. Each was then
+cut to 20-25 s starting just before the instrument first sounds (the organ at 65 s, where its Great division enters), faded out over 1.5 s, and raised to about -20 dBFS
 RMS for listening, so loudness is not comparable from clip to clip. Every code excerpt on [audition.html](audition.html)
 was checked, by a script, to match its file and lines exactly.
 
@@ -106,12 +107,16 @@ was checked, by a script, to match its file and lines exactly.
 | `coop-bell` | `coop-life` | bells |
 | `chickens` | `country-waltz` | hen, hen2, rooster, rival, lastWord, coos, feathers |
 | `night-sounds` | `coop-life` | surf, coqui, crickets |
+| `bells` | `bells` | the start of the demo (rendered whole with `~renderBells`) |
+| `struck-bars` | `bells-melody` | the start of the piece (rendered whole) |
+| `gamelan` | `slendro-bars` | the start of the piece (rendered whole) |
+| `wind-chime` | `wind-chime` | a breeze (rendered whole with `~renderWind`, seeded) |
 
 ## Job order and batch time
 
-`render_all.py --order` was measured with the four runs described in [docs/os-lens.md](docs/os-lens.md), section 7.
-On the cooled machine the whole batch took 215 s longest-first and 221 s alphabetically; on a machine already hot
-from earlier renders it took 312 to 362 s.
+`render_all.py --order` was measured in four runs, described in [docs/os-lens.md](docs/os-lens.md), section 7, with every
+job's time in [docs/data/spool-runs.csv](docs/data/spool-runs.csv). On a cooled machine the whole batch took 215 s
+longest-first and 221 s alphabetically; on a machine already hot from earlier renders it took 312 to 362 s.
 
 ## Not verified
 
@@ -127,7 +132,7 @@ from earlier renders it took 312 to 362 s.
 - A temp-file race between sclang processes truncated or crashed most renders when four ran at once, in a run before
   the fix ([docs/os-lens.md](docs/os-lens.md), section 6).
 - SuperCollider 3.14.1's shutdown crash, for real, in the marble bank (section 5, and `canicas-locas/`).
-- Three independent reviews of this repository, each by a reviewer reading it cold, found among other things that the
+- Rounds of independent review, each by reviewers reading the repository cold, found among other things that the
   tools could not see a crashed `scsynth` (fixed with the shell above) and that `render.scd` would render over a non-WAV
   output path, because sclang's `exit` does not stop the code that follows it (fixed). Every finding was fixed or
   answered before publication.

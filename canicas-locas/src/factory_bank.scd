@@ -42,6 +42,8 @@
 //               the score's last 64-sample block (0.33 ms).
 //   2026-11-28  scsynth runs under a one-line shell on macOS and Linux, so a crash reads as 139, not 0:
 //               remove the /g_freeAll and 3.14.1 shows the crash (docs/os-lens.md, section 5).
+//   2026-11-28  It prints RENDERING before the first render, so a file that does not parse (which prints
+//               nothing at all) can be told from a render at work.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, renderOne;
@@ -70,6 +72,7 @@ try {
 if(here.isNil) { Error("save factory_bank.scd and run it from a terminal: sclang src/factory_bank.scd").throw };
 rawDir = File.realpath(here.dirname +/+ "..") +/+ "raw_factory";
 File.mkdir(rawDir);
+"RENDERING the factory machines into % (nothing more is printed until DONE)".format(rawDir).postln;
 
 SynthDef(\fxFurnace, { |flow = 1, dur = 22|
     var roar, hiss, blower, hum, rumble, flick;

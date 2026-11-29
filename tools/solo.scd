@@ -26,7 +26,7 @@
 //
 // Exit status: 0 rendered and scsynth exited cleanly; 1 failed, including a render whose scsynth exited with
 // an error (it prints SCSYNTH_EXIT n; 139 is a segmentation fault); 2 bad usage, an output that is not a .wav,
-// or an unknown part.
+// an unknown part, or a piece that does not use the string engine (solo works only on engine pieces).
 //
 // Every check is an if/else with the rest of the work inside its else branch. In sclang 3.14.1, n.exit does not
 // stop the script: it sets the exit status and stops the event loop, and the lines after it still run. So

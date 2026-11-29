@@ -1,7 +1,7 @@
 # Canicas Locas: a marble sound bank
 
 Every sound a marble makes in *Canicas Locas* ("crazy marbles"), a game in development about a
-marble factory: three kinds of marble hitting and rolling on six surfaces, a few designed cues, and
+marble factory: three kinds of marble hitting six surfaces and rolling on five of them, a few designed cues, and
 the factory's machines. None of it is recorded. Each sound is computed from contact and vibration
 physics in SuperCollider, offline, one file at a time, then levelled and looped in Python for the
 game. The game plays the finished WAV files; it never runs SuperCollider.
@@ -35,7 +35,7 @@ did that was not kept, so it is not here, and a fresh render will not match the 
 | `listen_demo.mp3` | The demo above. |
 
 Building it makes three more folders, which are not kept in the repository: `raw/` (the marble
-renders, 192 kHz float, about 370 MB), `raw_factory/` (the machines, about 85 MB) and `out/` (the
+renders, 276 files of 192 kHz float, about 282 MB), `raw_factory/` (the machines, about 84 MB) and `out/` (the
 bank itself, about 35 MB).
 
 ## The bank
@@ -44,8 +44,10 @@ bank itself, about 35 MB).
 
 - **216 impacts**, keys `<marble>_<surface>_impact`. Marbles: `glass`, `steel`, `plastic` (acrylic).
   Surfaces: `glass`, `steel`, `wood`, `rubber`, `felt`, and `pile`, a marble landing in a bin of
-  glass marbles. Each key has 3 speed layers (0.3, 1 and 3 m/s) of 4 variants, one for each of 4
-  strike points on the ramp.
+  glass marbles. Each key has 3 speed layers (0.3, 1 and 3 m/s) of 4 variants. On a ramp the four
+  variants are four strike points. The pile has no ramp: its four variants are rendered with the same
+  settings and differ only in when and how loudly the neighbouring marbles knock, which `scsynth` picks
+  at random (`Rand`) on every render.
 - **45 rolling loops**, keys `<marble>_<surface>_roll` (no `pile`), each 3 seamless loops at 0.15,
   0.5 and 1.5 m/s.
 - **15 cues.** The game grades each marble by how close it is to 16 mm across: `grade_tone_1..5`
@@ -71,15 +73,18 @@ Real, from textbook contact and plate theory:
   by the material's internal loss. Steel and glass ring for a second, wood knocks, and rubber and
   felt linings kill the ring.
 - **Strike point.** Where the marble lands decides which modes it excites. That is what makes the
-  four variants in each layer differ.
+  four variants in each layer differ, on every surface but the pile.
 - **Rolling.** Roughness under the contact drives the same modes, and the sound swells once per turn
   of a marble that is not quite round: 20 Hz at 1 m/s for a 16 mm marble (`v / (pi d)`).
 
 Assumed, not measured: the ramp's size and thickness; the loss factors; the contact stiffness of
 wood across the grain, of rubber and of felt; rubber and felt as linings over steel and wood; the
 radiation curve; the click's level; the roughness; the pile's level. A plate has hundreds of modes,
-and the model keeps 48: the lowest 12 exactly, then one per step in frequency up to 18 kHz, each
-standing in for its neighbours.
+and the model keeps at most 48. It keeps the lowest 12 exactly, then splits the range above them, up
+to 18 kHz, into 36 bands of equal width in log frequency. From each band that holds any modes it picks
+one (from `sclang`'s seeded generator) to stand in for the rest, its level raised by the square root
+of how many it stands for, at most 3 times. A band with no mode gives nothing, and silent modes fill
+the 48 places that are left.
 
 Designed, not physics: the grade tones (a glass shell's partials, tuned in just intonation on D,
 with a 6 Hz beat on the perfect chime), the crack and the bubble, the level compression below, and
@@ -105,25 +110,35 @@ factory is; the blower's blade-pass tone; the shear blades as free-free steel ba
 ## Levels
 
 The physics spans about 90 dB between steel on glass and a marble on felt, more than a game can
-use. `finish.py` keeps 40 % of each dB gap between pairs and between speed layers, puts the loudest
-hit at -3 dBFS, and lifts any pair whose 1 m/s hit would peak under -32 dBFS (felt, rubber, pile)
-to that floor. Rolling sits 24 dB under the matching impact. In the game, volume between layers
-follows v^0.48: Hertz gives v^1.2, times the 0.4.
+use. `finish.py` keeps 40 % of each dB gap between pairs and between speed layers, and puts the
+loudest hit at -3 dBFS. A pair whose 1 m/s hit would then peak under -32 dBFS is lifted to that floor,
+all its layers and its rolls by the same amount. That catches felt and the pile, for all three
+marbles, whose 1 m/s hits now peak at exactly -32.0 dBFS; rubber stays above the floor (its 1 m/s hits peak at -26.1
+to -22.8 dBFS) and is not lifted. Rolling has one anchor: glass rolling on steel at 0.5 m/s is set to
+an RMS level 24 dB under the peak of glass hitting steel at 1 m/s (-36.1 against -12.1 dBFS). Every
+other roll keeps 40 % of its dB gap from that one, plus its pair's lift, so the softer pairs roll much
+further under their own hits: glass rolling on felt at 0.5 m/s is at -66.3 dBFS RMS, against -32.0
+dBFS for glass hitting felt at 1 m/s. In the game, volume between layers follows v^0.48: Hertz gives
+v^1.2, times the 0.4.
 
 ## Build it yourself
 
 You need **SuperCollider 3.14.1** (<https://supercollider.github.io/downloads>; nothing else, no
-quarks or plugins) and **Python 3.9 or newer** with numpy, scipy and soundfile:
-`python3 -m pip install numpy scipy soundfile`. Only macOS was tested. The original bank was
-rendered with SuperCollider 3.13 on Linux.
+quarks or plugins) and **Python 3.9 or newer** with numpy, scipy and soundfile. The simplest way to get
+those is [uv](https://docs.astral.sh/uv/), which fetches them for each run, so nothing else needs installing;
+the lines below use it. If your Python already has the three packages, `python3 tools/finish.py raw out`
+does the same as the uv line. (Installing them with `python3 -m pip install numpy scipy soundfile` fails
+on Homebrew's and Debian's Python with "externally-managed-environment".) Each tool checks its Python and
+its packages before it starts; if one is missing, it prints the uv line to use and exits with status 2.
+Only macOS was tested. The original bank was rendered with SuperCollider 3.13 on Linux.
 
 From the `canicas-locas` folder, in a terminal:
 
 ```bash
 sclang src/marble_bank.scd
-python3 tools/finish.py raw out
+uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
 sclang src/factory_bank.scd
-python3 tools/finish_factory.py raw_factory out
+uv run --with numpy --with scipy --with soundfile python tools/finish_factory.py raw_factory out
 ```
 
 1. `marble_bank.scd` renders 276 files into `raw/`. It took about 40 s on an Apple M4.
@@ -133,29 +148,33 @@ python3 tools/finish_factory.py raw_factory out
 
 On macOS `sclang` is at `/Applications/SuperCollider.app/Contents/MacOS/sclang`. On Windows type
 `py` for `python3`, and in PowerShell run `& "C:\Program Files\SuperCollider-3.14.1\sclang.exe" src\marble_bank.scd`
-(not tested). With [uv](https://docs.astral.sh/uv/) you need not install anything for Python:
+(not tested); the uv lines are the same in PowerShell.
 
-```bash
-uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
-```
-
-`python3 tools/analyze.py raw` prints the peak, brightness and length of every raw render. The raw
-files keep the physics' own scale, so peaks far above 0 dB are expected there; `finish.py` levels them.
+`uv run --with numpy --with soundfile python tools/analyze.py raw` prints the peak, brightness and length
+of every raw render. The raw files keep the physics' own scale, so peaks far above 0 dB are expected
+there; `finish.py` levels them.
 
 Run the `.scd` files from a terminal, not the IDE: they quit `sclang` when they finish. Nothing plays
-and no sound card is used. Each script prints `DONE` and exits with status 0, or exits with 1 after
-printing `SCSYNTH_EXIT n` (a render failed), `TIMEOUT` or `ERROR`. The watchdog allows 600 s; on a slow
-computer, set the environment variable `SC_RENDER_TIMEOUT` to more seconds.
+and no sound card is used. Each script prints `RENDERING` when it starts, prints nothing more while it
+works (under a minute for the marble bank on an Apple M4), then prints `DONE` and exits with status 0, or exits with 1
+after printing `SCSYNTH_EXIT n` (a render failed; 139 is a crash), `TIMEOUT` or `ERROR`. The watchdog
+allows 600 s; on a slow computer, set the environment variable `SC_RENDER_TIMEOUT` to more seconds, as
+`SC_RENDER_TIMEOUT=1200 sclang src/marble_bank.scd` in bash, or with `$env:SC_RENDER_TIMEOUT = "1200"` in
+PowerShell before you run sclang. If sclang shows only the Welcome banner and nothing else, the file did
+not parse: press Ctrl-C and look for the syntax error.
 
 ## Same code, slightly different sound
 
-Run the build twice and compare. The 180 impacts that are not `pile` come out bit for bit the same,
-because the random choices that shape them (the strike points, which plate modes stand in for their
+Run the build twice and compare the samples. The 180 impacts that are not `pile` come out sample for
+sample the same, because the random choices that shape them (the strike points, which plate modes stand in for their
 neighbours) are made in `sclang` from a fixed seed (`thisThread.randSeed`). Everything with noise in it
 differs a little on every run: the rolls, the pile, the grade tones and bubbles (a short noise burst
 strikes the bell), the cracks and the machines. The noise comes from unit generators such as
 `WhiteNoise`, `Dust` and `Rand` running inside `scsynth`, whose random generator is not seeded. (The
-`thisThread.randSeed` before each crack seeds `sclang`, not `scsynth`, so it changes nothing.) The
+`thisThread.randSeed` before each crack seeds `sclang`, not `scsynth`, so it changes nothing.) Compare
+samples, not the files' hashes: each raw render is a float WAV with a `PEAK` chunk that records the time
+it was written, so even identical samples make a slightly different file. (The 16-bit files in `out/`
+have no `PEAK` chunk.) The
 levels still agree: on 2026-11-28 a fresh build matched the original bank's file names and
 `bank.json`, RMS levels agreed within about 2 dB (the pile hits, whose knocks fall at random, within
 4 dB), and the 180 impacts matched the original's waveforms

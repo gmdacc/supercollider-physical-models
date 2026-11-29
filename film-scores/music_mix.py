@@ -7,7 +7,9 @@ Usage, after rendering the score (see README.md), from any folder:
     python3 music_mix.py baby-has-admin-rights
     python3 music_mix.py horror-clips
     python3 music_mix.py comedy-clip
-    python3 music_mix.py the-unplanned-upgrade --stems music     # one bus on its own
+    python3 music_mix.py the-unplanned-upgrade --stems music
+
+The last line mixes one bus on its own. On Windows type py for python3.
 
 Each score renders a multichannel WAV: four stereo buses for the two films (atmosphere, music,
 physical effects, system tones) and three for the clips (drone, weather, machines and chimes).
@@ -17,7 +19,8 @@ This script does what the films' own mixer did to those buses, except that there
   2. Set each bus's level. The films aim each bus at a loudness: the RMS of its sounding samples
      goes to a target in dBFS, unless that would push its peak past a ceiling, and then the peak
      decides. The clips use fixed gains.
-  3. Fade the first 5 ms in and the last few milliseconds out (the two films only).
+  3. Fade in over the first 5 ms, and out over the last 20 ms (The Unplanned Upgrade) or 50 ms
+     (Baby Has Admin Rights). The clips are not faded.
   4. Add the buses.
   5. One common gain for the whole mix: ffmpeg measures it (EBU R128, the loudnorm filter), and
      the gain brings it to -18 LUFS, or to a true peak of -1.5 dBTP if that comes first.
@@ -32,18 +35,22 @@ Output goes into the film's audio/ folder (which git ignores): <name>-music.wav 
 beside each score was made this way.
 
 Needs Python 3.9 or newer with numpy, and ffmpeg built with libmp3lame (set FFMPEG to its path
-if it is not on your PATH). With uv:  uv run --with numpy music_mix.py the-unplanned-upgrade
+if it is not on your PATH). With uv, which fetches numpy for this run, nothing else needs installing:
+uv run --with numpy python music_mix.py the-unplanned-upgrade
 Exit status: 0 done; 1 a problem with the render; 2 setup problem (Python, numpy, ffmpeg, usage).
 
 History
   2026-11-28  Created for the student repository (Claude, for Greg), from the films' mix_audio.py
-              with the dialogue, its ducking and scipy taken out.
+              (not included in this repository) with the dialogue, its ducking and scipy taken out.
+  2026-11-28  After a review: the fades are given exactly (5 ms in; 20 or 50 ms out), mix_audio.py is
+              marked as not included, the usage line's comment moved into the prose, and the setup
+              messages lead with the uv line. The mix is unchanged.
 """
 
 import sys
 
 if sys.version_info < (3, 9):
-    print("music_mix.py needs Python 3.9 or newer. With uv:  uv run --python 3.12 --with numpy music_mix.py ...")
+    print("music_mix.py needs Python 3.9 or newer. With uv:  uv run --python 3.12 --with numpy python music_mix.py ...")
     sys.exit(2)
 
 import argparse
@@ -59,13 +66,14 @@ from pathlib import Path
 try:
     import numpy as np
 except ImportError:
-    print("music_mix.py needs numpy:  python3 -m pip install numpy   or   uv run --with numpy music_mix.py ...")
+    print("music_mix.py needs numpy. With uv, which fetches it for this run:  uv run --with numpy python music_mix.py ...")
     sys.exit(2)
 
 HERE = Path(__file__).resolve().parent
 RATE = 48000
 
-# How each film's buses become stereo stems, copied from the films' mix_audio.py.
+# How each film's buses become stereo stems, copied from the films' mix_audio.py (not included in
+# this repository).
 # A stem is (name, first channel counted from 0, level). A level is either
 # ("align", target RMS dBFS, peak ceiling dBFS) or ("gain", a fixed linear gain).
 FILMS = {
@@ -168,7 +176,8 @@ def loudness(ffmpeg, pcm):
 
 
 def level(pcm, how):
-    """The gain for one stem: how is ("gain", g) or ("align", rms_db, peak_db), as in mix_audio.py."""
+    """The gain for one stem: how is ("gain", g) or ("align", rms_db, peak_db), as in the films'
+    mix_audio.py (not included in this repository)."""
     if how[0] == "gain":
         return how[1]
     _, rms_db, peak_db = how

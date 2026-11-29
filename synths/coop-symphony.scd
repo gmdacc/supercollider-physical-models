@@ -8,7 +8,8 @@
 //   IV.  Finale     bars 41-65   63, then 116 bpm  the aftermath, then together; the organ comes in under them for the hen's last call
 //
 // What it adds: desks of strings (the fiddles doubled, the second violins and violas tripled, the cellos doubled, each player a shade behind the last and to
-// the side), timpani, a flute, banjo-synth (the piece had been hinting at a banjo: Greg: "am i hearing a banjo? that sounds great") and the church organ.
+// the side), timpani, a flute, a banjo (the piece had been hinting at one: Greg: "am i hearing a banjo? that sounds great"; first the banjo-synth,
+// now the true banjo by default, see below) and the church organ.
 //
 // It is a large score, so render it: ~render.() writes ~/Desktop/coop-symphony.wav. It has not been tried live.
 //

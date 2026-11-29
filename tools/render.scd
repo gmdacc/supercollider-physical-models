@@ -45,7 +45,8 @@
 var argv = thisProcess.argv, timeout = ("SC_RENDER_TIMEOUT".getenv ? "1800").asFloat;
 var finish, piece, out, name, code, start, stop, block, setup, t0;
 // Played live only, with no offline render. (bells and wind-chime were, until they got ~renderBells and
-// ~renderWind on 2026-11-28.) Kept so a future live-only sketch is reported rather than failed.
+// ~renderWind on 2026-11-28.) Kept so a future live-only sketch is reported as LIVE-ONLY, which render_all.py
+// counts as live rather than as a failed render.
 var liveOnly = [];
 // Loaded by string-engine.scd; on their own they play nothing.
 var libraries = ["banjo", "chickens", "drum-kit", "mix", "pedal-steel", "ukulele", "string-engine"];
@@ -54,7 +55,9 @@ finish = { |status, message|
     message.postln;
     status.exit;
 };
-// The watchdog starts first, so nothing can leave sclang waiting forever.
+// The watchdog starts first, so a render that hangs waiting (for scsynth, say) is ended. It is a Routine, and
+// Routines take turns: a loop that never yields would starve it, and only render_all.py's own time limit,
+// which stops the whole process from outside, would end that. Cooperative versus preemptive, in one line.
 fork { timeout.wait; finish.(1, "TIMEOUT after % s".format(timeout)) };
 
 try {

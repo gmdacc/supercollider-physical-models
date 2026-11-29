@@ -55,6 +55,9 @@
 //               rubber, at 1 m/s); references to the game's private design document removed.
 //   2026-11-28  scsynth runs under a one-line shell on macOS and Linux, so a crash reads as 139, not 0:
 //               remove the /g_freeAll and 3.14.1 shows the crash (docs/os-lens.md, section 5).
+//   2026-11-28  It prints RENDERING before the first render. The renders print nothing for about a minute,
+//               and a file that does not parse prints nothing at all, so without that line the two looked
+//               the same in a terminal.
 
 (
 var sr = 192000, here = thisProcess.nowExecutingPath, rawDir, manifest, nModes = 48;
@@ -88,6 +91,7 @@ try {
 if(here.isNil) { Error("save marble_bank.scd and run it from a terminal: sclang src/marble_bank.scd").throw };
 rawDir = File.realpath(here.dirname +/+ "..") +/+ "raw";
 File.mkdir(rawDir);
+"RENDERING the marble bank into % (about a minute; nothing more is printed until DONE)".format(rawDir).postln;
 
 // Marbles: E (Pa), rho (kg/m^3), nu, bounce (from the game's material list).
 marbles = (

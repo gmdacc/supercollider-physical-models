@@ -2,8 +2,7 @@
 
 String quartets, a church organ, a banjo, bells, a gamelan, a wind chime and a coop full of
 chickens. All of it is made from simulated physics in [SuperCollider](https://supercollider.github.io),
-not from recordings. A bowed string here is friction on a waveguide, a bell is its exact inharmonic
-partials, and the organ's pipes are air jets driving bores.
+not from recordings. A bowed string here is friction on a waveguide, a bell is a sum of its partials, and the organ's pipes are air jets driving bores.
 
 This repository collects the SuperCollider work from Professor MacDonald's Fall 2026 sound projects,
 cleaned up so you can **listen first, then read the code, then render it yourself**.
@@ -32,7 +31,7 @@ download the whole repository and play them from the `renders/` folder.)
 | The double bass, then the cello | [double-bass.mp3](renders/double-bass.mp3) · [source](synths/double-bass.scd) | 0:55 · An audition: the same lines on two modelled instruments. |
 | The true banjo, then banjo-synth | [banjo-roll.mp3](renders/banjo-roll.mp3) · [source](synths/banjo-roll.scd) | 0:46 · A modelled banjo (a string on a drum head), then a simpler plucked-string synth. Can you hear what the physics adds? |
 | Ombak, slendro bars | [slendro-bars.mp3](renders/slendro-bars.mp3) · [source](synths/slendro-bars.scd) | 1:40 · Gamelan bars in pairs tuned a few Hz apart, so every note beats. |
-| Bells | [bells.mp3](renders/bells.mp3) · [source](synths/bells.scd) | 0:41 · Church bells built from their exact inharmonic partials (hum, prime, tierce, quint...): a large, a medium and a small bell, a brighter small one, a peal of four, then struck glockenspiel bars. |
+| Bells | [bells.mp3](renders/bells.mp3) · [source](synths/bells.scd) | 0:41 · Church bells built from a tuned bell's partials (hum, prime, tierce, quint..., at 1, 2, 2.4, 3... times the hum; the tierce, a minor third, is what says "bell"): a large, a medium and a small bell, a brighter small one, a peal of four, then struck glockenspiel bars. |
 | Wind chime | [wind-chime.mp3](renders/wind-chime.mp3) · [source](synths/wind-chime.scd) | 0:50 · Aluminium tubes struck by a clapper that a random breeze swings around the ring. The wind is seeded, so every render is the same. |
 | Bells melody | [bells-melody.mp3](renders/bells-melody.mp3) · [source](synths/bells-melody.scd) | 0:24 · A melody on struck metal bars (a free bar's partials are 1, 2.76, 5.40... times its pitch), with a chorus and a counter-melody. |
 
@@ -69,10 +68,11 @@ VERIFY.md       what was checked, on which SuperCollider build, and the results
 LICENSE         MIT
 ```
 
-Start with [docs/how-it-works.md](docs/how-it-works.md). If you are in the operating systems class,
-read [docs/os-lens.md](docs/os-lens.md): it covers the client/server design, real-time deadlines,
-non-real-time rendering, and two real bugs, a use-after-unmap crash in SuperCollider itself and a
-temp-file race we hit while preparing this repository.
+For the physics, read [docs/how-it-works.md](docs/how-it-works.md). If you are in the operating systems
+class, read [docs/os-lens.md](docs/os-lens.md): the client/server design, real-time deadlines, non-real-time
+rendering, a use-after-unmap crash in SuperCollider itself, a temp-file race we hit while preparing this
+repository, and (section 7) the render tool as a spooler: priority queues, job scheduling and a measured
+experiment.
 
 ## Run it yourself
 
@@ -84,12 +84,24 @@ temp-file race we hit while preparing this repository.
    starts with instructions. Usually you click inside the big `( ... )` block, press
    Cmd-Return (Ctrl-Enter on Windows and Linux), then run the lines in its "Try it" section one at a
    time. The pieces find the engine beside them, so keep the `synths/` folder together.
-3. To make a WAV file instead of playing live, run the render line from the piece's "Try it" section:
-   `~render.()` in most pieces, `~renderOrganPassacaglia.()` in `organ-passacaglia.scd`,
-   `~renderMelody.()` in `bells-melody.scd`, `~renderOmbak.()` in `slendro-bars.scd`. It writes to your Desktop and prints the file's name (named after the piece, so
-   `country-waltz.scd` writes `hawaiian-country-waltz.wav`). With no Desktop folder, name the file
-   yourself: `~render.("~/string-quartet.wav")`, or `~renderMelody.(nil, "~/bells.wav")` for the bar
-   pieces. Or render from a terminal, from the repository's top folder, with no sound card involved:
+3. To make a WAV file instead of playing live, run the piece's own render line from its "Try it"
+   section. Each writes to your Desktop by default and prints the file's name, which comes from the piece
+   (`country-waltz.scd` writes `hawaiian-country-waltz.wav`, `banjo-roll.scd` writes
+   `banjo-true-vs-synth.wav`). To choose the file yourself, for example when you have no Desktop folder,
+   note where each function takes the path:
+
+   | Piece | Render line | Choosing the file |
+   |---|---|---|
+   | Most pieces (they load the string engine) | `~render.()` | `~render.("~/piece.wav")` |
+   | `organ-passacaglia.scd` | `~renderOrganPassacaglia.()` | `~renderOrganPassacaglia.(nil, "~/organ.wav")` |
+   | `bells-melody.scd` | `~renderMelody.()` | `~renderMelody.(nil, "~/bells-melody.wav")` |
+   | `slendro-bars.scd` | `~renderOmbak.()` | `~renderOmbak.(nil, "~/slendro-bars.wav")` |
+   | `bells.scd` | `~renderBells.()` | `~renderBells.("~/bells.wav")` |
+   | `wind-chime.scd` | `~renderWind.()` | `~renderWind.("~/wind-chime.wav")` |
+
+   Use each piece's own line: `~render.()` in `bells.scd`, for example, does nothing, or renders another
+   piece you loaded earlier. Or render from a terminal, from the repository's top folder, with no sound
+   card involved:
 
    ```bash
    sclang tools/render.scd synths/string-quartet.scd string-quartet.wav
@@ -119,7 +131,7 @@ temp-file race we hit while preparing this repository.
   server while a piece is still playing can make the server crash on the way out. It is harmless, since it was
   exiting anyway.
 - **The big string pieces are heavy.** The string engine computes one sample at a time (a block size of 1),
-  and the full-forces pieces render slower than real time on a fast laptop (see the Speed column in
+  and the full-forces symphony renders slower than real time on a fast laptop (see the Speed column in
   [VERIFY.md](VERIFY.md)). If live play stutters, render to a file instead with `~render.()`.
 - **The first live boot may click** as the speakers open. Turn the volume down before your first `~quartet.()`.
 - Comments mention decision records (`DMV-007` and so on), a tool called `tools/listen.py`, and "the C engine"
@@ -129,8 +141,8 @@ temp-file race we hit while preparing this repository.
 - sclang keeps the temporary files that renders create, in its temp folder (`Platform.defaultTempDir` tells you
   where): `score_*.osc` files, `sqdefs_*` folders and `temp_oscscore*` files. You can delete those. Delete only
   those: on Windows that folder is SuperCollider's own settings folder.
-- In the IDE, `~render.()` cannot tell a crashed `scsynth` from a clean one (sclang sees exit status 0 either
-  way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render, use `tools/render.scd`, which can.
+- On macOS and Linux, a render started in the IDE cannot tell a crashed `scsynth` from a clean one (sclang sees
+  exit status 0 either way; [docs/os-lens.md](docs/os-lens.md), section 5). To check a render, use `tools/render.scd`, which can.
 
 ## License
 

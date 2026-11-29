@@ -5,11 +5,15 @@
 //
 //     sclang score.scd
 //
-// (On macOS sclang is /Applications/SuperCollider.app/Contents/MacOS/sclang.) It writes
-// audio/baby-has-admin-rights-eight-channel.wav beside this file, prints DONE and exits.
+// (On macOS sclang is /Applications/SuperCollider.app/Contents/MacOS/sclang.) It prints RENDERING,
+// writes audio/baby-has-admin-rights-eight-channel.wav beside this file, prints DONE and exits.
+// Exit status: 0 when scsynth finished cleanly; 1 when it failed (it prints SCSYNTH_EXIT n), when the
+// render ran past SC_RENDER_TIMEOUT seconds (900 unless you set that environment variable), or when
+// the script stopped on an error (it prints ERROR). If sclang prints only its Welcome banner, the
+// file did not parse: press Ctrl-C and look for the syntax error.
 // python3 ../music_mix.py baby-has-admin-rights then makes the stereo MP3 (see ../README.md).
 // In the IDE you can run the ( ... ) block as well: it renders and posts DONE, and the
-// interpreter keeps running.
+// interpreter keeps running (there is no watchdog in the IDE).
 //
 // The synths are The Unplanned Upgrade's (../the-unplanned-upgrade/score.scd), on the same
 // four stereo buses: 1-2 atmosphere, 3-4 music, 5-6 physical effects, 7-8 system tones.
@@ -19,15 +23,44 @@
 //   2026-11-26  Written for the film.
 //   2026-11-28  For the student repository (Claude, for Greg): the default scsynth, output in audio/,
 //               the score file named with the process id, sclang's exit status taken from scsynth's.
+//   2026-11-28  After a review, the same guards as The Unplanned Upgrade's score: the work and the
+//               render's action each run inside a try, so an error prints ERROR and exits 1 at once;
+//               only the first exit status counts; the watchdog is scheduled on SystemClock first;
+//               scsynth runs under a one-line shell on macOS and Linux, so a crash reads as 139; and
+//               RENDERING is printed first. The notes are unchanged.
 (
-var root=thisProcess.nowExecutingPath.dirname, duration=193.083333333;
+var here=thisProcess.nowExecutingPath, root, duration=193.083333333;
 var defs, events=List.new, options, add, noteID=1000;
-var name="baby-has-admin-rights", oscPath, wavPath, finish, ide;
+var name="baby-has-admin-rights", oscPath, wavPath, finish, ide, exiting=false;
 var timeout=("SC_RENDER_TIMEOUT".getenv ? "900").asFloat;
-// From a terminal, finish exits sclang with a status; in the IDE it only posts the message.
+
+// sclang tells a render's action only scsynth's exit status, and a process killed by a signal has none:
+// a crash would read as 0. So on macOS and Linux scsynth runs under a one-line shell that turns death
+// by signal n into status 128 + n (a segfault reads 139). See ../../docs/os-lens.md, section 5.
+// Score.program lasts for the whole session, so a second run in the IDE does not wrap it again.
+if(thisProcess.platform.name != \windows) {
+    var program = Score.program;
+    if(program.beginsWith("/bin/sh ").not) {
+        if(program.beginsWith("exec ")) { program = program.drop(5) };
+        Score.program = "/bin/sh -c '\"$0\" \"$@\"; exit $?' " ++ program;
+    };
+};
+
+// The one way out. sclang's exit does not stop the code that called it, so a later exit could
+// overwrite the status; only the first call counts. From a terminal it exits sclang with that
+// status; in the IDE it only posts the message.
 ide = (\ScIDE.asClass !? { |c| c.connected }) ? false;
-finish = { |status, message| message.postln; if(ide.not) { status.exit } };
-if(ide.not) { fork { timeout.wait; finish.(1, "TIMEOUT after % s".format(timeout)) } };
+finish = { |status, message|
+    if(exiting.not) { exiting = true; message.postln; if(ide.not) { status.exit } };
+};
+// The watchdog starts first, so nothing can leave sclang waiting forever.
+if(ide.not) { SystemClock.sched(timeout, { finish.(1, "TIMEOUT after % s".format(timeout)); nil }) };
+
+// An error anywhere below exits 1 at once instead of waiting for the watchdog.
+try {
+if(here.isNil) { Error("save score.scd and run it from a terminal: sclang score.scd").throw };
+root = here.dirname;
+"RENDERING % (% s) in %".format(name, duration.round(0.01), root +/+ "audio").postln;
 File.mkdir(root +/+ "audio");
 // The score file gets the process id, so two renders running at once never share one.
 oscPath=root +/+ "audio" +/+ "%_%_%.osc".format(name, thisProcess.pid, UniqueID.next);
@@ -464,9 +497,16 @@ Score(events.asArray.sort { |a,b| a[0]<b[0] }).recordNRT(
 oscFilePath:oscPath, outputFilePath:wavPath,
 sampleRate:48000,headerFormat:"WAV",sampleFormat:"float",options:options,duration:duration,
 action:{ |exitCode|
-        // exitCode is scsynth's exit status: 0 when it finished cleanly.
-        if(exitCode == 0) { finish.(0, "DONE % -> %".format(name, wavPath)) } {
-            finish.(1, "SCSYNTH_EXIT % : % failed (139 is a segmentation fault)".format(exitCode, name))
-        }
+        // exitCode is scsynth's exit status: 0 when it finished cleanly. This action runs after the
+        // try around the script has returned, so it has a try of its own.
+        try {
+            if(exitCode == 0) { finish.(0, "DONE % -> %".format(name, wavPath)) } {
+                finish.(1, "SCSYNTH_EXIT % : % failed (139 is a segmentation fault)".format(exitCode, name))
+            }
+        } { |error| error.reportError; finish.(1, "ERROR % stopped: %".format(name, error.errorString)) };
     });
+} { |error|
+    error.reportError;
+    finish.(1, "ERROR % stopped: %".format(name, error.errorString));
+};
 )

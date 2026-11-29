@@ -54,8 +54,9 @@ does its per-block work for every single sample. It is the same trade-off as tim
 a CPU scheduler: a shorter quantum gives finer-grained response, and you pay the switching overhead
 more often. [VERIFY.md](../VERIFY.md)'s Speed column gives a feel for the cost. It is not a controlled
 experiment: the pieces are different workloads, and the times include a second or so of `sclang`
-start-up. Still, the bell and gamelan pieces (default block size) render about 16 times faster than
-they play, the string quartets 1.3 to 1.7 times, and the full-forces symphony only 0.58 times, *slower*
+start-up, and the numbers change from run to run with what else the machine is doing. Still, in the final pass
+the bell, bar and gamelan pieces (default block size) rendered 18 to 41 times faster than they play,
+the string quartets 1.4 to 2.1 times, and the full-forces symphony only 0.77 times, *slower*
 than real time. Offline that only means waiting. Live, a sound card asking for a buffer every 11.6 ms
 would not get it, and you would hear dropouts. The last exercise below is the controlled version.
 
@@ -170,10 +171,10 @@ by freeing all its nodes 10 ms before the end (`[\g_freeAll, 0]` in `~quartetSco
 `synths/string-engine.scd`), so by the time `scsynth` cleans up there is no synth left whose
 destructor could be called. A defensive habit turned out to work around a bug we did not know about
 when it was written. (In this offline mode the WAV is also closed before the cleanup, so even a crash
-there would leave complete audio.) Live play is different. If you quit the server (`s.quit`, or closing
-the IDE) while a piece is still sounding, 3.14.1 can crash on the way out. It is harmless, since the
-server was exiting anyway. [VERIFY.md](../VERIFY.md) has the exit status of every render, on the
-stock 3.14.1 `scsynth` and on a build with the fix.
+there would leave complete audio.) Live play is different. If you quit a server while a piece is still sounding
+(`~sqServer.quit` for the string pieces, `s.quit` for the others, or closing the IDE), 3.14.1 can crash on the way out. It is harmless, since the
+server was exiting anyway. [VERIFY.md](../VERIFY.md) has the exit status of every render on the
+stock 3.14.1 `scsynth`.
 
 ## 6. A race we hit while preparing this repository: unique within a process is not unique
 
@@ -224,9 +225,9 @@ core each, like one printer each). There is a per-job time limit, a job log (`ou
 `results.json`), and Ctrl-C cancels the queue and stops the jobs that are running.
 
 **The order of the queue matters.** With several workers, the total time for the whole batch (the
-*makespan*) depends on which jobs start first. Run the long renders last and, near the end, three
-workers sit idle while one grinds through `coop-life`. A **priority queue** fixes that: give each job a
-priority and always start the job with the best one. Which priority depends on what you want:
+*makespan*) depends on which jobs start first. Start the longest render last and, near the end, three
+workers sit idle while one grinds through it. A **priority queue** fixes that: give each job a priority and
+always start the job with the best one. Which priority depends on what you want:
 
 | Goal | Priority | Classic name |
 |---|---|---|
@@ -235,35 +236,45 @@ priority and always start the job with the best one. Which priority depends on w
 | Urgent jobs ahead of routine ones | an explicit priority per job | priority scheduling |
 
 Both LPT and SJF need to *know* how long a job will take. A spooler usually estimates it from history:
-`tools/expected-lengths.json` records each piece's measured render time, and
-`render_all.py --order longest` (or `shortest`) uses it as the priority.
+`tools/expected-lengths.json` records each piece's measured render time, and `render_all.py --order longest`
+(or `shortest`) uses it as the priority. Here every job is known before the first one starts, so the priority
+queue (`queue_order`, a heap) is simply drained into a list in priority order: a sort. A real spool that keeps
+accepting jobs would keep the heap and push each new job into it as it arrives.
+
+**A bound to compare against.** No batch can finish sooner than its longest job, or sooner than the total work
+divided by the number of workers: makespan >= max(longest job, total / workers).
 
 Measured on this repository: all 22 files, `--jobs 4`, on an Apple M4 MacBook Air (4 performance and 6
-efficiency cores, no fan), four runs in a row:
+efficiency cores, no fan), four runs in a row. Every job's time is in
+[docs/data/spool-runs.csv](data/spool-runs.csv), so you can redo the arithmetic.
 
-| Run | Order | The machine | Whole batch (makespan) | Sum of the 22 job times |
-|---|---|---|---:|---:|
-| 1 | alphabetical | warm, after an hour of other renders | 312 s | 1094 s |
-| 2 | longest first | straight after run 1 | 362 s | 1414 s |
-| 3 | longest first | after 8 minutes idle | 215 s | 838 s |
-| 4 | alphabetical | after 8 minutes idle | 221 s | 746 s |
+| Run | Order | The machine | Makespan | Total job time | Bound | Over the bound |
+|---|---|---|---:|---:|---:|---:|
+| 1 | alphabetical | warm, after an hour of other renders | 312 s | 1094 s | 281 s | 11% |
+| 2 | longest first | straight after run 1 | 362 s | 1414 s | 362 s | 0% |
+| 3 | longest first | after 8 minutes idle | 215 s | 838 s | 215 s | 0% |
+| 4 | alphabetical | after 8 minutes idle | 221 s | 746 s | 193 s | 15% |
 
-(Between runs 2 and 3 one piece changed instrument, so compare runs within a pair, 1 with 2 and 3 with 4.)
+(Between runs 2 and 3 one piece changed instrument, so compare within a pair: 1 with 2, and 3 with 4.)
 
-What it shows:
+What it shows, with one run per order in each condition, so treat it as a demonstration, not a statistic:
 
-- **Measure under controlled conditions.** Runs 1 and 2 alone say longest-first is *worse*. But in run 2 every heavy
-  job took 12 to 69% longer than the same job in run 1, whatever its place in the queue: the laptop was hotter. With an idle
-  cool-down before each run and the order of the runs swapped (a crossover), longest-first came out ahead. We did not
-  log temperatures, so heat is our best explanation, not a measurement.
-- **The theory's gain was small here, and the arithmetic says why.** No batch can finish sooner than its longest job,
-  or than the total work divided by the workers: here max(193 s, 746 s / 4 = 187 s). Alphabetical order already
-  starts `coop-life`, the longest job, sixth, within seconds, so it was close to that bound anyway. Ordering pays off
-  when a long job would otherwise start late.
-- **Real processors are not the theory's identical, independent machines.** Longest-first made the jobs themselves
-  slower (838 s of job time against 746 s), most likely because it ran the four heaviest renders side by side, where
-  they share caches, memory bandwidth and one cooling budget. And this chip has two kinds of core: a job's time
-  depends on where the OS places it.
+- **Longest-first did what the theory promises: it removed the idle tail.** Both longest-first runs finished
+  at their bound, with the longest job running to the very end and every other worker busy until then. Both
+  alphabetical runs finished 11 to 15% over theirs: in run 4, `coop-life` starts sixth, and the batch still
+  waits for it after the other jobs are done.
+- **But longest-first raised its own bound.** It starts the four heaviest renders together, and they slowed
+  each other down: in the cool pair, the total job time rose from 746 s to 838 s (12%). The likely reason is
+  that they share caches, memory bandwidth and one cooling budget, and this chip has two kinds of core, so a
+  job's time depends on where the OS places it. The theory assumes identical machines and job times that do
+  not depend on what else is running; neither holds here. The net gain in the cool pair was 6 s, which one run
+  of each cannot tell apart from noise.
+- **Conditions mattered more than order.** The same order ran far slower on a hot machine: longest-first took
+  362 s in run 2 and 215 s in run 3; alphabetical took 312 s and 221 s. Runs 1 and 2 alone would have said
+  longest-first is worse, but in that pair the second run was both hotter and the one running the heavy jobs
+  together, so heat and co-scheduling cannot be separated there. We did not log temperatures; heat is our best
+  explanation, not a measurement. Idle cool-downs and a swapped run order (a crossover) are cheap ways to keep
+  conditions from posing as results.
 
 ### The same concerns as CPU scheduling, and where they differ
 
@@ -272,11 +283,11 @@ onto CPU cores. The questions are the same, and so are many of the answers:
 
 | | Batch spool (render_all, a print queue) | OS CPU scheduler | Real-time audio thread (scsynth) |
 |---|---|---|---|
-| Unit of work | A whole job, known when submitted | A slice of a process or thread's run | One block of samples per callback |
+| Unit of work | A whole job, known when submitted | A slice of a process or thread's run | One callback: one or more blocks (a 512-sample buffer is eight 64-sample blocks) |
 | Preemption | Usually none: a job runs to completion | Yes: time slices, a timer interrupt | None: each block must finish in time |
 | What it optimizes | Throughput and makespan | Responsiveness and fairness, then throughput | Never missing a deadline |
 | Knowing the run time | Estimated from history (SJF, LPT) | Unknown; guessed from behaviour (multilevel feedback queues) | Fixed and small, by design |
-| Starvation | A low-priority job may never run; fix with *aging* (raise priority as it waits) | The same, and the same fix | Not allowed |
+| Starvation | Possible when new jobs keep arriving: a low-priority job may never run; fix with *aging* (raise its priority as it waits) | The same, and the same fix | Not allowed |
 | A late result means | A slower morning | Sluggishness | An audible click (an xrun) |
 | Failure handling | Retry, time limit, log | Signals, kill | Nothing to retry: the moment has passed |
 
@@ -287,13 +298,16 @@ Contrasts worth noticing:
   short jobs (SJF), because a person is waiting for each result. An OS faces the same split between
   batch and interactive work. That is why schedulers give interactive processes a boost, and why the
   audio thread runs at real-time priority, above everything else.
-- **Preemption costs.** The OS can interrupt a process and resume it later, because it saves the
-  registers and the memory stays put. A render cannot be paused halfway and resumed tomorrow: stopping it
-  throws away the work. A batch job that must survive interruption needs *checkpoints*, so it can resume
-  from the last one.
-- **Priority inversion exists in both.** A high-priority job that needs a resource held by a
-  low-priority one waits behind it. In a spool it is a shared lock or license. In the OS it is a mutex,
-  and the real-time audio thread avoids locks for exactly this reason (section 4).
+- **Pausing is cheap; surviving is not.** The OS can stop a process and resume it later, because it saves
+  the registers and the memory stays put: send a render's `scsynth` SIGSTOP (what Ctrl-Z does in a terminal)
+  and later SIGCONT, and it carries on where it was. What loses the work is the process ending: a kill, a
+  crash or a reboot. A batch job that must survive those needs *checkpoints*, saved state it can resume from.
+- **Blocking, and priority inversion.** A high-priority job that needs a resource held by a low-priority
+  one must wait for it: blocking, and in a spool with no preemption that is as bad as it gets, because the
+  holder runs to completion. *Priority inversion* needs preemption: a medium-priority task keeps preempting
+  the low-priority holder, so the high-priority task waits on the medium one too, for an unbounded time. The
+  OS fix is *priority inheritance*: the holder runs at the waiter's priority until it lets go. The real-time
+  audio thread avoids the whole problem by not taking locks (section 4).
 - **More workers is not always faster.** Each render is one single-threaded `scsynth`. Past the number of
   cores, extra workers only compete for the same CPUs, and past the memory, they make the machine swap.
   Admission control (how many jobs to run at once) is the spooler's version of the OS's degree of
@@ -301,12 +315,15 @@ Contrasts worth noticing:
 
 **Opportunities in this repository:**
 
-- Add *aging* to `--order shortest`, so a long render submitted early is not passed forever by short ones.
+- Make it a live spool that accepts new jobs while it runs, and add *aging* to `--order shortest`, so a long
+  render submitted early is not passed forever by short ones arriving later.
 - Persist the queue to disk (a real spool) so a crash or a reboot does not lose the night's work, and
   skip jobs whose output is already complete.
 - Re-estimate the run times from each night's `results.json` instead of the fixed file.
-- Schedule the heavy, slower-than-real-time pieces (`coop-symphony`, `coop-life`) for the night and the
+- Schedule the heaviest pieces (`coop-symphony`, slower than real time, and `coop-life`) for the night and the
   quick ones for the day.
+- Keep the heavy jobs apart: a priority that starts the longest job first but fills the other workers with
+  light jobs might keep LPT's short tail without its slowdown. Measure it against the bound.
 
 ## Try it
 

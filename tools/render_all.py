@@ -43,6 +43,9 @@ History
               had passed); a render starting during Ctrl-C is stopped too; exit 130 and Windows crash codes
               are documented.
   2026-11-28  --order longest|shortest: jobs start from a priority queue keyed on their last render time.
+  2026-11-28  After a fourth review: one job's error no longer stops the batch (it is a FAIL row); output and
+              logs are UTF-8 on every platform; a missing SCLANG is reported; a WAV cut short is flagged;
+              a LIVE-ONLY status from render.scd counts as live, not as a failed render.
 """
 
 import sys
@@ -141,6 +144,8 @@ def read_wav(path):
             # four-letter id (printable ASCII, spaces allowed): the writer died before it went back
             # to fill in the length.
             unfinished = size == 0 or (len(after) == 4 and not all(32 <= b < 127 for b in after))
+            # Fewer bytes than the header promises: the file itself was cut short (a copy or a write that stopped).
+            unfinished = unfinished or len(chunk) < size
         pos += 8 + size + (size & 1)
     if fmt is None or body is None:
         raise ValueError("WAV has no fmt or data chunk")
@@ -202,7 +207,7 @@ def verdict(m, expected=None):
     if expected and abs(m["seconds"] - expected["seconds"]) > expected["tolerance"]:
         problems.append(f'{m["seconds"]} s long, expected about {expected["seconds"]} s')
     if m.get("header_unfinished"):
-        problems.append("WAV header never finished (the writer crashed)")
+        problems.append("WAV header and data disagree (the file is unfinished or cut short)")
     if m["seconds"] < 1:
         problems.append("shorter than a second")
     if "peak_dbfs" in m:
@@ -225,7 +230,8 @@ def queue_order(names, expected, order):
     "name" keeps alphabetical order, first come first served. "longest" starts the jobs that took longest
     last time first (LPT: it shortens the whole batch, because no long job is left for the end while the
     other workers sit idle). "shortest" starts the quickest first (SJF: results arrive sooner on average).
-    A job with no recorded time counts as 0 s. Ties keep alphabetical order. See docs/os-lens.md, section 7.
+    A job with no recorded time counts as 0 s. Ties keep the order the names were given in (alphabetical
+    when you name none). See docs/os-lens.md, section 7.
     """
     if order == "name":
         return list(names)
@@ -245,8 +251,9 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
                 "problems": ["not run (stopped)"], "passed": False}
     t0 = time.time()
     # sclang starts scsynth as its own child. In a new process group (POSIX), a timeout can stop both.
+    # UTF-8 explicitly: Windows would otherwise decode sclang's output with its own code page.
     proc = subprocess.Popen(cmd, cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, errors="replace", start_new_session=(os.name == "posix"))
+                            text=True, encoding="utf-8", errors="replace", start_new_session=(os.name == "posix"))
     with RUNNING_LOCK:
         RUNNING.add(proc)
     if STOPPING.is_set():                         # Ctrl-C arrived while this one was starting
@@ -266,7 +273,7 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     if os.name == "posix":
         # sclang's own watchdog (TIMEOUT) exits without stopping the scsynth it started; end any straggler.
         stop_tree(proc)
-    (out_dir / f"{name}.log").write_text(log)
+    (out_dir / f"{name}.log").write_text(log, encoding="utf-8")
     status_lines = [l for l in log.splitlines()
                     if l.startswith(("DONE", "LIVE-ONLY", "LIBRARY", "ERROR", "TIMEOUT", "SCSYNTH_EXIT"))]
     status = status_lines[-1] if status_lines else "no status line (see the log)"
@@ -275,6 +282,8 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     scsynth = 0 if status.startswith("DONE") else (int(status.split()[1]) if status.startswith("SCSYNTH_EXIT") else None)
     result = {"piece": name, "kind": KINDS.get(name, "render"), "sclang_exit": code, "scsynth_exit": scsynth,
               "status": status, "wall_seconds": round(time.time() - t0, 1)}
+    if status.startswith("LIVE-ONLY"):              # render.scd says the piece has no offline render
+        result["kind"] = "live"
     if result["kind"] == "render":
         if code == 0 and out.exists():
             try:
@@ -296,6 +305,15 @@ def run_one(sclang, name, out_dir, timeout, lang_conf, expected):
     return result
 
 
+def run_job(sclang, name, *rest):
+    """One job, and never an exception: a job that fails in this script becomes a FAIL row, not a dead batch."""
+    try:
+        return run_one(sclang, name, *rest)
+    except Exception as e:
+        return {"piece": name, "kind": KINDS.get(name, "render"), "status": f"render_all.py error: {e!r}",
+                "problems": [f"render_all.py could not run this job: {e!r}"], "passed": False}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pieces", nargs="*", help="piece names (default: every file in synths/)")
@@ -314,8 +332,9 @@ def main():
             print(f"{n:22} {KINDS.get(n, 'render')}")
         return 0
     sclang = find_sclang()
-    if not sclang:
-        print("sclang not found. Install SuperCollider (https://supercollider.github.io) or set SCLANG.")
+    if not sclang or not Path(sclang).exists() and not shutil.which(sclang):
+        print(f"sclang not found{' at ' + sclang if sclang else ''}. Install SuperCollider "
+              "(https://supercollider.github.io) or set SCLANG to its path.")
         return 2
     # Absolute, because sclang runs from the repository's folder and Python from yours.
     out_dir = Path(args.out).resolve()
@@ -326,7 +345,7 @@ def main():
     results, interrupted, t0 = [], False, time.time()
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs))
     # The pool starts jobs in the order they are submitted, so submitting in priority order is the spool.
-    futures = {pool.submit(run_one, sclang, n, out_dir, args.timeout, args.lang_config, expected): n
+    futures = {pool.submit(run_job, sclang, n, out_dir, args.timeout, args.lang_config, expected): n
                for n in queue_order(names, expected, args.order)}
     try:
         for f in concurrent.futures.as_completed(futures):
@@ -345,7 +364,7 @@ def main():
                 stop_tree(proc)
     pool.shutdown(wait=not interrupted, cancel_futures=interrupted)
     results.sort(key=lambda r: r["piece"])
-    (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+    (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     failed = [r["piece"] for r in results if not r["passed"]]
     print(f'\n{len(results) - len(failed)} of {len(results)} passed in {time.time() - t0:.0f} s; '
           f'details in {out_dir / "results.json"}')

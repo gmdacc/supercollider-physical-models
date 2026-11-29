@@ -50,7 +50,7 @@ steadily. Open a quartet piece and look at its "Try it" section for lines that c
 | Ukulele, "banjo synth" | `ukulele.scd` | Karplus–Strong plucked strings (`Pluck`) into a small box |
 | Drum kit | `drum-kit.scd` | Kick, snare, brushes, hi-hat and crash, each from its own physics |
 | Chickens | `chickens.scd` | A syrinx buzz through two throat resonances |
-| Bells | `bells.scd` | Exact inharmonic partials (hum, prime, tierce, quint...) |
+| Bells | `bells.scd` | A tuned bell's partials as sine waves: hum, prime, tierce, quint, nominal... at 1, 2, 2.4, 3, 4... times the hum. Only the tierce (a minor third above the prime) is off the harmonic series, and it is what makes a bell sound like a bell |
 | Struck bars | `bells-melody.scd` | A free metal bar's partials (1, 2.76, 5.40... times the pitch, from beam theory), through a chorus |
 | Gamelan bars | `slendro-bars.scd` | Pairs of bars tuned a few Hz apart, so they beat (*ombak*) |
 | Wind chime | `wind-chime.scd` | Free-free tubes, struck by a clapper that a random wind (an Ornstein–Uhlenbeck process) swings |

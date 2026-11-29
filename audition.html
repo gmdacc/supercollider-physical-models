@@ -59,7 +59,7 @@ header.top { padding-top: 24px; }
 @media (min-width: 700px) and (min-height: 600px) { .controls { position: sticky; top: 0; z-index: 5; } .card, .family { scroll-margin-top: 150px; } }
 .controls .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .search { flex: 1 1 220px; min-width: 0; }
-.search input { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: .45rem .9rem; }
+.search input { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--muted); border-radius: 999px; padding: .45rem .9rem; }
 .search input:focus { border-color: var(--teal); }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
 .chip { font: inherit; font-size: .9rem; cursor: pointer; border: 2px solid var(--chip, var(--teal)); color: var(--ink); background: var(--card); border-radius: 999px; padding: .25rem .75rem; display: inline-flex; align-items: center; gap: .35rem; }
@@ -182,7 +182,8 @@ const INSTRUMENTS = [
    "parts": "vn1",
    "start": 65.1,
    "length": 20,
-   "extra": "The part plays con sordino (mute: 1), so the mute is on."
+   "extra": "The part plays con sordino (mute: 1), so the mute is on.",
+   "cmd": "sclang tools/solo.scd synths/string-quartet-3.scd vn1 violin.wav"
   },
   "defs": [
    "\\sqString",
@@ -303,7 +304,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of string-quartet.scd. Run it, then play the piece again."
   },
   "os": "The bow and the string form a loop that has to be computed one sample at a time, so the string engine's server runs with a block size of 1 (`~sqServer.options.blockSize = 1`). The default is 64. See docs/os-lens.md, section 2.",
-  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
+  "excerpt_names": [
+   "muSn"
+  ]
  },
  {
   "id": "viola",
@@ -318,7 +322,8 @@ const INSTRUMENTS = [
    "parts": "va",
    "start": 21.5,
    "length": 20,
-   "extra": "The part plays con sordino (mute: 1) and 5 dB down on the desk (fader: -5)."
+   "extra": "The part plays con sordino (mute: 1) and 5 dB down on the desk (fader: -5).",
+   "cmd": "sclang tools/solo.scd synths/string-quartet-3.scd va viola.wav"
   },
   "defs": [
    "\\sqString",
@@ -415,7 +420,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of country-waltz.scd. ~sway is the engine's, so it works in any string-engine piece: it switches each player's back-and-forth in the stereo field for the next performance or render."
   },
   "os": null,
-  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
+  "excerpt_names": [
+   "violaBody"
+  ]
  },
  {
   "id": "cello",
@@ -430,7 +438,8 @@ const INSTRUMENTS = [
    "parts": "vc",
    "start": 0.0,
    "length": 20,
-   "extra": "No mute on this part."
+   "extra": "No mute on this part.",
+   "cmd": "sclang tools/solo.scd synths/string-quartet-3.scd vc cello.wav"
   },
   "defs": [
    "\\sqString",
@@ -531,7 +540,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of string-quartet.scd: a wider vibrato for the next performance."
   },
   "os": "LocalIn hands back what LocalOut wrote one block ago. At a block size of 1 that is exactly one sample, and the code takes that sample off each delay line: `var d = (SampleRate.ir / f) - 2 - pd;` (measured in tune within 4 cents).",
-  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit."
+  "assumed": "Assumed, not measured here (the engine says so): the body's signature modes (rounded from typical published measurements), its statistics, the string impedances and ring times, the rosin constants, and the grit.",
+  "excerpt_names": [
+   "gLow"
+  ]
  },
  {
   "id": "double-bass",
@@ -546,7 +558,8 @@ const INSTRUMENTS = [
    "parts": "bass",
    "start": 0.0,
    "length": 20,
-   "extra": ""
+   "extra": "",
+   "cmd": "sclang tools/solo.scd synths/double-bass.scd bass double-bass.wav"
   },
   "defs": [
    "\\sqString",
@@ -629,7 +642,10 @@ const INSTRUMENTS = [
   "bubble": "The box is small for its notes: below the air mode it hardly radiates, so the harmonics carry the lowest pitches.",
   "tryThis": null,
   "os": null,
-  "assumed": "Assumed, not measured: the plate spacing, scaled by area from the cello, and the envelope above 400 Hz; the string's other numbers are scaled from the cello."
+  "assumed": "Assumed, not measured: the plate spacing, scaled by area from the cello, and the envelope above 400 Hz; the string's other numbers are scaled from the cello.",
+  "excerpt_names": [
+   "Askenfelt"
+  ]
  },
  {
   "id": "flute",
@@ -644,7 +660,8 @@ const INSTRUMENTS = [
    "parts": "fl",
    "start": 15.6,
    "length": 20,
-   "extra": "The flute descant."
+   "extra": "The flute descant.",
+   "cmd": "sclang tools/solo.scd synths/string-quartet.scd fl flute.wav"
   },
   "defs": [
    "\\sqFlute"
@@ -747,10 +764,13 @@ const INSTRUMENTS = [
    "text": "        var back = LocalIn.ar(1);\n        var temp = LeakDC.ar(OnePole.ar(back, a) * gLow);                   // open at both ends\n        var defl = DelayC.ar(temp, 0.03, tau) * 8;                           // the jet's deflection\n        var flow = u * ((defl - aim).tanh + (noise * 0.6 * WhiteNoise.ar));\n        var boreOut = DelayC.ar(temp + (flow * 0.001), 0.05, boreLen);\n        LocalOut.ar(boreOut);",
    "caption": "The jet and the bore, closed into a loop."
   },
-  "bubble": "Blow harder with the lip still and the model jumps to the twelfth, then to the octave, as a real flute does.",
+  "bubble": "Blow harder with the lip still and this model jumps to the twelfth, then to the octave. A real flute usually jumps to the octave first: worth testing.",
   "tryThis": null,
   "os": null,
-  "assumed": "Measured on this model: too soft (150-300 Pa) does not speak; the jet crossing in 0.9 of a period speaks the fundamental."
+  "assumed": "Measured on this model: too soft (150-300 Pa) does not speak; the jet crossing in 0.9 of a period speaks the fundamental.",
+  "excerpt_names": [
+   "defl"
+  ]
  },
  {
   "id": "organ",
@@ -765,7 +785,8 @@ const INSTRUMENTS = [
    "parts": "pedal, greatTop, greatDescant, swellTop, swellLow",
    "start": 65.0,
    "length": 20,
-   "extra": "All five organ parts, without the timpani. The clip starts at 65 s, not at the first note: the Great draws no stop until beat 72, so the opening is the pedal alone. Here the Great's Principal 8' comes in over the Swell and the Pedal."
+   "extra": "All five organ parts, without the timpani. The clip starts at 65 s, where the Great draws its first stop (beat 72); before that the theme is the Pedal's, and the Swell joins at beat 24. Here the Great's Principal 8' comes in over the Swell and the Pedal.",
+   "cmd": "sclang tools/solo.scd synths/organ-passacaglia.scd pedal,greatTop,greatDescant,swellTop,swellLow organ.wav"
   },
   "defs": [
    "\\sqPipe",
@@ -871,7 +892,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of organ-passacaglia.scd: the cathedral's people (footsteps, coughs, sniffs) on, or off again. They are off by default."
   },
   "os": "A synth's control-rate inputs are worked out once per block, and with the engine's block size of 1 that is every sample. So a pipe reads everything but its key once, as it starts (`.ir`). With them at control rate, the organ passacaglia's climax rendered at 1.1-1.3 times real time, too little for live play.",
-  "assumed": "The engine also has reed stops (\\sqReedPipe: Cromorne, Clarinette, Dulzian), but this piece's registration draws none of them, so the clip is flue pipes only. Measured: pipes speak D1 to D8 within about 2 cents."
+  "assumed": "The engine also has reed stops (\\sqReedPipe: Cromorne, Clarinette, Dulzian), but this piece's registration draws none of them, so the clip is flue pipes only. Measured: pipes speak D1 to D8 within about 2 cents.",
+  "excerpt_names": [
+   "dcCut"
+  ]
  },
  {
   "id": "pedal-steel",
@@ -886,7 +910,8 @@ const INSTRUMENTS = [
    "parts": "steel",
    "start": 0.0,
    "length": 24,
-   "extra": "The steel sings her tune. This piece draws new random hops each time it loads, so a new render will differ a little."
+   "extra": "The steel sings her tune. This piece draws new random hops each time it loads, so a new render will differ a little.",
+   "cmd": "sclang tools/solo.scd synths/coop-moonlight.scd steel pedal-steel.wav"
   },
   "defs": [
    "\\sqString",
@@ -979,7 +1004,8 @@ const INSTRUMENTS = [
   "bubble": "A note picked with the pedal shut and swelled in has no attack: that is the steel's cry.",
   "tryThis": null,
   "os": null,
-  "assumed": "Assumed, not measured: every decay, the pickup's tone, the saturation."
+  "assumed": "Assumed, not measured: every decay, the pickup's tone, the saturation.",
+  "excerpt_names": []
  },
  {
   "id": "ukulele",
@@ -994,7 +1020,8 @@ const INSTRUMENTS = [
    "parts": "uke",
    "start": 2.8,
    "length": 20,
-   "extra": ""
+   "extra": "",
+   "cmd": "sclang tools/solo.scd synths/country-waltz.scd uke ukulele.wav"
   },
   "defs": [
    "\\sqUke"
@@ -1079,7 +1106,8 @@ const INSTRUMENTS = [
   "bubble": "Nylon rings briefly and darkly: each pass round the loop loses a little more of the top.",
   "tryThis": null,
   "os": null,
-  "assumed": "Assumed, not measured: the decay, the darkness, the gap and the box."
+  "assumed": "Assumed, not measured: the decay, the darkness, the gap and the box.",
+  "excerpt_names": []
  },
  {
   "id": "banjo",
@@ -1094,16 +1122,35 @@ const INSTRUMENTS = [
    "parts": "banjo",
    "start": 0.0,
    "length": 22.5,
-   "extra": "The first half of the piece."
+   "extra": "The first half of the piece.",
+   "cmd": "sclang tools/solo.scd synths/banjo-roll.scd banjo banjo.wav"
   },
   "variants": [
    {
     "label": "True banjo (default)",
-    "audio": "renders/instruments/banjo.mp3"
+    "audio": "renders/instruments/banjo.mp3",
+    "heard": {
+     "piece": "The true banjo, then banjo-synth",
+     "file": "synths/banjo-roll.scd",
+     "parts": "banjo",
+     "start": 0.0,
+     "length": 22.5,
+     "extra": "The first half of the piece.",
+     "cmd": "sclang tools/solo.scd synths/banjo-roll.scd banjo banjo.wav"
+    }
    },
    {
     "label": "Banjo-synth",
-    "audio": "renders/instruments/banjo-synth.mp3"
+    "audio": "renders/instruments/banjo-synth.mp3",
+    "heard": {
+     "piece": "The true banjo, then banjo-synth",
+     "file": "synths/banjo-roll.scd",
+     "parts": "synth",
+     "start": 21.35,
+     "length": 20,
+     "extra": "The second half of the piece.",
+     "cmd": "sclang tools/solo.scd synths/banjo-roll.scd synth banjo-synth.wav"
+    }
    }
   ],
   "defs": [
@@ -1194,7 +1241,8 @@ const INSTRUMENTS = [
   "bubble": "A drum head is light: it takes the string's energy fast, so the banjo is loud and short.",
   "tryThis": null,
   "os": null,
-  "assumed": "Assumed, not measured: the formants' exact heights, the Q curve's numbers, the ring times and the pick position."
+  "assumed": "Assumed, not measured: the formants' exact heights, the Q curve's numbers, the ring times and the pick position.",
+  "excerpt_names": []
  },
  {
   "id": "banjo-synth",
@@ -1209,7 +1257,8 @@ const INSTRUMENTS = [
    "parts": "synth",
    "start": 21.35,
    "length": 20,
-   "extra": "The second half of the piece."
+   "extra": "The second half of the piece.",
+   "cmd": "sclang tools/solo.scd synths/banjo-roll.scd synth banjo-synth.wav"
   },
   "defs": [
    "\\sqBanjoSynth"
@@ -1274,7 +1323,8 @@ const INSTRUMENTS = [
   "bubble": "Compare it with the true banjo: can you hear what the drum head adds?",
   "tryThis": null,
   "os": null,
-  "assumed": null
+  "assumed": null,
+  "excerpt_names": []
  },
  {
   "id": "timpani",
@@ -1289,7 +1339,8 @@ const INSTRUMENTS = [
    "parts": "timpA, timpD",
    "start": 23.6,
    "length": 25,
-   "extra": "The two drums, on D and A."
+   "extra": "The two drums, on D and A.",
+   "cmd": "sclang tools/solo.scd synths/string-quartet.scd timpA,timpD timpani.wav"
   },
   "defs": [
    "\\sqTimpani"
@@ -1374,7 +1425,8 @@ const INSTRUMENTS = [
   "bubble": "A harder stick touches the head for less time, and a shorter touch reaches higher modes.",
   "tryThis": null,
   "os": "The pitch glide is a feedback loop at control rate: Amplitude.kr measures the drum, and LocalOut.kr hands it back to the tension one block later (one sample, at this engine's block size of 1).",
-  "assumed": "Measured (Rossing): the pitch modes at 1.00, 1.50, 1.98, 2.44 and their relative decays. Estimated: the other modes' frequencies, the overall ring time, the radiation weights."
+  "assumed": "Measured (Rossing): the pitch modes at 1.00, 1.50, 1.98, 2.44 and their relative decays. Estimated: the other modes' frequencies, the overall ring time, the radiation weights.",
+  "excerpt_names": []
  },
  {
   "id": "drum-kit",
@@ -1389,7 +1441,8 @@ const INSTRUMENTS = [
    "parts": "kick, hat, crash, hand",
    "start": 2.8,
    "length": 20,
-   "extra": "The kick, the brush (the hand part), the open hi-hat and the crash."
+   "extra": "The kick, the brush (the hand part), the open hi-hat and the crash.",
+   "cmd": "sclang tools/solo.scd synths/country-waltz.scd kick,hat,crash,hand drum-kit.wav"
   },
   "defs": [
    "\\sqKick",
@@ -1481,7 +1534,8 @@ const INSTRUMENTS = [
   "bubble": "The snare wires rattle only while the head moves them.",
   "tryThis": null,
   "os": "Every stroke is its own short-lived synth: a message starts it at its time, and its own Line frees it (doneAction: Done.freeSelf). Many small tasks, created and reaped.",
-  "assumed": "Assumed, not measured: every tuning, decay, level and mode gain, and the plates' statistics. Not modelled: a cymbal's slow energy rise into its highs."
+  "assumed": "Assumed, not measured: every tuning, decay, level and mode gain, and the plates' statistics. Not modelled: a cymbal's slow energy rise into its highs.",
+  "excerpt_names": []
  },
  {
   "id": "marbles",
@@ -1548,7 +1602,7 @@ const INSTRUMENTS = [
   "params": [
    [
     "T = 2.87 (m^2 / (R E*^2 v))^(1/5)",
-    "contact time, s: glass on steel about 35 µs (a bright click), glass on rubber about 1 ms (a thud)"
+    "contact time, s: at 1 m/s, glass on steel about 50 µs (a bright click), glass on rubber about 1.7 ms (a thud)"
    ],
    [
     "J = m v (1 + e)",
@@ -1570,15 +1624,16 @@ const INSTRUMENTS = [
   "code": {
    "file": "canicas-locas/src/marble_bank.scd",
    "href": "canicas-locas/src/marble_bank.scd",
-   "start": 92,
-   "end": 100,
-   "text": "// Marbles: E (Pa), rho (kg/m^3), nu, bounce (from the game's material list).\nmarbles = (\n    glass:   (e: 70e9,  rho: 2500, nu: 0.22, bounce: 0.60),\n    steel:   (e: 200e9, rho: 7850, nu: 0.29, bounce: 0.80),\n    plastic: (e: 3.2e9, rho: 1180, nu: 0.35, bounce: 0.50)   // acrylic\n);\n\n// Surfaces: what the marble touches (contact) and what rings (plate).\nsurfaces = (",
-   "caption": "An impact (canicas-locas-audio/src/marble_bank.scd)."
+   "start": 142,
+   "end": 150,
+   "text": "SynthDef(\\cmImpact, { |t = 4e-5, fmax = 100, click = 1e-9, pile = 0|\n    var freqs = \\freqs.ir(1000 ! nModes), amps = \\amps.ir(0 ! nModes), t60s = \\t60s.ir(0.1 ! nModes);\n    var force = EnvGen.ar(Env([0, 1, 0], [t / 2, t / 2], \\sin)) * fmax;\n    var ring = Mix(Ringz.ar(force, freqs, t60s) * amps);\n    // neighbours in a pile knock on: a few smaller, later clicks\n    var knock = pile * Mix.fill(4, { |i| DelayN.ar(force, 0.06, Rand(0.004, 0.05)) * Rand(0.1, 0.4) });\n    var clk = HPF.ar(Slope.ar(force + knock), 300) * click;\n    Out.ar(0, LeakDC.ar(ring + clk));\n}).add;",
+   "caption": "An impact (canicas-locas/src/marble_bank.scd)."
   },
   "bubble": "A soft pair touches for longer, so it sounds darker.",
   "tryThis": null,
   "os": "A batch job: the bank renders every marble and surface pair offline, as raw 192 kHz WAVs, and a second tool levels, loops and converts them for the Godot game. Compute once, play many times.",
-  "assumed": "Assumed, not measured: the ramp's size and thickness; the loss factors; the contact moduli of wood across the grain, of rubber and of felt; rubber and felt as linings; radiation as a simple rise below 1.5 kHz; the click's level; roughness."
+  "assumed": "Assumed, not measured: the ramp's size and thickness; the loss factors; the contact moduli of wood across the grain, of rubber and of felt; rubber and felt as linings; radiation as a simple rise below 1.5 kHz; the click's level; roughness.",
+  "excerpt_names": []
  },
  {
   "id": "coop-bell",
@@ -1593,7 +1648,8 @@ const INSTRUMENTS = [
    "parts": "bells",
    "start": 26.6,
    "length": 20,
-   "extra": "The wedding bells: D5, A4, F#5 and B4."
+   "extra": "The wedding bells: D5, A4, F#5 and B4.",
+   "cmd": "sclang tools/solo.scd synths/coop-life.scd bells coop-bell.wav"
   },
   "defs": [
    "\\sqBell"
@@ -1657,23 +1713,24 @@ const INSTRUMENTS = [
   "bubble": "The hum rings an octave under the note, and the minor third above it is what says \"bell\".",
   "tryThis": null,
   "os": null,
-  "assumed": null
+  "assumed": null,
+  "excerpt_names": []
  },
  {
   "id": "bells",
   "name": "Bells",
   "family": "bells",
   "icon": "bell",
-  "line": "Church bells on exact inharmonic partials: hum, prime, tierce, quint and more, each a sine wave.",
-  "audio": "renders/bells.mp3",
+  "line": "Church bells as a tuned bell's partials, each a sine wave: hum, prime, tierce, quint, nominal, at 1, 2, 2.4, 3, 4... times the hum.",
+  "audio": "renders/instruments/bells.mp3",
   "placeholder": false,
   "heard": {
    "piece": "Bells",
    "file": "synths/bells.scd",
    "parts": "",
-   "start": null,
-   "length": null,
-   "extra": "The whole demo, rendered with ~renderBells.(): the same strikes as the live ~demo."
+   "start": 0.0,
+   "length": 22.0,
+   "extra": "The start of the demo, rendered with ~renderBells.() (the same strikes as the live ~demo), levelled like the other clips."
   },
   "defs": [
    "\\bell",
@@ -1753,7 +1810,7 @@ const INSTRUMENTS = [
    "text": "    SynthDef(name, { |out = 0, verbBus = 0, verbSend = 0, freq = 220, amp = 0.2, ring = 3,\n                      color = -3.0103, warble = 0, pan = 0|\n        var env, gains, sig;\n        env = EnvGen.ar(Env.perc(0.002, ring, 1, -6), doneAction: Done.freeSelf);\n        gains = ratios.collect { |r| r ** (color / 6.0206) };\n        sig = Mix.fill(ratios.size, { |i|\n            var f = freq * ratios[i];\n            var below = f < (SampleRate.ir * 0.45);   // mute partials that would alias\n            // Warble: a copy 1 Hz away, so each partial beats slowly like a real bell.\n            (SinOsc.ar(f, 0, gains[i]) + SinOsc.ar(f + 1, 0, gains[i] * 0.35 * warble)) * below\n        });\n        sig = Pan2.ar(~mixEQ.(sig) / gains.sum * amp * env, pan);\n        Out.ar(out, sig);\n        Out.ar(verbBus, sig * verbSend);\n    })",
    "caption": "One SynthDef per partial family: \\bell and \\bar."
   },
-  "bubble": "No resonator at all: every partial is its own sine wave, at a bell's exact ratios.",
+  "bubble": "No resonator at all: every partial is its own sine wave. Only the tierce, a minor third, is off the harmonic series, and it is what says \"bell\".",
   "tryThis": {
    "file": "synths/bells.scd",
    "href": "synths/bells.scd",
@@ -1762,7 +1819,8 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of bells.scd, after running its setup block in the IDE."
   },
   "os": "The SynthDefs are made before the server boots, so ~renderBells can use them: it turns the same strikes as the live ~demo into a Score of time-stamped messages and runs scsynth -N, with nothing sounding.",
-  "assumed": null
+  "assumed": null,
+  "excerpt_names": []
  },
  {
   "id": "struck-bars",
@@ -1770,14 +1828,14 @@ const INSTRUMENTS = [
   "family": "bells",
   "icon": "bars",
   "line": "Free metal bars, struck, through a chorus and then a reverb.",
-  "audio": "renders/bells-melody.mp3",
+  "audio": "renders/instruments/struck-bars.mp3",
   "heard": {
    "piece": "Bells melody",
    "file": "synths/bells-melody.scd",
    "parts": "",
-   "start": null,
-   "length": null,
-   "extra": "The whole piece (renders/bells-melody.mp3), not a solo clip: melody and counter-melody."
+   "start": 0.0,
+   "length": 22.0,
+   "extra": "The opening of the whole piece, melody and counter-melody, levelled like the other clips."
   },
   "defs": [
    "\\melodyBar",
@@ -1861,8 +1919,9 @@ const INSTRUMENTS = [
    "text": "~melChorus.set(\\beat, 0.8, \\spread, 0.3);         // slow, wide beating",
    "note": "From the Try-it section of bells-melody.scd, while the melody plays live."
   },
-  "os": "~renderMelody hands the same timed strikes to scsynth -N as a Score: a batch job with no deadline, about 16 times faster than it plays (VERIFY.md).",
-  "assumed": null
+  "os": "~renderMelody hands the same timed strikes to scsynth -N as a Score: a batch job with no deadline, many times faster than it plays (see the Speed column in VERIFY.md).",
+  "assumed": null,
+  "excerpt_names": []
  },
  {
   "id": "gamelan-bars",
@@ -1870,14 +1929,14 @@ const INSTRUMENTS = [
   "family": "bells",
   "icon": "gamelan",
   "line": "Every instrument a pair of bars tuned a few Hz apart, so each pair beats: ombak, \"wave\".",
-  "audio": "renders/slendro-bars.mp3",
+  "audio": "renders/instruments/gamelan.mp3",
   "heard": {
    "piece": "Ombak, slendro bars",
    "file": "synths/slendro-bars.scd",
    "parts": "",
-   "start": null,
-   "length": null,
-   "extra": "The whole piece (renders/slendro-bars.mp3), not a solo clip."
+   "start": 0.0,
+   "length": 22.0,
+   "extra": "The opening of the whole piece, levelled like the other clips."
   },
   "defs": [
    "\\gBar",
@@ -1965,7 +2024,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of slendro-bars.scd: the same piece with no shimmer."
   },
   "os": null,
-  "assumed": "Assumed: decay ~ frequency^-0.8. The slendro is idealised: five equal 240-cent steps by default; real gamelan sets are each tuned their own way."
+  "assumed": "Assumed: decay ~ frequency^-0.8. The slendro is idealised: five equal 240-cent steps by default; real gamelan sets are each tuned their own way.",
+  "excerpt_names": [
+   "barRatios"
+  ]
  },
  {
   "id": "wind-chime",
@@ -1973,15 +2035,15 @@ const INSTRUMENTS = [
   "family": "bells",
   "icon": "chime",
   "line": "Aluminium tubes hung in a ring, struck by a clapper that a random wind swings about.",
-  "audio": "renders/wind-chime.mp3",
+  "audio": "renders/instruments/wind-chime.mp3",
   "placeholder": false,
   "heard": {
    "piece": "Wind chime",
    "file": "synths/wind-chime.scd",
    "parts": "",
-   "start": null,
-   "length": null,
-   "extra": "40 seconds of breeze and the ring-out, rendered with ~renderWind.() from a fixed seed, so every render is the same."
+   "start": 0.75,
+   "length": 22.0,
+   "extra": "A breeze, rendered with ~renderWind.() from a fixed seed (every render is the same), levelled like the other clips."
   },
   "defs": [
    "\\chimeTube",
@@ -2069,7 +2131,10 @@ const INSTRUMENTS = [
    "note": "From the Try-it section of wind-chime.scd, after running its setup block in the IDE."
   },
   "os": "Live, the wind runs in the language, not the server: a Routine wakes every 50 ms and decides whether to strike, and each strike is sent with s.makeBundle(s.latency + delay, ...), a time-stamped message, so the server plays it on time even if the language wakes a little late. ~renderWind steps the same wind in virtual time instead of waiting, and seeds both random generators (~windSeed in the language, RandSeed.ir in the server), so the same seed always makes the same file.",
-  "assumed": "Assumed, not modelled or measured: how fast the modes die (decay time ~ frequency^-0.8, the fundamental ringing ~9 s at D4), the click of the contact, and the size of the split."
+  "assumed": "Assumed, not modelled or measured: how fast the modes die (decay time ~ frequency^-0.8, the fundamental ringing ~9 s at D4), the click of the contact, and the size of the split.",
+  "excerpt_names": [
+   "modeRatios"
+  ]
  },
  {
   "id": "chickens",
@@ -2084,7 +2149,8 @@ const INSTRUMENTS = [
    "parts": "hen, hen2, rooster, rival, lastWord, coos, feathers",
    "start": 0.0,
    "length": 20,
-   "extra": "The hens, the two roosters, the coos and the feathers."
+   "extra": "The hens, the two roosters, the coos and the feathers.",
+   "cmd": "sclang tools/solo.scd synths/country-waltz.scd hen,hen2,rooster,rival,lastWord,coos,feathers chickens.wav"
   },
   "defs": [
    "\\sqCluck",
@@ -2173,7 +2239,8 @@ const INSTRUMENTS = [
   "bubble": "A contented bird is low and soft, and its pitch rises with stress.",
   "tryThis": null,
   "os": null,
-  "assumed": "Assumed, not measured: every pitch, formant and decay."
+  "assumed": "Assumed, not measured: every pitch, formant and decay.",
+  "excerpt_names": []
  },
  {
   "id": "night-sounds",
@@ -2188,7 +2255,8 @@ const INSTRUMENTS = [
    "parts": "surf, coqui, crickets",
    "start": 35.6,
    "length": 20,
-   "extra": "The SynthDefs live in coop-moonlight.scd; coop-life.scd runs that file's setup block. Very quiet in the piece: this clip is turned up about 30 dB."
+   "extra": "The SynthDefs live in coop-moonlight.scd; coop-life.scd runs that file's setup block. Very quiet in the piece: this clip is turned up about 30 dB.",
+   "cmd": "sclang tools/solo.scd synths/coop-life.scd surf,coqui,crickets night-sounds.wav"
   },
   "defs": [
    "\\sqSurf",
@@ -2262,7 +2330,8 @@ const INSTRUMENTS = [
   "bubble": "Two notes, low then high: the coquí sings its own name, co-kee.",
   "tryThis": null,
   "os": null,
-  "assumed": null
+  "assumed": null,
+  "excerpt_names": []
  },
  {
   "id": "cathedral",
@@ -2362,7 +2431,10 @@ const INSTRUMENTS = [
   "bubble": "Sabine's equation gives about 7 s for a stone nave of some 30,000 cubic metres; the code rings it that long.",
   "tryThis": null,
   "os": "Eight lines feed one another through LocalIn and LocalOut, which add one block of delay. The code takes that block, one sample, off each line: `len - SampleDur.ir + wander`.",
-  "assumed": "Assumed: the size of the nave behind Sabine's estimate. Measured: 6.8 s and 2.9 s."
+  "assumed": "Assumed: the size of the nave behind Sabine's estimate. Measured: 6.8 s and 2.9 s.",
+  "excerpt_names": [
+   "hadamard"
+  ]
  },
  {
   "id": "hall",
@@ -2454,7 +2526,8 @@ const INSTRUMENTS = [
   "bubble": "Of the fifteen solo clips on this page, all rendered through the string engine, only the flute, the timpani and the organ are heard in the cathedral; the other twelve are in this hall.",
   "tryThis": null,
   "os": "The limiter looks 10 ms ahead, so the sound comes out 20 ms late: buffering to see the future costs latency.",
-  "assumed": null
+  "assumed": null,
+  "excerpt_names": []
  }
 ];
 const FAMILIES = [
@@ -2681,15 +2754,25 @@ function card(it) {
   audio.addEventListener('error', () => {
     if (!listen.querySelector('.missing')) listen.append(el('p', { class: 'heard missing', text: 'This clip is not in the folder yet (' + it.audio + ').' }));
   });
-  const h = it.heard;
-  const hp = el('p', { class: 'heard' });
-  hp.append(document.createTextNode('Heard in '));
-  hp.append(h.file ? el('a', { href: h.file, text: h.piece }) : el('span', { text: h.piece }));
-  if (h.parts) hp.append(document.createTextNode(' · part' + (h.parts.includes(',') ? 's ' : ' ') + h.parts));
-  if (h.start !== null && h.start !== undefined) hp.append(document.createTextNode(' · from ' + fmt(h.start) + ' s of the piece, ' + fmt(h.length) + ' s long.'));
-  else hp.append(document.createTextNode('.'));
-  if (h.extra) hp.append(document.createTextNode(' ' + h.extra));
+  // Where the clip came from, and the command that makes it (before it was cut, faded and levelled).
+  const heardLine = h => {
+    const hp = el('div', { class: 'heard-box' });
+    const p1 = el('p', { class: 'heard' });
+    p1.append(document.createTextNode('Heard in '));
+    p1.append(h.file ? el('a', { href: h.file, text: h.piece }) : el('span', { text: h.piece }));
+    if (h.parts) p1.append(document.createTextNode(' · part' + (h.parts.includes(',') ? 's ' : ' ') + h.parts));
+    if (h.start !== null && h.start !== undefined) p1.append(document.createTextNode(' · from ' + fmt(h.start) + ' s of the piece, ' + fmt(h.length) + ' s long.'));
+    else p1.append(document.createTextNode('.'));
+    if (h.extra) p1.append(document.createTextNode(' ' + h.extra));
+    hp.append(p1);
+    if (h.cmd) hp.append(el('p', { class: 'heard' }, document.createTextNode('Make it yourself (full length; the clip here was then cut, faded and levelled): '), el('code', { text: h.cmd })));
+    return hp;
+  };
+  let hp = heardLine(it.heard);
   listen.append(hp);
+  if (it.variants) listen.querySelectorAll('.variant').forEach((b, i) => b.addEventListener('click', () => {
+    const fresh = heardLine(it.variants[i].heard || it.heard); hp.replaceWith(fresh); hp = fresh;
+  }));
   c.append(listen);
   // How it is built
   const built = el('section', { class: 'built', 'aria-label': 'How the ' + it.name + ' is built' });
@@ -2744,7 +2827,7 @@ function card(it) {
   }
   if (it.os) side.append(el('div', { class: 'box os' }, el('h5', {}, svg('chip', '', true), document.createTextNode('OS corner')), rich('p', it.os)));
   c.append(el('div', { class: 'card-body' }, built, side));
-  c.dataset.search = [it.name, it.line, famName(it.family), it.defs.join(' '), it.ugens.flat().join(' '), it.params.flat().join(' '), it.bubble, it.heard.piece].join(' ').toLowerCase();
+  c.dataset.search = [it.name, it.line, famName(it.family), it.defs.join(' '), it.ugens.flat().join(' '), it.params.flat().join(' '), (it.chain || []).flat().join(' '), it.bubble, it.heard.piece].join(' ').toLowerCase();
   return c;
 }
 

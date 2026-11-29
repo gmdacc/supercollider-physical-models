@@ -2,8 +2,11 @@
 
 python3 tools/finish.py raw out
 
-Needs Python 3.9 or newer with numpy, scipy and soundfile (python3 -m pip install numpy scipy soundfile),
-or, with uv: uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
+Run it from the canicas-locas folder; on Windows type py for python3. It needs Python 3.9 or newer with
+numpy, scipy and soundfile. With uv, which fetches them for this run, nothing else needs installing:
+uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out
+Exit status: 0 done; 1 no renders in raw (run sclang src/marble_bank.scd first); 2 a setup problem
+(the Python version, a missing package, or the wrong arguments), with the uv line to use.
 
 Levels. The renders keep the physics' own loudness, which spans about 90 dB (steel on a glass ramp
 against a marble on felt). A game cannot use that range, so the dB gap between material pairs, and
@@ -13,11 +16,34 @@ game adds continuous volume from the real impact speed on top (see README).
 History
   2026-11-24  Created for Canicas Locas.
   2026-11-28  Requirements note added for the student repository (Claude, for Greg); the code is unchanged.
+  2026-11-28  After a review: it checks the Python version and its imports before anything else, and
+              prints the uv line and exits 2 if one is missing; it prints its usage and exits 2 without
+              two arguments; and it says so and exits 1 if raw holds no renders. The levelling is unchanged.
 """
-import sys, os, glob, json, re, numpy as np, soundfile as sf
-from scipy.signal import resample_poly
+import sys, os, glob, json, re
+
+UV = "uv run --with numpy --with scipy --with soundfile python tools/finish.py raw out"
+if sys.version_info < (3, 9):
+    print("finish.py needs Python 3.9 or newer. With uv, from the canicas-locas folder:")
+    print("    " + UV.replace("uv run ", "uv run --python 3.12 ", 1))
+    sys.exit(2)
+try:
+    import numpy as np
+    import soundfile as sf
+    from scipy.signal import resample_poly
+except (ImportError, OSError) as error:
+    print(f"finish.py needs numpy, scipy and soundfile, and could not load them ({error}).")
+    print("With uv, which fetches them for this run, from the canicas-locas folder:")
+    print("    " + UV)
+    sys.exit(2)
+if len(sys.argv) != 3:
+    print("usage: python3 tools/finish.py raw out   (from the canicas-locas folder; on Windows, py for python3)")
+    sys.exit(2)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
+if not glob.glob(os.path.join(RAW, "*.wav")):
+    print(f"no .wav renders in {RAW}: render them first with  sclang src/marble_bank.scd")
+    sys.exit(1)
 SR_IN, SR_OUT = 192000, 48000
 COMPRESS = 0.4            # keep 40 % of each physical dB gap
 TOP_DB = -3.0             # loudest impact peak after levelling
